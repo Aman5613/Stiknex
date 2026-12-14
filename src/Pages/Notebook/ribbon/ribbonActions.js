@@ -315,7 +315,7 @@ A.hr = (ctx) => insertHTML(ctx, "<hr><p><br></p>");
 // ===================== DESIGN / LAYOUT / VIEW =====================
 const L_ = (ctx, patch) => { setState({ layout: patch }); ctx.refresh(); };
 const D_ = (ctx, patch) => { setState({ design: patch }); ctx.refresh(); };
-A.theme = (ctx, k) => D_(ctx, { theme: k === "reset" ? "" : k }); A.set = (ctx, k) => D_(ctx, { set: k }); A.col = (ctx, k) => D_(ctx, { colors: k }); A.font = (ctx, k) => D_(ctx, { fonts: k === "default" ? "" : k });
+A.theme = (ctx, k) => D_(ctx, { theme: k === "reset" ? "" : k }); A.set = (ctx, k) => D_(ctx, { set: k }); A.col = (ctx, k) => { D_(ctx, { colors: k }); }; A.font = (ctx, k) => D_(ctx, { fonts: k === "default" ? "" : k });
 A.psp = (ctx, k) => D_(ctx, { spacing: k }); A.img = (ctx, k) => D_(ctx, { imgFx: k });
 A.setDefault = (ctx) => { const s = getState(); setState({ savedDefault: { design: s.design, layout: { pageColor: s.layout.pageColor, pageBorder: s.layout.pageBorder, size: s.layout.size, margins: s.layout.margins } } }); ctx.toast("Design saved. It is remembered for all your notes on this device."); };
 A.wm = async (ctx, k) => { if (k === "custom") { const r = await ctx.form({ title: "Watermark", fields: [{ key: "t", label: "Text", type: "text", default: "DRAFT" }] }); if (r) L_(ctx, { watermark: r.t }); return; } L_(ctx, { watermark: k === "none" ? "" : k }); };

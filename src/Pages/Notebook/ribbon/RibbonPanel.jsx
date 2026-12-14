@@ -4,7 +4,7 @@ import { TABS, PALETTE } from "./ribbonDefs";
 import SmartDropdown from "./SmartDropdown";
 import { Dialogs, FormDialog } from "./RibbonDialogs";
 import { runAction, applyLayout, applyDesign } from "./ribbonActions";
-import { getState, setState, rememberSelection } from "./ribbonCore";
+import { getState, setState, rememberSelection, COLORSETS } from "./ribbonCore";
 import { renderPreview, setTracking, activeRows } from "./ribbonDocTools";
 import { SHAPES, shapeSvg, EMOJI, SYMBOLS } from "./ribbonGraphics";
 import { PAPER_STYLES } from "../paperStyles";
@@ -116,11 +116,12 @@ function Item({ item, ctx, dark, on, openId, setOpenId, run, keyTip, showKt, dim
   const hasMenu = item.kind === "menu" || item.kind === "split";
   const click = () => { if (hasMenu) setOpenId(isOpen ? null : item.id); else if (item.kind !== "number") run(item.id); };
   const [num, setNum] = useState("");
+  const iconColor = item.id === "themeColors" ? COLORSETS[getState().design.colors] : undefined;
   if (item.kind === "number") return <label className="nb-num" title={item.tip} data-nb-itemid={item.id}><i className={item.icon} /><span>{item.label2 || item.label}</span><input type="number" min={item.min} max={item.max} step={item.step} value={num} placeholder="0" onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && num !== "") { run(item.id, num); setNum(""); } }} onBlur={() => { if (num !== "") { run(item.id, num); setNum(""); } }} />{showKt && keyTip && <span className={`nb-kt ${dimKt ? "nb-kt-dim" : ""}`}>{keyTip}</span>}</label>;
   return (
     <>
       <button ref={ref} type="button" data-nb-itemid={item.id} className={`nb-rb ${item.big ? "nb-rb-big" : ""} ${on ? "nb-on" : ""} ${isOpen ? "nb-open" : ""}`} title={item.tip} aria-label={item.label} aria-haspopup={hasMenu || undefined} aria-expanded={hasMenu ? isOpen : undefined} onMouseDown={(e) => e.preventDefault()} onClick={click}>
-        <i className={item.icon} /><span className="nb-rb-l">{item.label2 || item.label}{hasMenu && <i className="fa-solid fa-caret-down nb-car" />}</span>
+        <i className={item.icon} style={iconColor ? { color: iconColor } : undefined} /><span className="nb-rb-l">{item.label2 || item.label}{hasMenu && <i className="fa-solid fa-caret-down nb-car" />}</span>
         {showKt && keyTip && <span className={`nb-kt ${dimKt ? "nb-kt-dim" : ""}`}>{keyTip}</span>}
       </button>
       {hasMenu && (

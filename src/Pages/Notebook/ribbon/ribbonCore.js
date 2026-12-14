@@ -207,7 +207,7 @@ export function applyDesign(editor, D, L) {
   const T = THEMES[D.theme];
   const set = (k, v) => (v ? col.style.setProperty(k, v) : col.style.removeProperty(k));
   set("--nb-h-color", COLORSETS[D.colors] || T?.h);
-  set("--nb-link-color", T?.link);
+  set("--nb-link-color", COLORSETS[D.colors] || T?.link);
   paintPage(editor, L.pageColor || T?.bg || "");
   let fs = FONTSETS[D.fonts];
   if (!fs && typeof D.fonts === "string" && D.fonts.startsWith("api:")) {
@@ -225,4 +225,4 @@ export function applyDesign(editor, D, L) {
   col.setAttribute("data-nb-imgfx", D.imgFx || "none");
   col.setAttribute("data-nb-dark-theme", D.theme === "midnight" && !L.pageColor ? "1" : "0");
 }
-export { THEMES };
+export { THEMES, COLORSETS };
