@@ -119,7 +119,13 @@ function assignKeyTips(items) {
 }
 
 export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, homeExtra, altKeyActive = false, onDismissAltKeytips }) {
-  const [tab, setTab] = useState(() => { try { const v = localStorage.getItem(OPEN_KEY); return v === null ? "home" : v; } catch { return "home"; } });
+  const [tab, setTab] = useState(() => {
+    try {
+      const v = localStorage.getItem(OPEN_KEY);
+      if (v !== null) return v;
+      return typeof window !== "undefined" && window.innerWidth < 640 ? "" : "home";
+    } catch { return "home"; }
+  });
   const [openId, setOpenId] = useState(null);
   const [ribbonKeyMode, setRibbonKeyMode] = useState(false);
   const [altPrefix, setAltPrefix] = useState("");
@@ -230,6 +236,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
         {visibleTabs.map((t, ti) => <button key={t.id} role="tab" tabIndex={cur?.id === t.id || (!tab && t === visibleTabs[0]) ? 0 : -1} aria-selected={cur?.id === t.id} className={`nb-rtab ${cur?.id === t.id ? "on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t.id)}>{t.label}{altKeyActive && TAB_KEYS[ti] && <span className="nb-kt nb-kt-tab">{TAB_KEYS[ti]}</span>}</button>)}
         {rec && <span className="nb-rec" title="Recording a macro. View → Macros → Stop recording">● REC</span>}
         <span className="nb-rtab-spacer" />
+        {cur && isMobile && <button className="nb-rtab nb-rtab-close" title="Collapse ribbon" aria-label="Collapse ribbon" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(cur.id)}><i className="fa-solid fa-chevron-up" /></button>}
         <button className="nb-rtab nb-rtab-q" title="Help||Open the complete guide to every tool." onMouseDown={(e) => e.preventDefault()} onClick={() => ctx.openDialog("help", { tab: "guide" })}><i className="fa-solid fa-circle-question" /> Help</button>
       </div>
       {cur && (
