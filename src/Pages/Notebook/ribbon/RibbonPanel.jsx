@@ -75,16 +75,17 @@ function TableGrid({ onPick }) { const [h, setH] = useState([0, 0]); return <div
 function Chars({ data, onPick }) { const keys = Object.keys(data); const [k, setK] = useState(keys[0]); return <div className="nb-chars"><div className="nb-chars-tabs">{keys.map((x) => <button key={x} className={x === k ? "on" : ""} onClick={() => setK(x)}>{x}</button>)}</div><div className="nb-chars-grid">{data[k].map((c, i) => <button key={i} onClick={() => onPick(c)}>{c}</button>)}</div></div>; }
 function Zoom({ value, onPick, close }) { return <div style={{ minWidth: 190 }}>{[50, 75, 90, 100, 125, 150, 200].map((z) => <button key={z} className={`nb-menu-item ${z === value ? "on" : ""}`} onClick={() => { onPick(z); close(); }}>{z}%</button>)}<div className="nb-menu-item" style={{ display: "block" }}><input type="range" min="30" max="300" value={value} onChange={(e) => onPick(+e.target.value)} style={{ width: "100%" }} /><small>{value}%</small></div></div>; }
 
-function Item({ item, ctx, dark, on, openId, setOpenId, run }) {
+function Item({ item, ctx, dark, on, openId, setOpenId, run, keyTip, showKt, dimKt }) {
   const ref = useRef(null); const isOpen = openId === item.id;
   const hasMenu = item.kind === "menu" || item.kind === "split";
   const click = () => { if (hasMenu) setOpenId(isOpen ? null : item.id); else if (item.kind !== "number") run(item.id); };
   const [num, setNum] = useState("");
-  if (item.kind === "number") return <label className="nb-num" title={item.tip}><i className={item.icon} /><span>{item.label2 || item.label}</span><input type="number" min={item.min} max={item.max} step={item.step} value={num} placeholder="0" onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && num !== "") { run(item.id, num); setNum(""); } }} onBlur={() => { if (num !== "") { run(item.id, num); setNum(""); } }} /></label>;
+  if (item.kind === "number") return <label className="nb-num" title={item.tip} data-nb-itemid={item.id}><i className={item.icon} /><span>{item.label2 || item.label}</span><input type="number" min={item.min} max={item.max} step={item.step} value={num} placeholder="0" onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && num !== "") { run(item.id, num); setNum(""); } }} onBlur={() => { if (num !== "") { run(item.id, num); setNum(""); } }} />{showKt && keyTip && <span className={`nb-kt ${dimKt ? "nb-kt-dim" : ""}`}>{keyTip}</span>}</label>;
   return (
     <>
-      <button ref={ref} type="button" className={`nb-rb ${item.big ? "nb-rb-big" : ""} ${on ? "nb-on" : ""} ${isOpen ? "nb-open" : ""}`} title={item.tip} aria-label={item.label} aria-haspopup={hasMenu || undefined} aria-expanded={hasMenu ? isOpen : undefined} onMouseDown={(e) => e.preventDefault()} onClick={click}>
+      <button ref={ref} type="button" data-nb-itemid={item.id} className={`nb-rb ${item.big ? "nb-rb-big" : ""} ${on ? "nb-on" : ""} ${isOpen ? "nb-open" : ""}`} title={item.tip} aria-label={item.label} aria-haspopup={hasMenu || undefined} aria-expanded={hasMenu ? isOpen : undefined} onMouseDown={(e) => e.preventDefault()} onClick={click}>
         <i className={item.icon} /><span className="nb-rb-l">{item.label2 || item.label}{hasMenu && <i className="fa-solid fa-caret-down nb-car" />}</span>
+        {showKt && keyTip && <span className={`nb-kt ${dimKt ? "nb-kt-dim" : ""}`}>{keyTip}</span>}
       </button>
       {hasMenu && (
         <SmartDropdown anchorRef={ref} open={isOpen} onClose={() => setOpenId(null)} dark={dark} className={item.wide ? "nb-dd-wide" : ""}>
@@ -97,9 +98,31 @@ function Item({ item, ctx, dark, on, openId, setOpenId, run }) {
   );
 }
 
-export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, homeExtra }) {
+const TAB_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+function assignKeyTips(items) {
+  const used = new Set();
+  const map = new Map();
+  for (const it of items) {
+    const words = String(it.label2 || it.label || it.id).toUpperCase().replace(/[^A-Z0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
+    const letters = words.join("");
+    const cands = [];
+    if (words.length >= 2) cands.push(words[0][0] + words[1][0]);
+    if (letters.length >= 2) cands.push(letters[0] + letters[1]);
+    for (let i = 1; i < letters.length; i++) cands.push(letters[0] + letters[i]);
+    const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (const a of alpha) for (const b of alpha) cands.push((letters[0] || a) + b);
+    const code = cands.find((c) => c.length === 2 && !used.has(c)) || "ZZ";
+    used.add(code);
+    map.set(it.id, code);
+  }
+  return map;
+}
+
+export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, homeExtra, altKeyActive = false, onDismissAltKeytips }) {
   const [tab, setTab] = useState(() => { try { const v = localStorage.getItem(OPEN_KEY); return v === null ? "home" : v; } catch { return "home"; } });
   const [openId, setOpenId] = useState(null);
+  const [ribbonKeyMode, setRibbonKeyMode] = useState(false);
+  const [altPrefix, setAltPrefix] = useState("");
   const [toggles, setToggles] = useState({});
   const [dialog, setDialog] = useState(null);
   const [formReq, setFormReq] = useState(null);
@@ -152,12 +175,59 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
   const L = getState().layout, M = getState().merge;
   const isOn = (id) => ({ ruler: L.ruler, gridlines: L.grid, viewPrint: L.view === "print", viewWeb: L.view === "web", viewOutline: L.view === "outline", viewDraft: L.view === "draft", pmVertical: !L.sideScroll, pmSide: L.sideScroll, highlightFields: M.highlight, previewMerge: M.preview, viewRead: hooks.readMode, splitView: dialog?.name === "mirror", navPane: dialog?.name === "nav" }[id] ?? !!toggles[id]);
   const cur = visibleTabs.find((t) => t.id === tab) || (tab ? visibleTabs.find((t) => t.id === "home") : null);
+  const curItems = useMemo(() => (cur ? cur.groups.filter((g) => !isMobile || !g.desktopOnly).flatMap((g) => g.items.filter((it) => !isMobile || !it.desktopOnly)) : []), [cur, isMobile]);
+  const keyTips = useMemo(() => assignKeyTips(curItems), [curItems]);
   const pick = (id) => { setOpenId(null); const n = tab === id ? "" : id; setTab(n); try { localStorage.setItem(OPEN_KEY, n); } catch { /* ignore */ } };
+
+  useEffect(() => {
+    if (!altKeyActive) { setRibbonKeyMode(false); setAltPrefix(""); }
+  }, [altKeyActive]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!altKeyActive && !e.altKey) return;
+      if (e.key === "Escape") { setRibbonKeyMode(false); setAltPrefix(""); return; }
+      const dIdx = TAB_KEYS.indexOf(e.key);
+      if (dIdx !== -1 && visibleTabs[dIdx]) {
+        e.preventDefault(); e.stopPropagation();
+        const t = visibleTabs[dIdx];
+        setOpenId(null); setTab(t.id);
+        try { localStorage.setItem(OPEN_KEY, t.id); } catch { /* ignore */ }
+        setRibbonKeyMode(true); setAltPrefix("");
+        return;
+      }
+      if (!ribbonKeyMode || !altKeyActive) return;
+      if (e.key === "Backspace") { e.preventDefault(); e.stopPropagation(); setAltPrefix(""); return; }
+      const ch = e.key.toUpperCase();
+      if (!/^[A-Z0-9]$/.test(ch)) return;
+      e.preventDefault(); e.stopPropagation();
+      if (!altPrefix) {
+        const hasMatch = [...keyTips.values()].some((code) => code.startsWith(ch));
+        if (hasMatch) setAltPrefix(ch);
+        return;
+      }
+      const full = altPrefix + ch;
+      const matchId = [...keyTips.entries()].find(([, code]) => code === full)?.[0];
+      setAltPrefix("");
+      if (matchId) {
+        const item = curItems.find((x) => x.id === matchId);
+        setRibbonKeyMode(false);
+        onDismissAltKeytips?.();
+        if (item?.kind === "menu" || item?.kind === "split") setOpenId(item.id);
+        else if (item?.kind === "number") document.querySelector(`[data-nb-itemid="${item.id}"] input`)?.focus();
+        else if (item) run(item.id);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [altKeyActive, ribbonKeyMode, altPrefix, visibleTabs, keyTips, curItems, run, onDismissAltKeytips]);
 
   return (
     <div className={`nb-ribbon ${darkMode ? "nb-ribbon-dark" : ""}`} data-nb-ribbon>
       <div className="nb-rtabs" role="tablist" onKeyDown={(e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = visibleTabs.findIndex((t) => t.id === (tab || visibleTabs[0].id)); const n = visibleTabs[(i + (e.key === "ArrowRight" ? 1 : visibleTabs.length - 1)) % visibleTabs.length]; e.preventDefault(); pick(n.id === tab ? "" : n.id); setTab(n.id); try { localStorage.setItem(OPEN_KEY, n.id); } catch { /* ignore */ } requestAnimationFrame(() => document.querySelector(".nb-rtab.on")?.focus()); }}>
-        {visibleTabs.map((t) => <button key={t.id} role="tab" tabIndex={cur?.id === t.id || (!tab && t === visibleTabs[0]) ? 0 : -1} aria-selected={cur?.id === t.id} className={`nb-rtab ${cur?.id === t.id ? "on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t.id)}>{t.label}</button>)}
+        {visibleTabs.map((t, ti) => <button key={t.id} role="tab" tabIndex={cur?.id === t.id || (!tab && t === visibleTabs[0]) ? 0 : -1} aria-selected={cur?.id === t.id} className={`nb-rtab ${cur?.id === t.id ? "on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t.id)}>{t.label}{altKeyActive && TAB_KEYS[ti] && <span className="nb-kt nb-kt-tab">{TAB_KEYS[ti]}</span>}</button>)}
         {rec && <span className="nb-rec" title="Recording a macro. View → Macros → Stop recording">● REC</span>}
         <span className="nb-rtab-spacer" />
         <button className="nb-rtab nb-rtab-q" title="Help||Open the complete guide to every tool." onMouseDown={(e) => e.preventDefault()} onClick={() => ctx.openDialog("help", { tab: "guide" })}><i className="fa-solid fa-circle-question" /> Help</button>
@@ -170,7 +240,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
             return (
               <Fragment key={g.label}>
                 {cur.id === "home" && homeExtra && gi === 1 && <div className="nb-rgroup nb-rgroup-fmt"><div className="nb-ritems nb-fmt-wrap">{homeExtra}</div><div className="nb-rgl">Format</div></div>}
-                <div className="nb-rgroup"><div className={`nb-ritems ${items.filter((x) => !x.big).length >= 2 ? "nb-two" : ""}`}>{items.map((it) => <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} />)}</div><div className="nb-rgl">{g.label}</div></div>
+                <div className="nb-rgroup"><div className={`nb-ritems ${items.filter((x) => !x.big).length >= 2 ? "nb-two" : ""}`}>{items.map((it) => { const kt = keyTips.get(it.id); return <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} keyTip={kt} showKt={altKeyActive && ribbonKeyMode} dimKt={!!altPrefix && kt && !kt.startsWith(altPrefix)} />; })}</div><div className="nb-rgl">{g.label}</div></div>
               </Fragment>
             );
           })}

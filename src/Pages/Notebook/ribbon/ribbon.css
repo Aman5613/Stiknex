@@ -2,20 +2,21 @@
 .nb-ribbon{position:relative;z-index:59;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(0,0,0,.08);font-family:Inter,system-ui,sans-serif;font-size:12px;color:#334155;flex-shrink:0;width:100%;box-sizing:border-box}
 .nb-ribbon-dark{background:rgba(28,28,32,.94);border-color:rgba(255,255,255,.08);color:#d4d4dc}
 .nb-rtabs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:2px 8px 0;overflow:visible}
-.nb-rtab{border:0;background:transparent;color:inherit;padding:5px 12px;font-size:12px;font-weight:600;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.nb-rtab{position:relative;border:0;background:transparent;color:inherit;padding:5px 12px;font-size:12px;font-weight:600;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
 .nb-rtab:hover{background:rgba(127,127,127,.12)}.nb-rtab.on{color:#4f5cff;border-bottom-color:#4f5cff;background:rgba(79,92,255,.08)}
 .nb-ribbon-dark .nb-rtab.on{color:#a5b4fc;border-bottom-color:#a5b4fc}
+.nb-kt{position:absolute;top:-5px;right:-4px;background:#1e1b4b;color:#fff;border:1px solid #818cf8;border-radius:4px;padding:0 4px;font-size:9px;font-weight:800;line-height:13px;letter-spacing:.03em;pointer-events:none;z-index:200;box-shadow:0 2px 6px rgba(0,0,0,.3)}.nb-kt-tab{top:1px;right:1px;font-size:8.5px;line-height:11px;padding:0 3px}.nb-kt-dim{opacity:.25}.nb-ribbon-dark .nb-kt{background:#312e81;color:#e0e7ff;border-color:#a5b4fc}
 .nb-rtab-spacer{flex:1}.nb-rec{color:#ef4444;font-weight:700;font-size:11px;animation:nbpulse 1s infinite;padding:0 8px}@keyframes nbpulse{50%{opacity:.35}}
 .nb-rbody{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px 0;padding:4px 8px 3px;overflow:visible;border-top:1px solid rgba(127,127,127,.15)}
 .nb-rgroup{display:flex;flex-direction:column;justify-content:space-between;padding:0 6px;border-right:1px solid rgba(127,127,127,.2);flex-shrink:1;max-width:100%;min-width:0}.nb-rgroup:last-child{border-right:0}
 .nb-ritems{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;max-height:78px;column-gap:2px}
 .nb-rgl{text-align:center;font-size:10.5px;opacity:.65;margin-top:3px;white-space:nowrap}
-.nb-rb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:38px;height:33px;padding:2px 4px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:10.5px;line-height:1.1}
+.nb-rb{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:38px;height:33px;padding:2px 4px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:10.5px;line-height:1.1}
 .nb-rb i:first-child{font-size:13px}.nb-rb-big{height:68px;min-width:52px}.nb-rb-big i:first-child{font-size:22px}
 .nb-rb-l{display:flex;align-items:center;gap:3px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}.nb-car{font-size:8px!important;opacity:.7}
 .nb-rb:hover{background:rgba(79,92,255,.1);border-color:rgba(79,92,255,.25)}.nb-rb.nb-on,.nb-rb.nb-open{background:rgba(79,92,255,.18);border-color:rgba(79,92,255,.45);color:#4f5cff}
 .nb-ribbon-dark .nb-rb.nb-on{color:#a5b4fc}
-.nb-num{display:flex;align-items:center;gap:4px;height:24px;font-size:11px}.nb-num input{width:54px;height:22px;border:1px solid rgba(127,127,127,.35);border-radius:5px;background:transparent;color:inherit;padding:0 4px}
+.nb-num{position:relative;display:flex;align-items:center;gap:4px;height:24px;font-size:11px}.nb-num input{width:54px;height:22px;border:1px solid rgba(127,127,127,.35);border-radius:5px;background:transparent;color:inherit;padding:0 4px}
 /* dropdown */
 .nb-dd{background:#fff;color:#1e293b;border:1px solid rgba(0,0,0,.12);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.2);padding:5px;min-width:190px;overflow:auto;font-family:Inter,system-ui,sans-serif;font-size:13px;animation:nbdd .12s ease-out}
 .nb-dd-dark{background:#25252b;color:#e5e7eb;border-color:rgba(255,255,255,.12)}.nb-dd-wide{min-width:260px}

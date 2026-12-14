@@ -2662,6 +2662,8 @@ const Notebook = () => {
         <><FeedbackDialog />
         <RibbonPanel
           darkMode={darkMode}
+          altKeyActive={altKeyActive && !moreMenuOpen}
+          onDismissAltKeytips={() => setAltKeyActive(false)}
           homeExtra={
             <RichTextToolbar
                       darkMode={darkMode}

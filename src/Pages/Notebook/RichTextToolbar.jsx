@@ -631,12 +631,32 @@ const RichTextToolbar = ({
           case "r": executeToggleFormat("justifyRight"); break;
           case "j": executeToggleFormat("justifyFull"); break;
           case "t": handleToggleTodo(); break;
-          case "o": handleToggleBulletList(); break;
+          case "h": toggleBlockDropdown(); break;
+          case "a": handleToggleTextColor(); break;
+          case "w": handleToggleHighlight(); break;
+          case "d":
+            if (isPenMode) {
+              if (penTool === "eraser") onSetPenTool?.("pen");
+              else onTogglePenMode?.();
+            } else {
+              onTogglePenMode?.();
+              onSetPenTool?.("pen");
+            }
+            break;
+          case "g":
+            if (isPenMode) {
+              if (penTool === "eraser") onSetPenTool?.("pen");
+              else onSetPenTool?.("eraser");
+            } else {
+              onTogglePenMode?.();
+              onSetPenTool?.("eraser");
+            }
+            break;
+          case "f": togglePaperPicker(); break;
+          case "o": if (onRunCode && isCodeExecutable) onRunCode(); else handleToggleBulletList(); break;
+          case "v": if (onFormatCode && isCodeExecutable) onFormatCode(); else handleToggleMultilevelList(); break;
+          case "c": if (isCodeExecutable && onToggleMonacoMode) onToggleMonacoMode(); else onOpenComments?.(); break;
           case "n": handleToggleNumberedList(); break;
-          case "c": onOpenComments && onOpenComments(); break;
-          case "g": onOpenTranslate && onOpenTranslate(); break;
-          case "v": handleToggleMultilevelList(); break;
-          case "d": onToggleReadMode && onToggleReadMode(); break;
           case "?": onOpenShortcuts && onOpenShortcuts(); break;
           default: handled = false;
         }
@@ -692,11 +712,12 @@ const RichTextToolbar = ({
             e.preventDefault();
             toggleBlockDropdown();
           }}
-          title="Text Style"
+          title="Text Style (Alt+H)"
           aria-label="Text Style"
         >
           <span>{currentBlockLabel}</span>
           <i className="fa-solid fa-chevron-down" style={{ fontSize: 10 }}></i>
+          {altKeyActive && <span className={Style.keytipBadge}>H</span>}
         </button>
 
         {blockDropdownOpen &&
@@ -938,6 +959,7 @@ const RichTextToolbar = ({
               className={Style.colorBar}
               style={{ backgroundColor: currentTextColor || "#dc2626" }}
             />
+            {altKeyActive && <span className={Style.keytipBadge}>A</span>}
           </button>
           <button
             type="button"
@@ -1049,6 +1071,7 @@ const RichTextToolbar = ({
               className={Style.colorBar}
               style={{ backgroundColor: currentHighlightColor || "#fef08a" }}
             />
+            {altKeyActive && <span className={Style.keytipBadge}>W</span>}
           </button>
           <button
             type="button"
@@ -1163,6 +1186,7 @@ const RichTextToolbar = ({
           <span className={Style.btnLabel}>
             {activeFormats.isTodo ? "To-Do ✓" : "To-Do"}
           </span>
+          {altKeyActive && <span className={Style.keytipBadge}>T</span>}
         </button>
       </div>
 
@@ -1199,6 +1223,7 @@ const RichTextToolbar = ({
           <span className={Style.btnLabel}>
             {isPenMode && penTool === "pen" ? "Pen ON" : "Pen"}
           </span>
+          {altKeyActive && <span className={Style.keytipBadge}>D</span>}
         </button>
 
         {/* Eraser Tool */}
@@ -1240,6 +1265,7 @@ const RichTextToolbar = ({
           <span className={Style.btnLabel}>
             {isPenMode && penTool === "eraser" ? "Eraser ON" : "Eraser"}
           </span>
+          {altKeyActive && <span className={Style.keytipBadge}>G</span>}
         </button>
       </div>
 
@@ -1260,7 +1286,7 @@ const RichTextToolbar = ({
           >
             <i className="fa-solid fa-play" style={{ color: "#10b981", fontSize: "11px", display: "inline-block", flexShrink: 0 }}></i>
             <span className={Style.btnLabel} style={{ fontWeight: 700, color: "#059669" }}>Run</span>
-            {altKeyActive && <span className={Style.keytipBadge}>R</span>}
+            {altKeyActive && <span className={Style.keytipBadge}>O</span>}
           </button>
         </>
       )}
@@ -1280,6 +1306,7 @@ const RichTextToolbar = ({
         >
           <i className="fa-solid fa-wand-magic-sparkles" style={{ color: "#3b82f6", fontSize: "11px", display: "inline-block", flexShrink: 0 }}></i>
           <span className={Style.btnLabel} style={{ fontWeight: 600, color: "#2563eb" }}>Format</span>
+          {altKeyActive && <span className={Style.keytipBadge}>V</span>}
         </button>
       )}
 
@@ -1303,6 +1330,7 @@ const RichTextToolbar = ({
           <span className={Style.btnLabel} style={{ fontWeight: 600, color: isMonacoActive ? "#d97706" : "#4f46e5" }}>
             {isMonacoActive ? "Paper Notes" : "Stiknex Editor"}
           </span>
+          {altKeyActive && <span className={Style.keytipBadge}>C</span>}
         </button>
       )}
 
@@ -1326,6 +1354,7 @@ const RichTextToolbar = ({
                 {TOOLBAR_PAPER_OPTIONS.find((p) => p.id === paperType)?.label.split(" ")[0] || "Paper"}
               </span>
               <i className="fa-solid fa-chevron-down" style={{ fontSize: "9px", marginLeft: "3px", opacity: 0.7 }}></i>
+              {altKeyActive && <span className={Style.keytipBadge}>F</span>}
             </button>
 
             {paperPickerOpen &&
