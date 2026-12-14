@@ -192,7 +192,6 @@ const RichTextToolbar = ({
     }
   }, [highlightPickerOpen]);
 
-  const fileInputRef = useRef(null);
   const savedRangeRef = useRef(null);
 
   const saveSelection = useCallback(() => {
@@ -590,63 +589,7 @@ const RichTextToolbar = ({
     if (onContentChange) onContentChange(true);
   };
 
-  // ---- Extra tools: quote, inline code, divider, date/time, line spacing, checklist-safe insert ----
-  const runEditorAction = (fn) => {
-    const editor = editorRef?.current;
-    if (!editor) return;
-    restoreSavedRange();
-    editor.focus();
-    try { fn(editor); } catch (err) { console.warn("Toolbar action failed:", err); }
-    checkActiveFormats();
-    if (onContentChange) onContentChange(true);
-  };
-  const handleBlockQuote = () => runEditorAction(() => {
-    const inQuote = (() => {
-      const sel = window.getSelection();
-      const n = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement) : null;
-      return !!(n && n.closest && n.closest("blockquote"));
-    })();
-    document.execCommand("formatBlock", false, inQuote ? "p" : "blockquote");
-  });
-  const handleInlineCode = () => runEditorAction(() => {
-    const sel = window.getSelection();
-    if (!sel || !sel.rangeCount) return;
-    const node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
-    const existing = node && node.closest && node.closest("code");
-    if (existing) {
-      const text = document.createTextNode(existing.textContent);
-      existing.replaceWith(text);
-      return;
-    }
-    if (sel.isCollapsed) return;
-    const text = sel.toString();
-    document.execCommand(
-      "insertHTML", false,
-      `<code style="font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(127,127,127,.18);padding:1px 5px;border-radius:4px;font-size:.92em">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>&#8203;`
-    );
-  });
-  const handleDivider = () => runEditorAction(() => {
-    document.execCommand("insertHorizontalRule", false, null);
-  });
-  const handleInsertDateTime = () => runEditorAction(() => {
-    const stamp = new Date().toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-    document.execCommand("insertText", false, stamp);
-  });
-  const handleLineSpacing = () => runEditorAction((editor) => {
-    const steps = ["1.4", "1.7", "2", "2.4"];
-    const cur = editor.style.lineHeight || "1.7";
-    const next = steps[(steps.indexOf(cur) + 1) % steps.length];
-    editor.style.lineHeight = next;
-  });
-
-  // File input
-  const handleFileChange = (e) => {
-    const files = e.target.files;
-    if (files && files.length > 0 && onInsertImage) {
-      onInsertImage(files);
-    }
-    e.target.value = "";
-  };
+  // Extra formatting tools & image upload removed (handled by Ribbon)
 
   const currentBlockLabel =
     BLOCK_OPTIONS.find((b) => b.value === activeFormats.formatBlock)?.label ||
@@ -725,17 +668,6 @@ const RichTextToolbar = ({
       role="toolbar"
       aria-label="Rich text editor formatting"
     >
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleFileChange}
-        accept="image/*"
-        multiple
-        style={{ display: "none" }}
-      />
-
-
-
       {/* 240+ Fonts Searchable Dropdown */}
       <FontSelectorDropdown
         currentFont={fontFamily}
@@ -1234,167 +1166,6 @@ const RichTextToolbar = ({
         </button>
       </div>
 
-      {/* Bulleted & Numbered Lists */}
-      <div className={Style.group}>
-        <button
-          type="button"
-          className={`${Style.toolBtn} ${
-            activeFormats.isBulletList ? Style.activeToolBtn : ""
-          }`}
-          onMouseDown={(e) => {
-            saveSelection();
-            e.preventDefault();
-          }}
-          onClick={handleToggleBulletList}
-          title={
-            activeFormats.isBulletList
-              ? "Remove Bulleted List"
-              : "Bulleted List (Unordered)"
-          }
-          aria-label="Bulleted List"
-        >
-          <i className="fa-solid fa-list-ul"></i>
-        </button>
-
-        <button
-          type="button"
-          className={`${Style.toolBtn} ${
-            activeFormats.isNumberedList ? Style.activeToolBtn : ""
-          }`}
-          onMouseDown={(e) => {
-            saveSelection();
-            e.preventDefault();
-          }}
-          onClick={handleToggleNumberedList}
-          title={
-            activeFormats.isNumberedList
-              ? "Remove Numbered List"
-              : "Numbered List (Ordered / Alt+N)"
-          }
-          aria-label="Numbered List"
-        >
-          <i className="fa-solid fa-list-ol"></i>
-          {altKeyActive && <span className={Style.keytipBadge}>N</span>}
-        </button>
-
-        <button
-          type="button"
-          className={`${Style.toolBtn} ${
-            activeFormats.isMultilevel ? Style.activeToolBtn : ""
-          }`}
-          onMouseDown={(e) => {
-            saveSelection();
-            e.preventDefault();
-          }}
-          onClick={handleToggleMultilevelList}
-          title={
-            activeFormats.isMultilevel
-              ? "Remove Multilevel List"
-              : "Multilevel List (1. > 1.1 > 1.1.1 / Alt+V)"
-          }
-          aria-label="Multilevel List"
-          style={{ position: "relative" }}
-        >
-          <i className="fa-solid fa-bars-staggered"></i>
-          <span style={{ fontSize: "9px", fontWeight: "700", marginLeft: "2px", opacity: 0.9 }}>1.1</span>
-          {altKeyActive && <span className={Style.keytipBadge}>V</span>}
-        </button>
-
-        {/* Indent / Outdent nested list formatting */}
-        <button
-          type="button"
-          className={Style.toolBtn}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            executeToggleFormat("outdent");
-          }}
-          title="Decrease Indent / Outdent (Shift+Tab)"
-          aria-label="Decrease Indent"
-        >
-          <i className="fa-solid fa-outdent"></i>
-        </button>
-
-        <button
-          type="button"
-          className={Style.toolBtn}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            executeToggleFormat("indent");
-          }}
-          title="Increase Indent / Nested List (Tab)"
-          aria-label="Increase Indent"
-        >
-          <i className="fa-solid fa-indent"></i>
-        </button>
-      </div>
-
-      <div className={Style.divider} />
-
-      {/* More formatting tools */}
-      <div className={Style.group}>
-        <button
-          type="button"
-          className={Style.toolBtn}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            handleBlockQuote();
-          }}
-          title="Quote block"
-          aria-label="Quote block"
-        >
-          <i className="fa-solid fa-quote-left"></i>
-        </button>
-        <button
-          type="button"
-          className={Style.toolBtn}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            handleInlineCode();
-          }}
-          title="Inline code (select text)"
-          aria-label="Inline code (select text)"
-        >
-          <i className="fa-solid fa-code"></i>
-        </button>
-        <button
-          type="button"
-          className={Style.toolBtn}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            handleDivider();
-          }}
-          title="Insert divider line"
-          aria-label="Insert divider line"
-        >
-          <i className="fa-solid fa-minus"></i>
-        </button>
-        <button
-          type="button"
-          className={Style.toolBtn}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            handleLineSpacing();
-          }}
-          title="Line spacing (click to cycle)"
-          aria-label="Line spacing (click to cycle)"
-        >
-          <i className="fa-solid fa-arrows-up-down"></i>
-        </button>
-        <button
-          type="button"
-          className={Style.toolBtn}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            handleInsertDateTime();
-          }}
-          title="Insert date & time"
-          aria-label="Insert date & time"
-        >
-          <i className="fa-regular fa-clock"></i>
-        </button>
-      </div>
-
-      <div className={Style.divider} />
 
       {/* Digital Pen & Eraser Tools */}
       <div className={Style.group}>
@@ -1470,80 +1241,6 @@ const RichTextToolbar = ({
             {isPenMode && penTool === "eraser" ? "Eraser ON" : "Eraser"}
           </span>
         </button>
-      </div>
-
-      <div className={Style.divider} />
-
-      {/* Insert image group (From Device & From URL) */}
-      <div className={Style.group}>
-        <button
-          type="button"
-          className={Style.toolBtn}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            fileInputRef.current?.click();
-          }}
-          title="Insert image from computer"
-          aria-label="Insert image from computer"
-        >
-          <i className="fa-solid fa-image"></i>
-        </button>
-
-        {onOpenImageUrl && (
-          <button
-            type="button"
-            className={Style.toolBtn}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              onOpenImageUrl();
-            }}
-            title="Insert image from web address (URL)"
-            aria-label="Insert image from URL"
-          >
-            <i className="fa-solid fa-link"></i>
-          </button>
-        )}
-      </div>
-
-      {/* Comments, Translation, Book Mode, Read Mode, Shortcuts */}
-      <div className={Style.divider} />
-      <div className={Style.group}>
-        {onOpenComments && (
-          <button
-            type="button"
-            className={Style.toolBtn}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              onOpenComments();
-            }}
-            title="Comments & Annotations (Alt+C)"
-            aria-label="Comments"
-          >
-            <i className="fa-regular fa-comment-dots"></i>
-            {commentsCount > 0 && (
-              <span className={Style.commentsBadge}>{commentsCount}</span>
-            )}
-            {altKeyActive && <span className={Style.keytipBadge}>C</span>}
-          </button>
-        )}
-
-        {onOpenTranslate && (
-          <button
-            type="button"
-            className={Style.toolBtn}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              onOpenTranslate();
-            }}
-            title="Translate selected text (Alt+G)"
-            aria-label="Translate text"
-          >
-            <i className="fa-solid fa-language"></i>
-            {altKeyActive && <span className={Style.keytipBadge}>G</span>}
-          </button>
-        )}
-
-        {/* Book layout & Read mode removed per user request */}
       </div>
 
       
