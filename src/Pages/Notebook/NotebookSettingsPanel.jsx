@@ -1,47 +1,10 @@
 import { useEffect, useRef } from "react";
 import Style from "./NotebookSettingsPanel.module.css";
 
-const FONT_OPTIONS = [
-  { id: "inter", label: "Inter", family: "'Inter', sans-serif" },
-  { id: "poppins", label: "Poppins", family: "'Poppins', sans-serif" },
-  { id: "roboto", label: "Roboto", family: "'Roboto', sans-serif" },
-  { id: "nunito", label: "Nunito", family: "'Nunito', sans-serif" },
-  { id: "caveat", label: "Caveat", family: "'Caveat', cursive" },
-  { id: "kalam", label: "Kalam", family: "'Kalam', cursive" },
-  { id: "patrick", label: "Patrick Hand", family: "'Patrick Hand', cursive" },
-  { id: "oswald", label: "Oswald", family: "'Oswald', sans-serif" },
-  { id: "merriweather", label: "Merriweather", family: "'Merriweather', serif" },
-  { id: "playfair", label: "Playfair", family: "'Playfair Display', serif" },
-  { id: "fira", label: "Fira Code", family: "'Fira Code', monospace" },
-  { id: "comic", label: "Comic Sans", family: "'Comic Sans MS', cursive, sans-serif" },
-];
-
-const SIZE_OPTIONS = [
-  { id: "small", label: "Small" },
-  { id: "medium", label: "Medium" },
-  { id: "large", label: "Large" },
-  { id: "xlarge", label: "Extra Large" },
-];
-
 const WIDTH_OPTIONS = [
   { id: "narrow", label: "Narrow" },
   { id: "medium", label: "Medium" },
   { id: "wide", label: "Wide" },
-];
-
-const PAPER_OPTIONS = [
-  { id: "dotted", label: "Dotted", icon: "fa-braille" },
-  { id: "ruled", label: "Lined", icon: "fa-bars" },
-  { id: "grid", label: "Grid", icon: "fa-border-all" },
-  { id: "graph", label: "Graph", icon: "fa-table-cells" },
-  { id: "blank", label: "Plain", icon: "fa-square" },
-  { id: "sepia", label: "Vintage", icon: "fa-scroll" },
-];
-
-const LINE_HEIGHT_OPTIONS = [
-  { id: "compact", label: "Compact" },
-  { id: "comfortable", label: "Comfortable" },
-  { id: "spacious", label: "Spacious" },
 ];
 
 const NotebookSettingsPanel = ({
@@ -117,43 +80,6 @@ const NotebookSettingsPanel = ({
       </div>
 
       <div className={Style.section}>
-        <p className={Style.sectionLabel}>Font Family</p>
-        <div className={Style.fontGrid}>
-          {FONT_OPTIONS.map((font) => (
-            <button
-              key={font.id}
-              type="button"
-              style={{ fontFamily: font.family }}
-              className={`${Style.optionBtn} ${
-                settings.fontFamily === font.id ? Style.optionActive : ""
-              }`}
-              onClick={() => onChange("fontFamily", font.id)}
-            >
-              {font.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className={Style.section}>
-        <p className={Style.sectionLabel}>Font Size</p>
-        <div className={Style.pillRow}>
-          {SIZE_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              className={`${Style.optionBtn} ${
-                settings.fontSize === opt.id ? Style.optionActive : ""
-              }`}
-              onClick={() => onChange("fontSize", opt.id)}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className={Style.section}>
         <p className={Style.sectionLabel}>Theme</p>
         <div className={Style.pillRow}>
           <button
@@ -184,24 +110,6 @@ const NotebookSettingsPanel = ({
                 settings.writingWidth === opt.id ? Style.optionActive : ""
               }`}
               onClick={() => onChange("writingWidth", opt.id)}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className={Style.section}>
-        <p className={Style.sectionLabel}>Line Height</p>
-        <div className={Style.pillRow}>
-          {LINE_HEIGHT_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              className={`${Style.optionBtn} ${
-                settings.lineHeight === opt.id ? Style.optionActive : ""
-              }`}
-              onClick={() => onChange("lineHeight", opt.id)}
             >
               {opt.label}
             </button>

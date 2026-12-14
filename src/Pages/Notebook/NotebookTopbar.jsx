@@ -196,7 +196,19 @@ const NotebookTopbar = ({
   onToggleMoreMenu,
   drawerOpen: propDrawerOpen,
   onToggleDrawer,
+  mergeIntoRibbon = false,
 }) => {
+  const [ribbonSlots, setRibbonSlots] = useState({ left: null, right: null });
+  useEffect(() => {
+    if (!mergeIntoRibbon) { setRibbonSlots({ left: null, right: null }); return; }
+    const raf = requestAnimationFrame(() => {
+      setRibbonSlots({
+        left: document.getElementById("nb-ribbon-left"),
+        right: document.getElementById("nb-ribbon-right"),
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [mergeIntoRibbon]);
   const [renaming, setRenaming] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title || "");
   const [copied, setCopied] = useState(false);
@@ -549,18 +561,8 @@ const NotebookTopbar = ({
     (nb) => !drawerSearch || (nb.title || "").toLowerCase().includes(drawerSearch.toLowerCase())
   );
 
-  return (
-    <header
-      className={Style.topbar}
-      onMouseOver={handleTopbarMouseOver}
-      onMouseOut={handleTopbarMouseOut}
-      onFocus={handleTopbarFocus}
-      onBlur={handleTopbarBlur}
-    >
-      {/* ============================================================
-          LEFT SECTION (Home, Notebooks Drawer, Title + Save Subtitle)
-          ============================================================ */}
-      <div className={Style.left}>
+  const leftSection = (
+      <div className={`${Style.left} ${mergeIntoRibbon ? "nb-merged-left" : ""}`}>
         {/* 1. Home Link */}
         <Link
           to="/"
@@ -649,11 +651,10 @@ const NotebookTopbar = ({
           </div>
         </div>
       </div>
+  );
 
-      {/* ============================================================
-          RIGHT SECTION (Undo, Redo, Quick Save, More ...)
-          ============================================================ */}
-      <div className={Style.right}>
+  const rightSection = (
+      <div className={`${Style.right} ${mergeIntoRibbon ? "nb-merged-right" : ""}`}>
         {/* Undo */}
         {onUndo && (
           <button
@@ -837,44 +838,6 @@ const NotebookTopbar = ({
                   className={Style.moreMenuItem}
                   onClick={() => {
                     setMoreMenuOpen(false);
-                    if (onToggleSearch) onToggleSearch();
-                  }}
-                >
-                  <i className={`fa-solid fa-magnifying-glass ${Style.moreMenuIcon}`}></i>
-                  <span>Find in Notes</span>
-                  <span className={Style.moreMenuBadge}>{altKeyActive ? "F" : "Ctrl+F"}</span>
-                </button>
-                <button
-                  type="button"
-                  className={Style.moreMenuItem}
-                  onClick={() => {
-                    setMoreMenuOpen(false);
-                    if (onDownload) onDownload();
-                  }}
-                >
-                  <i className={`fa-solid fa-download ${Style.moreMenuIcon}`}></i>
-                  <span>Download / Export</span>
-                  <span className={Style.moreMenuBadge}>{altKeyActive ? "D" : "Ctrl+D"}</span>
-                </button>
-                <button
-                  type="button"
-                  className={Style.moreMenuItem}
-                  onClick={() => {
-                    setMoreMenuOpen(false);
-                    if (onCopy) onCopy();
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
-                  }}
-                >
-                  <i className={`fa-solid ${copied ? "fa-check" : "fa-copy"} ${Style.moreMenuIcon}`}></i>
-                  <span>{copied ? "Copied!" : "Copy All Text"}</span>
-                  <span className={Style.moreMenuBadge}>{altKeyActive ? "C" : "Ctrl+Shift+C"}</span>
-                </button>
-                <button
-                  type="button"
-                  className={Style.moreMenuItem}
-                  onClick={() => {
-                    setMoreMenuOpen(false);
                     setSnapshotsOpen(true);
                   }}
                 >
@@ -943,18 +906,6 @@ const NotebookTopbar = ({
                   <span>Focus Mode (Zen)</span>
                   <span className={Style.moreMenuBadge}>{altKeyActive ? "Z" : "Ctrl+."}</span>
                 </button>
-                <button
-                  type="button"
-                  className={Style.moreMenuItem}
-                  onClick={() => {
-                    setMoreMenuOpen(false);
-                    setUnicodeOpen(true);
-                  }}
-                >
-                  <span className={Style.moreMenuIcon} style={{ fontWeight: "700" }}>Ω</span>
-                  <span>Insert Symbol / Emoji</span>
-                  <span className={Style.moreMenuBadge}>{altKeyActive ? "E" : "Ctrl+Shift+E"}</span>
-                </button>
                 {onOpenVirtualKeyboard && (
                   <button
                     type="button"
@@ -969,18 +920,6 @@ const NotebookTopbar = ({
                     <span className={Style.moreMenuBadge}>{altKeyActive ? "K" : "Ctrl+K"}</span>
                   </button>
                 )}
-                <button
-                  type="button"
-                  className={Style.moreMenuItem}
-                  onClick={() => {
-                    setMoreMenuOpen(false);
-                    setShortcutsOpen(true);
-                  }}
-                >
-                  <i className={`fa-solid fa-circle-question ${Style.moreMenuIcon}`}></i>
-                  <span>Keyboard Shortcuts</span>
-                  <span className={Style.moreMenuBadge}>{altKeyActive ? "?" : "Ctrl+/"}</span>
-                </button>
                 <button
                   type="button"
                   className={Style.moreMenuItem}
@@ -1183,10 +1122,10 @@ const NotebookTopbar = ({
             )}
         </div>
       </div>
+  );
 
-      {/* ============================================================
-          SLIDING NOTEBOOKS DRAWER MODAL
-          ============================================================ */}
+  const modalsAndPortals = (
+    <>
       {drawerOpen &&
         createPortal(
           <div
@@ -1703,6 +1642,30 @@ const NotebookTopbar = ({
           </div>,
           document.body,
         )}
+    </>
+  );
+
+  if (mergeIntoRibbon && ribbonSlots.left && ribbonSlots.right) {
+    return (
+      <>
+        {createPortal(<div onMouseOver={handleTopbarMouseOver} onMouseOut={handleTopbarMouseOut} onFocus={handleTopbarFocus} onBlur={handleTopbarBlur} style={{ display: "contents" }}>{leftSection}</div>, ribbonSlots.left)}
+        {createPortal(<div onMouseOver={handleTopbarMouseOver} onMouseOut={handleTopbarMouseOut} onFocus={handleTopbarFocus} onBlur={handleTopbarBlur} style={{ display: "contents" }}>{rightSection}</div>, ribbonSlots.right)}
+        {modalsAndPortals}
+      </>
+    );
+  }
+
+  return (
+    <header
+      className={Style.topbar}
+      onMouseOver={handleTopbarMouseOver}
+      onMouseOut={handleTopbarMouseOut}
+      onFocus={handleTopbarFocus}
+      onBlur={handleTopbarBlur}
+    >
+      {leftSection}
+      {rightSection}
+      {modalsAndPortals}
     </header>
   );
 };

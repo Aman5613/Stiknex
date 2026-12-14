@@ -2654,6 +2654,7 @@ const Notebook = () => {
           onToggleMoreMenu={setMoreMenuOpen}
           drawerOpen={drawerOpen}
           onToggleDrawer={setDrawerOpen}
+          mergeIntoRibbon={!isZenMode && !readMode && !isMonacoActive}
         />
       )}
 

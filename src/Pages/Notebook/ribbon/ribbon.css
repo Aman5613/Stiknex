@@ -1,18 +1,27 @@
 /* Ribbon, dropdowns, tooltip, dialogs and in-document styles (global, prefixed nb-) */
 .nb-ribbon{position:relative;z-index:59;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(0,0,0,.08);font-family:Inter,system-ui,sans-serif;font-size:12px;color:#334155;flex-shrink:0;width:100%;box-sizing:border-box}
 .nb-ribbon-dark{background:rgba(28,28,32,.94);border-color:rgba(255,255,255,.08);color:#d4d4dc}
-.nb-rtabs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:2px 8px 0;overflow:visible}
-.nb-rtab{position:relative;border:0;background:transparent;color:inherit;padding:5px 12px;font-size:12px;font-weight:600;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.nb-rtabs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:2px 8px 0;overflow:visible;min-height:32px}
+.nb-rtab-left,.nb-rtab-right{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.nb-rtab-left:empty,.nb-rtab-right:empty{display:none}
+.nb-rtab-left{margin-right:6px;padding-right:6px;border-right:1px solid rgba(127,127,127,.22)}
+.nb-rtab-right{margin-left:4px;padding-left:6px;border-left:1px solid rgba(127,127,127,.22)}
+.nb-merged-left,.nb-merged-right{display:flex;align-items:center;gap:4px}
+.nb-merged-left button,.nb-merged-left a,.nb-merged-right button,.nb-merged-right a{width:26px!important;height:26px!important;min-width:26px!important;border-radius:6px!important;font-size:12px!important;color:inherit!important}
+.nb-merged-left>div:last-child{max-width:155px;overflow:hidden}
+.nb-merged-left>div:last-child span{font-size:12px!important;line-height:1.15!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-merged-left>div:last-child>div:last-child{font-size:9.5px!important;opacity:.7}
+.nb-rtab{position:relative;border:0;background:transparent;color:inherit;padding:4px 9px;font-size:11.5px;font-weight:600;border-radius:5px 5px 0 0;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
 .nb-rtab:hover{background:rgba(127,127,127,.12)}.nb-rtab.on{color:#4f5cff;border-bottom-color:#4f5cff;background:rgba(79,92,255,.08)}
 .nb-ribbon-dark .nb-rtab.on{color:#a5b4fc;border-bottom-color:#a5b4fc}
 .nb-kt{position:absolute;top:-5px;right:-4px;background:#1e1b4b;color:#fff;border:1px solid #818cf8;border-radius:4px;padding:0 4px;font-size:9px;font-weight:800;line-height:13px;letter-spacing:.03em;pointer-events:none;z-index:200;box-shadow:0 2px 6px rgba(0,0,0,.3)}.nb-kt-tab{top:1px;right:1px;font-size:8.5px;line-height:11px;padding:0 3px}.nb-kt-dim{opacity:.25}.nb-ribbon-dark .nb-kt{background:#312e81;color:#e0e7ff;border-color:#a5b4fc}
 .nb-rtab-spacer{flex:1}.nb-rec{color:#ef4444;font-weight:700;font-size:11px;animation:nbpulse 1s infinite;padding:0 8px}@keyframes nbpulse{50%{opacity:.35}}
-.nb-rbody{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px 0;padding:4px 8px 3px;overflow:visible;border-top:1px solid rgba(127,127,127,.15)}
-.nb-rgroup{display:flex;flex-direction:column;justify-content:space-between;padding:0 6px;border-right:1px solid rgba(127,127,127,.2);flex-shrink:1;max-width:100%;min-width:0}.nb-rgroup:last-child{border-right:0}
+.nb-rbody{display:flex;flex-wrap:wrap;align-items:stretch;gap:3px 0;padding:3px 8px 2px;overflow:visible;border-top:1px solid rgba(127,127,127,.15)}
+.nb-rgroup{display:flex;flex-direction:column;justify-content:space-between;padding:0 5px;border-right:1px solid rgba(127,127,127,.2);flex-shrink:1;max-width:100%;min-width:0}.nb-rgroup:last-child{border-right:0}
 .nb-ritems{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;max-height:78px;column-gap:2px}
-.nb-rgl{text-align:center;font-size:10.5px;opacity:.65;margin-top:3px;white-space:nowrap}
-.nb-rb{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:38px;height:33px;padding:2px 4px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:10.5px;line-height:1.1}
-.nb-rb i:first-child{font-size:13px}.nb-rb-big{height:68px;min-width:52px}.nb-rb-big i:first-child{font-size:22px}
+.nb-rgl{text-align:center;font-size:9.5px;opacity:.62;margin-top:1px;white-space:nowrap}
+.nb-rb{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:34px;height:28px;padding:2px 4px;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;cursor:pointer;font-size:10px;line-height:1.1}
+.nb-rb i:first-child{font-size:12.5px}.nb-rb-big{height:56px;min-width:48px}.nb-rb-big i:first-child{font-size:20px}
 .nb-rb-l{display:flex;align-items:center;gap:3px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}.nb-car{font-size:8px!important;opacity:.7}
 .nb-rb:hover{background:rgba(79,92,255,.1);border-color:rgba(79,92,255,.25)}.nb-rb.nb-on,.nb-rb.nb-open{background:rgba(79,92,255,.18);border-color:rgba(79,92,255,.45);color:#4f5cff}
 .nb-ribbon-dark .nb-rb.nb-on{color:#a5b4fc}
@@ -111,22 +120,27 @@ ins.nb-ins{color:#15803d;text-decoration:underline;background:rgba(34,197,94,.12
 
 /* Home panel hosts the former format toolbar (font, size, B/I/U, lists, colours...) as its first group: compact 2-row Word-style */
 .nb-ribbon{overflow:visible}
-.nb-rgroup-fmt{width:min(520px,100%);max-width:100%;padding-left:4px}.nb-fmt-wrap{max-height:none!important;width:100%}
-.nb-fmt-wrap>div{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;overflow:visible!important;flex-wrap:wrap!important;width:100%!important;max-width:100%!important;position:relative!important;transform:none!important;opacity:1!important;pointer-events:auto!important;gap:3px 4px!important;z-index:61;align-items:center}
-.nb-fmt-wrap button{height:28px!important;min-height:28px!important}
+.nb-rgroup-fmt{width:min(760px,100%);max-width:100%;padding-left:4px}.nb-fmt-wrap{max-height:none!important;width:100%}
+.nb-fmt-wrap>div{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;overflow:visible!important;flex-wrap:wrap!important;width:100%!important;max-width:100%!important;position:relative!important;transform:none!important;opacity:1!important;pointer-events:auto!important;gap:2px 3px!important;z-index:61;align-items:center}
+.nb-fmt-wrap button{height:26px!important;min-height:26px!important}
 .nb-rbody *::-webkit-scrollbar{display:none}.nb-rbody *{scrollbar-width:none}
-.nb-rb-l{max-width:110px}.nb-rb{min-width:36px}.nb-rgroup{padding:0 5px}
+.nb-rb-l{max-width:110px}.nb-rb{min-width:34px}.nb-rgroup{padding:0 5px}
 
 /* groups with many small buttons: two compact rows like Word (big buttons span both rows) */
-.nb-ritems.nb-two{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,31px);grid-auto-columns:max-content;gap:2px 2px}
-.nb-ritems.nb-two .nb-rb-big{grid-row:span 2;height:64px}
-.nb-ritems.nb-two .nb-rb:not(.nb-rb-big){flex-direction:row;gap:4px;height:30px;padding:2px 6px;justify-content:flex-start}
+.nb-ritems.nb-two{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,27px);grid-auto-columns:max-content;gap:2px 2px}
+.nb-ritems.nb-two .nb-rb-big{grid-row:span 2;height:56px}
+.nb-ritems.nb-two .nb-rb:not(.nb-rb-big){flex-direction:row;gap:4px;height:26px;padding:1px 6px;justify-content:flex-start}
 .nb-ritems.nb-two .nb-rb:not(.nb-rb-big) .nb-rb-l{max-width:135px}
 /* Word-style icon-only compact groups (Font & Paragraph on Home) so entire Home ribbon fits on 1 row */
-.nb-ritems.nb-compact .nb-rb:not(.nb-rb-big){min-width:28px;height:30px;padding:2px 5px;justify-content:center;gap:2px}
+.nb-ritems.nb-compact .nb-rb:not(.nb-rb-big){min-width:26px;height:26px;padding:1px 4px;justify-content:center;gap:2px}
 .nb-ritems.nb-compact .nb-rb:not(.nb-rb-big) .nb-rb-l{font-size:0;gap:0;max-width:none}
 .nb-ritems.nb-compact .nb-rb:not(.nb-rb-big) .nb-car{font-size:8px!important;margin-left:1px}
 .nb-ritems{max-height:none;max-width:100%}
+
+/* Responsive Ribbon: Tablet (< 1150px), Mobile (< 640px), Small (< 360px), Ultra-small (150px - 240px) */
+@media(max-width:1150px){
+  .nb-rgroup-fmt{width:min(560px,100%)}
+}
 
 /* Responsive Ribbon: Tablet (< 960px), Mobile (< 640px), Small (< 360px), Ultra-small (150px - 240px) */
 @media(max-width:960px){

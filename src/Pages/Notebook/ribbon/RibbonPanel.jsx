@@ -233,11 +233,13 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
   return (
     <div className={`nb-ribbon ${darkMode ? "nb-ribbon-dark" : ""}`} data-nb-ribbon>
       <div className="nb-rtabs" role="tablist" onKeyDown={(e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = visibleTabs.findIndex((t) => t.id === (tab || visibleTabs[0].id)); const n = visibleTabs[(i + (e.key === "ArrowRight" ? 1 : visibleTabs.length - 1)) % visibleTabs.length]; e.preventDefault(); pick(n.id === tab ? "" : n.id); setTab(n.id); try { localStorage.setItem(OPEN_KEY, n.id); } catch { /* ignore */ } requestAnimationFrame(() => document.querySelector(".nb-rtab.on")?.focus()); }}>
+        <div id="nb-ribbon-left" className="nb-rtab-left" />
         {visibleTabs.map((t, ti) => <button key={t.id} role="tab" tabIndex={cur?.id === t.id || (!tab && t === visibleTabs[0]) ? 0 : -1} aria-selected={cur?.id === t.id} className={`nb-rtab ${cur?.id === t.id ? "on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t.id)}>{t.label}{altKeyActive && TAB_KEYS[ti] && <span className="nb-kt nb-kt-tab">{TAB_KEYS[ti]}</span>}</button>)}
         {rec && <span className="nb-rec" title="Recording a macro. View → Macros → Stop recording">● REC</span>}
         <span className="nb-rtab-spacer" />
         {cur && isMobile && <button className="nb-rtab nb-rtab-close" title="Collapse ribbon" aria-label="Collapse ribbon" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(cur.id)}><i className="fa-solid fa-chevron-up" /></button>}
         <button className="nb-rtab nb-rtab-q" title="Help||Open the complete guide to every tool." onMouseDown={(e) => e.preventDefault()} onClick={() => ctx.openDialog("help", { tab: "guide" })}><i className="fa-solid fa-circle-question" /> Help</button>
+        <div id="nb-ribbon-right" className="nb-rtab-right" />
       </div>
       {cur && (
         <div className="nb-rbody" role="tabpanel">
