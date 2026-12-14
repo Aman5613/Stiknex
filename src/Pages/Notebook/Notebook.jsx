@@ -2738,7 +2738,7 @@ const Notebook = () => {
         } ${
           darkMode ? Style.darkPaperArea : ""
         } ${
-          Style[`paper${(settings.paperType || "dotted").charAt(0).toUpperCase() + (settings.paperType || "dotted").slice(1)}`] || Style.paperDotted
+          Style[`paper${(settings.paperType || "dotted").charAt(0).toUpperCase() + (settings.paperType || "dotted").slice(1)}`] || (paperStyleCss(settings.paperType, darkMode) ? "" : Style.paperDotted)
         }`}
         style={isMonacoActive ? { ...editorVars, padding: 0 } : { ...editorVars, ...(paperStyleCss(settings.paperType, darkMode) || {}), ...(paperStyleCss(settings.paperType, darkMode) ? { backgroundAttachment: paperStyleCss(settings.paperType, darkMode).backgroundAttachment || "scroll" } : {}) }}
         onScroll={handleEditorScroll}
