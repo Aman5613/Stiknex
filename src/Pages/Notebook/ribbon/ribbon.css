@@ -111,8 +111,9 @@ ins.nb-ins{color:#15803d;text-decoration:underline;background:rgba(34,197,94,.12
 
 /* Home panel hosts the former format toolbar (font, size, B/I/U, lists, colours...) as its first group: compact 2-row Word-style */
 .nb-ribbon{overflow:visible}
-.nb-rgroup-fmt{max-width:100%;padding-left:4px}.nb-fmt-wrap{max-height:none!important}
-.nb-fmt-wrap>div{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;overflow:visible!important;flex-wrap:wrap!important;width:auto!important;max-width:min(440px,100%);position:relative!important;transform:none!important;opacity:1!important;pointer-events:auto!important;gap:3px 4px!important;z-index:61;align-items:center}
+.nb-rgroup-fmt{width:min(520px,100%);max-width:100%;padding-left:4px}.nb-fmt-wrap{max-height:none!important;width:100%}
+.nb-fmt-wrap>div{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;overflow:visible!important;flex-wrap:wrap!important;width:100%!important;max-width:100%!important;position:relative!important;transform:none!important;opacity:1!important;pointer-events:auto!important;gap:3px 4px!important;z-index:61;align-items:center}
+.nb-fmt-wrap button{height:28px!important;min-height:28px!important}
 .nb-rbody *::-webkit-scrollbar{display:none}.nb-rbody *{scrollbar-width:none}
 .nb-rb-l{max-width:110px}.nb-rb{min-width:36px}.nb-rgroup{padding:0 5px}
 
