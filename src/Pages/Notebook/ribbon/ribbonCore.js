@@ -160,14 +160,15 @@ export function applyLayout(editor, L) {
   if (dims && !web) {
     col.style.setProperty("--nb-writing-width", `${dims[0]}px`);
     col.setAttribute("data-nb-sheet", "1");
-    col.style.minHeight = L.view === "print" ? `${dims[1]}px` : "";
+    col.style.minHeight = "";
   } else {
     col.style.removeProperty("--nb-writing-width");
     col.removeAttribute("data-nb-sheet");
     col.style.minHeight = "";
   }
-  const [mx, my] = MARGINS[L.margins] || (typeof L.margins === "string" && L.margins.startsWith("c:") ? L.margins.slice(2).split(",").map(Number) : MARGINS.normal);
-  if (dims && !web && !narrow) { col.style.paddingLeft = `${mx}px`; col.style.paddingRight = `${mx}px`; col.style.paddingTop = `${my}px`; col.style.paddingBottom = `${my}px`; }
+  const hasCustomMargin = L.margins && L.margins !== "normal";
+  const [mx, my] = MARGINS[L.margins] || (typeof L.margins === "string" && L.margins.startsWith("c:") ? L.margins.slice(2).split(",").map(Number) : [24, 12]);
+  if (dims && !web && !narrow && hasCustomMargin) { col.style.paddingLeft = `${mx}px`; col.style.paddingRight = `${mx}px`; col.style.paddingTop = `${Math.min(my, 24)}px`; col.style.paddingBottom = `${Math.min(my, 24)}px`; }
   else { ["paddingLeft", "paddingRight", "paddingTop", "paddingBottom"].forEach((p) => { col.style[p] = ""; }); }
   editor.style.columnCount = L.columns > 1 ? String(L.columns) : "";
   editor.style.columnGap = L.columns > 1 ? "2.2em" : "";
