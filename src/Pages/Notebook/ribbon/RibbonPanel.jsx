@@ -253,6 +253,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
               </Fragment>
             );
           })}
+          {cur.id === "home" && homeExtra && <div className="nb-rgroup nb-rgroup-draw"><div id="nb-ribbon-home-draw" className="nb-ritems" /><div className="nb-rgl">Draw & Paper</div></div>}
         </div>
       )}
       {formReq && <FormDialog spec={formReq.spec} dark={darkMode} onDone={(v) => { formReq.resolve(v); setFormReq(null); }} />}

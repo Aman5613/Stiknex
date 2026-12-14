@@ -61,7 +61,7 @@ export const TABS = [
       { label: "Styles", items: [
         mn("styles", "Styles", "fa-solid fa-heading", "Apply a ready-made look: headings, title, quote, emphasis, code and more.", m(["style:p", "Normal"], ["style:nospace", "No Spacing"], ["style:h1", "Heading 1"], ["style:h2", "Heading 2"], ["style:h3", "Heading 3"], ["style:h4", "Heading 4"], ["style:title", "Title"], ["style:subtitle", "Subtitle"], ["style:subtle", "Subtle Emphasis"], ["style:emphasis", "Emphasis"], ["style:intense", "Intense Emphasis"], ["style:strong", "Strong"], ["style:quote", "Quote"], ["style:intensequote", "Intense Quote"], ["style:listpara", "List Paragraph"], ["style:code", "Code block"], ["style:callout", "Callout box"], "-", ["style:clear", "Clear styles"]), { big: true }),
       ] },
-      { label: "Editing", items: [
+      { label: "Editing", compact: true, items: [
         it("find", "Find", "fa-solid fa-magnifying-glass", "Search the note. All matches are highlighted and you can jump between them (Ctrl+F)."),
         it("replace", "Replace", "fa-solid fa-right-left", "Find text and replace one match or all matches (Ctrl+H)."),
         mn("select", "Select", "fa-solid fa-arrow-pointer", "Select everything, one paragraph, or all text with the same formatting.", m(["sel:all", "Select All"], ["sel:para", "Select paragraph"], ["sel:line", "Select line"], ["sel:similar", "Select text with similar formatting"], ["sel:images", "Select all images"]), { desktopOnly: true }),

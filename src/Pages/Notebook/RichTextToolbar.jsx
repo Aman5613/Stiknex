@@ -591,6 +591,12 @@ const RichTextToolbar = ({
 
   // Extra formatting tools & image upload removed (handled by Ribbon)
 
+  const [drawSlot, setDrawSlot] = useState(null);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setDrawSlot(document.getElementById("nb-ribbon-home-draw")));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   const currentBlockLabel =
     BLOCK_OPTIONS.find((b) => b.value === activeFormats.formatBlock)?.label ||
     "Normal text";
@@ -866,8 +872,8 @@ const RichTextToolbar = ({
 
       <div className={Style.divider} />
 
-      {/* Alignment Controls: Left, Center, Right, Justify */}
-      <div className={Style.group}>
+      {/* Alignment Controls: 2x2 grid Left, Center, Right, Justify */}
+      <div className={`${Style.group} ${Style.alignGrid}`}>
         <button
           type="button"
           className={`${Style.toolBtn} ${
@@ -1191,85 +1197,6 @@ const RichTextToolbar = ({
       </div>
 
 
-      {/* Digital Pen & Eraser Tools */}
-      <div className={Style.group}>
-        {/* Pen / Drawing Mode Toggle */}
-        <button
-          type="button"
-          className={`${Style.toolBtn} ${Style.penBtn} ${
-            isPenMode && penTool === "pen" ? Style.activePenBtn : ""
-          }`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            if (isPenMode) {
-              if (penTool === "eraser") {
-                if (onSetPenTool) onSetPenTool("pen");
-              } else {
-                if (onTogglePenMode) onTogglePenMode();
-              }
-            } else {
-              if (onTogglePenMode) onTogglePenMode();
-              if (onSetPenTool) onSetPenTool("pen");
-            }
-          }}
-          title={
-            isPenMode && penTool === "pen"
-              ? "Pen active (Click to exit drawing mode)"
-              : "Pen Tool (Write & Sketch on paper)"
-          }
-          aria-label="Pen"
-        >
-          <i className="fa-solid fa-pen-nib"></i>
-          <span className={Style.btnLabel}>
-            {isPenMode && penTool === "pen" ? "Pen ON" : "Pen"}
-          </span>
-          {altKeyActive && <span className={Style.keytipBadge}>D</span>}
-        </button>
-
-        {/* Eraser Tool */}
-        <button
-          type="button"
-          className={`${Style.toolBtn} ${Style.eraserBtn} ${
-            isPenMode && penTool === "eraser" ? Style.activeEraserBtn : ""
-          }`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            if (isPenMode) {
-              if (penTool === "eraser") {
-                if (onSetPenTool) onSetPenTool("pen");
-              } else {
-                if (onSetPenTool) onSetPenTool("eraser");
-              }
-            } else {
-              const sel = window.getSelection();
-              if (
-                sel &&
-                !sel.isCollapsed &&
-                editorRef?.current?.contains(sel.anchorNode)
-              ) {
-                handleClearFormat();
-              } else {
-                if (onTogglePenMode) onTogglePenMode();
-                if (onSetPenTool) onSetPenTool("eraser");
-              }
-            }
-          }}
-          title={
-            isPenMode && penTool === "eraser"
-              ? "Eraser active (Click to switch back to Pen)"
-              : "Eraser Tool (Erase drawing strokes or clear formatting)"
-          }
-          aria-label="Eraser"
-        >
-          <i className="fa-solid fa-eraser"></i>
-          <span className={Style.btnLabel}>
-            {isPenMode && penTool === "eraser" ? "Eraser ON" : "Eraser"}
-          </span>
-          {altKeyActive && <span className={Style.keytipBadge}>G</span>}
-        </button>
-      </div>
-
-      
       {/* Run HTML/CSS/JS Code in New Tab - ONLY shown when code is written */}
       {onRunCode && isCodeExecutable && (
         <>
@@ -1334,71 +1261,147 @@ const RichTextToolbar = ({
         </button>
       )}
 
-      {/* Quick Paper Style Selector */}
-      {onSelectPaperType && (
-        <>
-          <div className={Style.divider} />
-          <div className={Style.popoverWrapper} ref={paperWrapRef}>
+      {(() => {
+        const drawTools = (
+          <div className={Style.drawGroup}>
             <button
               type="button"
-              className={`${Style.toolBtn} ${Style.paperBtn} ${paperPickerOpen ? Style.activeToolBtn : ""}`}
+              className={`${Style.toolBtn} ${Style.penBtn} ${
+                isPenMode && penTool === "pen" ? Style.activePenBtn : ""
+              }`}
               onMouseDown={(e) => {
                 e.preventDefault();
-                togglePaperPicker();
+                if (isPenMode) {
+                  if (penTool === "eraser") {
+                    if (onSetPenTool) onSetPenTool("pen");
+                  } else {
+                    if (onTogglePenMode) onTogglePenMode();
+                  }
+                } else {
+                  if (onTogglePenMode) onTogglePenMode();
+                  if (onSetPenTool) onSetPenTool("pen");
+                }
               }}
-              title="Paper Style Background"
-              aria-label="Paper Style"
+              title={
+                isPenMode && penTool === "pen"
+                  ? "Pen active (Click to exit drawing mode)"
+                  : "Pen Tool (Write & Sketch on paper)"
+              }
+              aria-label="Pen"
             >
-              <i className="fa-solid fa-file-lines"></i>
+              <i className="fa-solid fa-pen-nib"></i>
               <span className={Style.btnLabel}>
-                {TOOLBAR_PAPER_OPTIONS.find((p) => p.id === paperType)?.label.split(" ")[0] || "Paper"}
+                {isPenMode && penTool === "pen" ? "Pen ON" : "Pen"}
               </span>
-              <i className="fa-solid fa-chevron-down" style={{ fontSize: "9px", marginLeft: "3px", opacity: 0.7 }}></i>
-              {altKeyActive && <span className={Style.keytipBadge}>F</span>}
+              {altKeyActive && <span className={Style.keytipBadge}>D</span>}
             </button>
 
-            {paperPickerOpen &&
-              paperRect &&
-              createPortal(
-                <div
-                  ref={paperPortalRef}
-                  className={`${Style.paperMenu} ${darkMode ? Style.darkPaperMenu : ""}`}
-                  style={{
-                    position: "fixed",
-                    top: paperRect.bottom + 6,
-                    left: Math.max(8, Math.min(paperRect.left, (window.innerWidth || 360) - 185)),
-                    zIndex: 99999,
-                    maxHeight: "min(70vh, 520px)",
-                    overflowY: "auto",
+            <button
+              type="button"
+              className={`${Style.toolBtn} ${Style.eraserBtn} ${
+                isPenMode && penTool === "eraser" ? Style.activeEraserBtn : ""
+              }`}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                if (isPenMode) {
+                  if (penTool === "eraser") {
+                    if (onSetPenTool) onSetPenTool("pen");
+                  } else {
+                    if (onSetPenTool) onSetPenTool("eraser");
+                  }
+                } else {
+                  const sel = window.getSelection();
+                  if (
+                    sel &&
+                    !sel.isCollapsed &&
+                    editorRef?.current?.contains(sel.anchorNode)
+                  ) {
+                    handleClearFormat();
+                  } else {
+                    if (onTogglePenMode) onTogglePenMode();
+                    if (onSetPenTool) onSetPenTool("eraser");
+                  }
+                }
+              }}
+              title={
+                isPenMode && penTool === "eraser"
+                  ? "Eraser active (Click to switch back to Pen)"
+                  : "Eraser Tool (Erase drawing strokes or clear formatting)"
+              }
+              aria-label="Eraser"
+            >
+              <i className="fa-solid fa-eraser"></i>
+              <span className={Style.btnLabel}>
+                {isPenMode && penTool === "eraser" ? "Eraser ON" : "Eraser"}
+              </span>
+              {altKeyActive && <span className={Style.keytipBadge}>G</span>}
+            </button>
+
+            {onSelectPaperType && (
+              <div className={Style.popoverWrapper} ref={paperWrapRef}>
+                <button
+                  type="button"
+                  className={`${Style.toolBtn} ${Style.paperBtn} ${paperPickerOpen ? Style.activeToolBtn : ""}`}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    togglePaperPicker();
                   }}
-                  onMouseDown={(e) => e.stopPropagation()}
+                  title="Paper Style Background"
+                  aria-label="Paper Style"
                 >
-                  <div className={Style.paperMenuTitle}>
-                    Paper Style
-                  </div>
-                  {TOOLBAR_PAPER_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={`${Style.paperMenuItem} ${paperType === opt.id ? Style.activePaperMenuItem : ""}`}
-                      onClick={() => {
-                        onSelectPaperType(opt.id);
-                        setPaperPickerOpen(false);
+                  <i className="fa-solid fa-file-lines"></i>
+                  <span className={Style.btnLabel}>
+                    {TOOLBAR_PAPER_OPTIONS.find((p) => p.id === paperType)?.label.split(" ")[0] || "Paper"}
+                  </span>
+                  <i className="fa-solid fa-chevron-down" style={{ fontSize: "9px", marginLeft: "3px", opacity: 0.7 }}></i>
+                  {altKeyActive && <span className={Style.keytipBadge}>F</span>}
+                </button>
+
+                {paperPickerOpen &&
+                  paperRect &&
+                  createPortal(
+                    <div
+                      ref={paperPortalRef}
+                      className={`${Style.paperMenu} ${darkMode ? Style.darkPaperMenu : ""}`}
+                      style={{
+                        position: "fixed",
+                        top: paperRect.bottom + 6,
+                        left: Math.max(8, Math.min(paperRect.left, (window.innerWidth || 360) - 185)),
+                        zIndex: 99999,
+                        maxHeight: "min(70vh, 520px)",
+                        overflowY: "auto",
                       }}
+                      onMouseDown={(e) => e.stopPropagation()}
                     >
-                      <i className={opt.icon} style={{ width: "16px", textAlign: "center", marginRight: "8px" }}></i>
-                      <span>{opt.label}</span>
-                      {paperType === opt.id && (
-                        <i className="fa-solid fa-check" style={{ marginLeft: "auto", color: "#6366f1" }}></i>
-                      )}
-                    </button>
-                  ))}
-                </div>,
-                document.body
-              )}
+                      <div className={Style.paperMenuTitle}>
+                        Paper Style
+                      </div>
+                      {TOOLBAR_PAPER_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={`${Style.paperMenuItem} ${paperType === opt.id ? Style.activePaperMenuItem : ""}`}
+                          onClick={() => {
+                            onSelectPaperType(opt.id);
+                            setPaperPickerOpen(false);
+                          }}
+                        >
+                          <i className={opt.icon} style={{ width: "16px", textAlign: "center", marginRight: "8px" }}></i>
+                          <span>{opt.label}</span>
+                          {paperType === opt.id && (
+                            <i className="fa-solid fa-check" style={{ marginLeft: "auto", color: "#6366f1" }}></i>
+                          )}
+                        </button>
+                      ))}
+                    </div>,
+                    document.body
+                  )}
+              </div>
+            )}
           </div>
-        </>
-      )}
+        );
+        return drawSlot ? createPortal(drawTools, drawSlot) : drawTools;
+      })()}
     </div>
   );
 };

@@ -35,6 +35,25 @@
   flex-shrink: 0;
 }
 
+.alignGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 26px);
+  gap: 2px !important;
+}
+
+.alignGrid .toolBtn {
+  width: 26px !important;
+  height: 24px !important;
+  font-size: 12px !important;
+}
+
+.drawGroup {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 3px;
+  align-items: center;
+}
+
 .divider {
   width: 1px;
   height: 20px;

@@ -127,7 +127,9 @@ ins.nb-ins{color:#15803d;text-decoration:underline;background:rgba(34,197,94,.12
 
 /* Home panel hosts the former format toolbar (font, size, B/I/U, lists, colours...) as its first group: compact 2-row Word-style */
 .nb-ribbon{overflow:visible}
-.nb-rgroup-fmt{width:min(760px,100%);max-width:100%;padding-left:4px}.nb-fmt-wrap{max-height:none!important;width:100%}
+.nb-rgroup-fmt{width:min(495px,100%);max-width:100%;padding-left:4px}.nb-fmt-wrap{max-height:none!important;width:100%}
+.nb-rgroup-draw{margin-left:auto;border-right:0!important;border-left:1px solid rgba(127,127,127,.2);padding-left:6px}
+.nb-rgroup-draw button{height:26px!important;min-height:26px!important}
 .nb-fmt-wrap>div{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;overflow:visible!important;flex-wrap:wrap!important;width:100%!important;max-width:100%!important;position:relative!important;transform:none!important;opacity:1!important;pointer-events:auto!important;gap:2px 3px!important;z-index:61;align-items:center}
 .nb-fmt-wrap button{height:26px!important;min-height:26px!important}
 .nb-rbody *::-webkit-scrollbar{display:none}.nb-rbody *{scrollbar-width:none}
