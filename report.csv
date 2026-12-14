@@ -1,0 +1,40 @@
+#,Site Name,URL Submitted To,Live URL,Type,Status,Dofollow/Nofollow,Proof,Notes
+1,Hashnode,https://hashnode.com,https://hashnode.com/@stiknex,profile,live,nofollow ugc,Live profile verified,Public profile shows Website link to https://stiknex.site
+2,GitHub,https://github.com/vishalmall8419,https://github.com/vishalmall8419,profile,live,nofollow,Live profile verified,Profile sidebar links to https://stiknex.site
+3,Indie Hackers,https://www.indiehackers.com/stiknex,https://www.indiehackers.com/stiknex,community/profile,live,nofollow,Live profile & product card verified,Displays Website https://stiknex.site/ and Stiknex product card
+4,Peerlist,https://peerlist.io/user/settings/profile,https://peerlist.io/stiknex,directory/profile,live,nofollow,Live profile verified,Displays clickable link https://stiknex.site/?ref=peerlist
+5,Blogger,https://www.blogger.com/blog/posts/3311852936105891889,https://thevishal12.blogspot.com/2026/12/stiknex-instant-browser-workspace-for.html,profile/blog,live,dofollow,Live blog post verified,Published intro post with dofollow link to https://stiknex.site/
+6,Tumblr,https://www.tumblr.com/new/link,https://www.tumblr.com/mrvishalmall/834850843664777216/stiknex-free-online-sticky-notes-notepad-200,profile/bookmark,live,nofollow,Live link post verified,Published public link post on @mrvishalmall
+7,WordPress.com,https://stiknex5.wordpress.com/wp-admin/post-new.php,https://stiknex5.wordpress.com/2026/12/02/meet-stiknex-free-browser-sticky-notes-whiteboard-and-everyday-tools/,profile/blog,live,nofollow,Live post & public site verified,Launched stiknex5.wordpress.com on Free plan with Stiknex links
+8,Linktree,https://linktr.ee/register/onboarding/add-links,https://linktr.ee/stiknex,link-in-bio,live,nofollow,Live profile verified,Onboarding completed; live link to https://stiknex.site/
+9,Carrd,https://carrd.com/build/c41603138h72404d,https://stiknex.carrd.co,microsite,live,dofollow,Live microsite verified,Published stiknex.carrd.co linking to https://stiknex.site; Gmail verified
+10,own.page,https://app.own.page/editor,https://own.page/stiknex,link-in-bio,live,unknown,Live profile verified,Verified live with Stiknex.png icon and clickable card to https://stiknex.site/
+11,Kasbu,https://kasbu.bio/stiknex,https://kasbu.bio/stiknex,link-in-bio,live,nofollow,Live profile verified,Updated name/bio and verified https://stiknex.site card
+12,GitHub Pages,https://github.com/vishalmall8419/stiknex-showcase/settings/pages,https://vishalmall8419.github.io/stiknex-showcase/,microsite,live,dofollow,Live GitHub Pages verified,Created repo vishalmall8419/stiknex-showcase and deployed index.html linking to https://stiknex.site
+13,Crunchbase,https://www.crunchbase.com/add-new,https://www.crunchbase.com/organization/stiknex,directory,live,nofollow,Live organization page verified,Submitted Stiknex company profile with website and description
+14,Flipboard,https://flipboard.com/,https://flipboard.com/@mrvishalmall/productivity-browser-tools-4bghhqvoy,bookmark,live,nofollow,Live magazine flip verified,Created public Magazine Productivity & Browser Tools and flipped https://stiknex.site
+15,Pinterest,https://in.pinterest.com/pin-creation-tool/,https://in.pinterest.com/pin/906560600047584463/,bookmark,live,nofollow,Live Pin verified,Published Pin with title/description and https://stiknex.site link
+16,Pearltrees,https://www.pearltrees.com/stiknexapp,https://www.pearltrees.com/stiknexapp,bookmark,live,nofollow,Live pearl verified,Verified pearl linking to https://stiknex.site/ and updated bio
+17,Uneed,https://www.uneed.best/submit-a-tool,https://www.uneed.best/tool/stiknex,directory,pending with proof,nofollow (dofollow if >=20 upvotes),Live tool page verified,Scheduled in free waiting line (Aug 8 2027)
+18,DevHunt,https://devhunt.org/account/tools/new,https://devhunt.org/tool/stiknex,directory,pending with proof,nofollow,Live tool page verified,Submitted via free queue
+19,Viesearch,https://viesearch.com/submit,https://viesearch.com/2bij4/stiknex-browser-workspace-for-sticky-notes-whiteboard-tools,directory,pending with proof,unknown,Gmail verification confirmed,Status PENDING editorial review; links to https://stiknex.site
+20,Link Centre,https://www.linkcentre.com/addurl/,https://secure.linkcentre.com/status/1755315/,directory,pending with proof,unknown,Status page #1755315 verified,Listing #1755315 PENDING REVIEW (~2 days wait)
+21,Startup Inspire,https://www.startupinspire.com/dashboard/startup/create,https://www.startupinspire.com/startup/stiknex,directory,pending with proof,unknown,Submitted under review verified,Registered/verified and submitted Free plan; optional logo upload pending
+22,GitHub Awesome DevTools,https://github.com/devtoolsd/awesome-devtools/pull/517,https://github.com/devtoolsd/awesome-devtools/pull/517,GitHub PR,pending with proof,nofollow,PR #517 open verified,Forked repo and opened PR #517 adding Stiknex under Productivity & Misc
+23,Medium,https://medium.com,,profile,needs human,,,Google OAuth done; hit Cloudflare Turnstile
+24,Gravatar,https://gravatar.com,,profile,needs human,,,Email OTP verified; hit CAPTCHA on login
+25,About.me,https://about.me,,profile,needs human,,,Claimed username stiknex; hit hCaptcha at signup/captcha
+26,Diigo,https://www.diigo.com,,bookmark,needs human,,,Google OAuth started; hit Cloudflare Turnstile
+27,BetaList,https://betalist.com/submit,,directory,needs human,,,Email verified & draft saved (206785); needs manual icon upload & FREE tier selection
+28,SourceForge,https://sourceforge.net/p/register,,directory,needs human,,,Filled Stiknex details; hard-stopped at mandatory SMS phone verification
+29,F6S,https://www.f6s.com,,directory/profile,needs human,,,Google SSO completed; registration paused requiring email to support@f6s.com
+30,Launching Next,https://www.launchingnext.com/submit/,,directory,needs human,,,Stopped at anti-bot math check (What is 2+3?)
+31,PitchWall,https://pitchwall.co/submit,https://pitchwall.co/user/stiknex,directory,needs human,,,Profile live with stiknex.site in bio; /submit SPA needs manual refresh
+32,StartupBase,https://startupbase.io/submissions/stiknex/launch,,directory,needs human,,,Listing 100% filled; Free launch disabled until StartupBase badge added to stiknex.site (or $25 paid)
+33,StackShare,https://stackshare.io/,,directory,needs human,,,Form filled; submit disabled until square logo uploaded (blocked by MCP file upload policy)
+34,Curlie,https://curlie.org/public/suggest?t=computers&cat=Computers/Internet/On_the_Web/Web_Applications/Personal_Information_Managers,,directory,needs human,,,Pre-filled form in Personal Information Managers; blocked by Google reCAPTCHA
+35,Microlaunch,https://microlaunch.net/hq/launches,,directory,failed,,,Free tier discontinued; requires paid Pro Launch credit ($39+)
+36,Startup Fame,https://www.hugedomains.com/domain_profile.cfm?d=startupfame.com,,directory,failed,,,Domain startupfame.com defunct and listed for sale ($3,295)
+37,There's An AI For That (TAAFT),https://theresanaiforthat.com/get-featured/#opt_submit,,directory,failed,,,AI-only directory with paid launch wall
+38,GitHub Awesome Dev Tools (t18n),https://github.com/t18n/awesome-dev-tools,,GitHub PR,failed,,,Repository archived on Jan 26 2026 and is read-only
+39,Mix,https://mix.com/mrvishalmall,,bookmark,failed,,,Original submit URL 404; Mix web UI lacks URL submission (requires extension/app)
