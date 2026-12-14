@@ -17,6 +17,8 @@ import { findRanges, paintHighlights, clearHighlights, revealRange, replaceOne, 
 import NotebookContextMenu from "./NotebookContextMenu";
 import ImageResizeOverlay from "./ImageResizeOverlay";
 import NotebookDrawingCanvas from "./NotebookDrawingCanvas";
+import ShapeDrawOverlay from "./ShapeDrawOverlay";
+import PageBreaksOverlay from "./PageBreaksOverlay";
 import PenControlsBar from "./PenControlsBar";
 import PageSEO from "../../Component/SEO/PageSEO";
 import WorkspaceSeoSection from "../../Component/SEO/WorkspaceSeoSection";
@@ -96,7 +98,7 @@ const TITLE_KEY = "notebookTitle";
 const SETTINGS_KEY = "notebookSettings";
 const NOTEBOOKS_KEY = "stiknexNotebooks";
 const ACTIVE_NOTEBOOK_KEY = "stiknexActiveNotebookId";
-const DEFAULT_NOTEBOOK_TITLE = "Stiknex Notebook";
+const DEFAULT_NOTEBOOK_TITLE = "Untitled";
 
 const genId = () =>
   `nb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -366,6 +368,7 @@ const Notebook = () => {
 
   // Pen / Drawing Canvas state
   const [isPenMode, setIsPenMode] = useState(false);
+  const [pendingShape, setPendingShape] = useState(null);
   const [penTool, setPenTool] = useState("pen");
   const [penColor, setPenColor] = useState("#111827");
   const [penWidth, setPenWidth] = useState(3);
@@ -841,6 +844,7 @@ const Notebook = () => {
   }, [settings]);
 
   const updateTitle = (newTitle) => {
+    autoTitleRef.current = false;
     setTitle(newTitle);
     titleRef.current = newTitle;
     try {
@@ -860,12 +864,47 @@ const Notebook = () => {
   };
 
   // Trigger content change: updates stats, updates text state, records history, debounces autosave
+  const autoTitleRef = useRef(true);
   const handleContentChange = useCallback((isImmediate = false) => {
     lastUserEditTimestampRef.current = Date.now();
     if (!editorRef.current) return;
+    if ((editorRef.current.innerText || "").trim() === "" && !editorRef.current.querySelector("img,table,svg,.nb-textbox") && editorRef.current.querySelector("ol,ul")) {
+      editorRef.current.innerHTML = "<p><br></p>";
+      const p = editorRef.current.firstChild;
+      if (p) {
+        const sel = window.getSelection();
+        const r = document.createRange();
+        r.setStart(p, 0);
+        r.collapse(true);
+        sel?.removeAllRanges();
+        sel?.addRange(r);
+      }
+    }
     updateStats();
     const currentHtml = editorRef.current.innerHTML;
     setText(currentHtml);
+
+    // Auto-derive notebook heading from first non-empty line if user hasn't manually renamed it
+    const curTitle = titleRef.current || "";
+    if (autoTitleRef.current || !curTitle || curTitle === DEFAULT_NOTEBOOK_TITLE || /^Untitled( \d+)?$/.test(curTitle) || /^Stiknex Notebook( \d+)?$/.test(curTitle)) {
+      const firstLine = (editorRef.current.innerText || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .find((l) => l.length > 0 && l !== "\u200B");
+      const nextHeading = firstLine ? firstLine.slice(0, 80) : DEFAULT_NOTEBOOK_TITLE;
+      if (nextHeading !== curTitle) {
+        autoTitleRef.current = true;
+        titleRef.current = nextHeading;
+        setTitle(nextHeading);
+        try { localStorage.setItem(TITLE_KEY, nextHeading); } catch {}
+        setNotebooks((prev) => {
+          const updated = prev.map((n) => (n.id === activeNotebookIdRef.current ? { ...n, title: nextHeading, updatedAt: new Date().toISOString() } : n));
+          notebooksRef.current = updated;
+          try { localStorage.setItem(NOTEBOOKS_KEY, JSON.stringify(notebookMetadata(updated))); } catch {}
+          return updated;
+        });
+      }
+    }
 
     // Instant CRDT sync (< 0.02s) to connected mobile/laptop via Yjs
     applyYjsLocalText(currentHtml);
@@ -1629,6 +1668,7 @@ const Notebook = () => {
     });
 
     setNotebooks((prev) => [newNotebook, ...prev.filter((n) => n.id !== newNotebook.id)]);
+    autoTitleRef.current = true;
     manualRichTextLockRef.current = false;
     setIsCodePreserved(false);
     setEditorMode("richtext");
@@ -1652,7 +1692,9 @@ const Notebook = () => {
       localStorage.setItem(TITLE_KEY, target.title || DEFAULT_NOTEBOOK_TITLE);
     } catch {}
     activeNotebookIdRef.current = id;
-    titleRef.current = target.title || DEFAULT_NOTEBOOK_TITLE;
+    const targetTitle = target.title || DEFAULT_NOTEBOOK_TITLE;
+    titleRef.current = targetTitle;
+    autoTitleRef.current = !target.title || targetTitle === DEFAULT_NOTEBOOK_TITLE || /^Untitled( \d+)?$/.test(targetTitle) || /^Stiknex Notebook( \d+)?$/.test(targetTitle);
     manualRichTextLockRef.current = false;
     setIsCodePreserved(false);
     setEditorMode("richtext");
@@ -2398,8 +2440,27 @@ const Notebook = () => {
     }
   };
 
-  // Drop handler: drag and drop images directly into editor
+  const draggedImgRef = useRef(null);
+  // Drop handler: drag and drop images directly into editor (preserving SVG/PNG transparency on internal moves)
   const handleEditorDrop = async (e) => {
+    if (draggedImgRef.current && editorRef.current?.contains(draggedImgRef.current)) {
+      e.preventDefault();
+      const img = draggedImgRef.current;
+      draggedImgRef.current = null;
+      const range = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+      if (range && editorRef.current.contains(range.startContainer)) {
+        range.insertNode(img);
+        const sel = window.getSelection();
+        const after = document.createRange();
+        after.setStartAfter(img);
+        after.collapse(true);
+        sel?.removeAllRanges();
+        sel?.addRange(after);
+        handleContentChange(true);
+      }
+      return;
+    }
+
     const files = Array.from(e.dataTransfer.files || []);
     const imageFiles = files.filter(
       (f) => f.type && f.type.startsWith("image/"),
@@ -2699,6 +2760,11 @@ const Notebook = () => {
             onOpenTranslate: handleOpenTranslate,
             onOpenShortcuts: () => setShortcutsModalOpen(true),
             onTogglePen: () => setIsPenMode((v) => !v),
+            startShapeDraw: (shapeSpec) => {
+              setSelectedImage(null);
+              setIsPenMode(false);
+              setPendingShape(shapeSpec);
+            },
             toggleRead: () => setReadMode((v) => !v),
             paperType: settings.paperType || "dotted",
             setPaperType: (t) => updateSetting("paperType", t),
@@ -2764,6 +2830,8 @@ const Notebook = () => {
               onClick={handleEditorClick}
               onKeyDown={handleEditorKeyDown}
               onPaste={handleEditorPaste}
+              onDragStart={(e) => { if (e.target?.tagName === "IMG") draggedImgRef.current = e.target; else draggedImgRef.current = null; }}
+              onDragEnd={() => { draggedImgRef.current = null; }}
               onDrop={handleEditorDrop}
               onDragOver={(e) => e.preventDefault()}
               data-empty={isNotepadEmpty ? "true" : "false"}
@@ -2777,6 +2845,7 @@ const Notebook = () => {
                 overflowX: settings.wordWrap ? "hidden" : "auto",
               }}
             />
+            <PageBreaksOverlay editorRef={editorRef} darkMode={darkMode} />
           </div>
         </div>
 
@@ -2788,6 +2857,42 @@ const Notebook = () => {
           strokeWidth={penWidth}
           canvasRef={drawingCanvasRef}
           onStrokeEnd={handleStrokeEnd}
+        />
+
+        {/* Interactive Shape Draw Mode (+ crosshair drag-to-draw) */}
+        <ShapeDrawOverlay
+          pendingShape={pendingShape}
+          paperAreaRef={paperAreaRef}
+          onCancel={() => setPendingShape(null)}
+          onComplete={({ svg, width, height, alt, clientX, clientY }) => {
+            setPendingShape(null);
+            const editor = editorRef.current;
+            if (!editor) return;
+            const img = document.createElement("img");
+            img.className = "nb-svg";
+            img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+            img.alt = alt || "";
+            img.width = width;
+            img.height = height;
+            img.style.width = `${width}px`;
+            img.style.height = `${height}px`;
+            img.style.maxWidth = "100%";
+            editor.focus();
+            const range = document.caretRangeFromPoint?.(clientX, clientY);
+            if (range && editor.contains(range.startContainer)) {
+              range.insertNode(img);
+              const sel = window.getSelection();
+              const after = document.createRange();
+              after.setStartAfter(img);
+              after.collapse(true);
+              sel?.removeAllRanges();
+              sel?.addRange(after);
+            } else {
+              editor.appendChild(img);
+            }
+            handleContentChange(true);
+            setSelectedImage(img);
+          }}
         />
 
         {/* Resizable Image Overlay */}

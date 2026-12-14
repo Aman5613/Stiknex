@@ -9,6 +9,15 @@ export async function processImageFile(file, maxDim = 1920, quality = 0.88) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
+      if (file.type === "image/svg+xml") {
+        resolve({
+          dataUrl: e.target.result,
+          width: 240,
+          height: 240,
+          originalName: file.name || "pasted-image.svg",
+        });
+        return;
+      }
       const img = new Image();
       img.onload = () => {
         let width = img.width;
@@ -30,8 +39,9 @@ export async function processImageFile(file, maxDim = 1920, quality = 0.88) {
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, width, height);
 
-        // Prefer original type if PNG or WebP, fallback to JPEG for others
-        const mime = file.type === "image/png" ? "image/png" : "image/jpeg";
+        // Preserve alpha for PNG/WebP/GIF/AVIF; only use JPEG for opaque formats
+        const keepAlpha = /^image\/(png|webp|gif|avif)$/i.test(file.type || "");
+        const mime = keepAlpha ? "image/png" : "image/jpeg";
         const dataUrl = canvas.toDataURL(mime, quality);
         resolve({
           dataUrl,

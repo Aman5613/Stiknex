@@ -201,13 +201,15 @@ const NotebookTopbar = ({
   const [ribbonSlots, setRibbonSlots] = useState({ left: null, right: null });
   useEffect(() => {
     if (!mergeIntoRibbon) { setRibbonSlots({ left: null, right: null }); return; }
-    const raf = requestAnimationFrame(() => {
-      setRibbonSlots({
-        left: document.getElementById("nb-ribbon-left"),
-        right: document.getElementById("nb-ribbon-right"),
-      });
-    });
-    return () => cancelAnimationFrame(raf);
+    const sync = () => {
+      const l = document.getElementById("nb-ribbon-left");
+      const r = document.getElementById("nb-ribbon-right");
+      if (l && r) setRibbonSlots({ left: l, right: r });
+    };
+    sync();
+    const raf = requestAnimationFrame(sync);
+    window.addEventListener("nb:ribbon-mounted", sync);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("nb:ribbon-mounted", sync); };
   }, [mergeIntoRibbon]);
   const [renaming, setRenaming] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title || "");
@@ -606,18 +608,28 @@ const NotebookTopbar = ({
                   }
                 }}
               />
-            ) : (
-              <span
-                className={Style.titleText}
-                onClick={() => {
-                  setDraftTitle(title);
-                  setRenaming(true);
-                }}
-                data-tip="Click to rename notebook"
-              >
-                {title || "Stiknex Notebook"}
-              </span>
-            )}
+            ) : (() => {
+              const displayTitle = !title || /^Stiknex Notebook( \d+)?$/.test(title) ? "Untitled" : title;
+              const isLongMarquee = displayTitle.trim().split(/\s+/).filter(Boolean).length > 2;
+              return (
+                <span
+                  className={`${Style.titleText} ${isLongMarquee ? Style.marqueeTitleWrap : ""}`}
+                  onClick={() => {
+                    setTooltip(null);
+                    setDraftTitle(displayTitle);
+                    setRenaming(true);
+                  }}
+                  title={`${displayTitle} (Click to rename)`}
+                >
+                  {isLongMarquee ? (
+                    <span className={Style.marqueeTrack}>
+                      <span>{displayTitle}</span>
+                      <span aria-hidden="true">{displayTitle}</span>
+                    </span>
+                  ) : displayTitle}
+                </span>
+              );
+            })()}
             {saveState === "error" && (
               <i
                 className={`fa-solid fa-triangle-exclamation ${Style.mobileSaveError}`}
@@ -1211,10 +1223,24 @@ const NotebookTopbar = ({
                         }}
                       >
                         <div className={Style.drawerItemInfo}>
-                          <span className={Style.drawerItemTitle}>
-                            <i className="fa-solid fa-file-lines" style={{ marginRight: "8px", opacity: 0.7 }}></i>
-                            {nb.title || "Stiknex Notebook"}
-                          </span>
+                          {(() => {
+                            const nbTitle = !nb.title || /^Stiknex Notebook( \d+)?$/.test(nb.title) ? "Untitled" : nb.title;
+                            const hasMoreWords = nbTitle.trim().split(/\s+/).filter(Boolean).length > 2;
+                            return (
+                              <span className={`${Style.drawerItemTitle} ${hasMoreWords ? Style.drawerMarqueeTitle : ""}`} title={nbTitle}>
+                                <i className="fa-solid fa-file-lines" style={{ marginRight: "8px", opacity: 0.7, flexShrink: 0 }}></i>
+                                <span className={Style.drawerTitleClip}>
+                                  <span className={Style.drawerTitleStatic}>{nbTitle}</span>
+                                  {hasMoreWords && (
+                                    <span className={Style.drawerTitleMarquee} aria-hidden="true">
+                                      <span>{nbTitle}</span>
+                                      <span>{nbTitle}</span>
+                                    </span>
+                                  )}
+                                </span>
+                              </span>
+                            );
+                          })()}
                           <span className={Style.drawerItemMeta}>
                             {nb.updatedAt ? new Date(nb.updatedAt).toLocaleDateString() : "Just now"}
                           </span>
@@ -1367,7 +1393,7 @@ const NotebookTopbar = ({
             <div style={{ display: "flex", gap: 6, padding: "0 2px 6px", flexWrap: "wrap" }}>
               {[["matchCase", "Aa", "Match case"], ["wholeWord", "ab", "Whole word"], ["regex", ".*", "Regular expression"]].map(([k, l, t]) => (
                 <button key={k} type="button" title={t} onClick={() => onSearchOptsChange && onSearchOptsChange({ ...searchOpts, [k]: !searchOpts[k] })}
-                  style={{ border: "1px solid rgba(127,127,127,.4)", borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", background: searchOpts[k] ? "#4f5cff" : "transparent", color: searchOpts[k] ? "#fff" : "inherit" }}>{l}</button>
+                  style={{ border: "1px solid rgba(255,255,255,.22)", borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", background: searchOpts[k] ? "#4f5cff" : "rgba(255,255,255,.06)", color: searchOpts[k] ? "#fff" : "#e2e8f0" }}>{l}</button>
               ))}
               <button type="button" title="Show or hide Replace" onClick={onToggleReplaceMode}
                 style={{ marginLeft: "auto", border: "1px solid rgba(127,127,127,.4)", borderRadius: 6, padding: "2px 8px", fontSize: 12, fontWeight: 700, cursor: "pointer", background: replaceMode ? "#4f5cff" : "transparent", color: replaceMode ? "#fff" : "inherit" }}>Replace</button>
@@ -1645,7 +1671,7 @@ const NotebookTopbar = ({
     </>
   );
 
-  if (mergeIntoRibbon && ribbonSlots.left && ribbonSlots.right) {
+  if (mergeIntoRibbon && ribbonSlots.left && ribbonSlots.right && document.body.contains(ribbonSlots.left) && document.body.contains(ribbonSlots.right)) {
     return (
       <>
         {createPortal(<div onMouseOver={handleTopbarMouseOver} onMouseOut={handleTopbarMouseOut} onFocus={handleTopbarFocus} onBlur={handleTopbarBlur} style={{ display: "contents" }}>{leftSection}</div>, ribbonSlots.left)}

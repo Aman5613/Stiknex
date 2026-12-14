@@ -2,6 +2,59 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Style from "./ImageResizeOverlay.module.css";
 
+const SVG_PREFIX = "data:image/svg+xml";
+
+function decodeSvgSrc(src) {
+  if (!src || !src.startsWith(SVG_PREFIX)) return null;
+  const idx = src.indexOf(",");
+  if (idx === -1) return null;
+  const meta = src.slice(0, idx);
+  const raw = src.slice(idx + 1);
+  try {
+    return meta.includes(";base64") ? atob(raw) : decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
+function readSvgColors(svg) {
+  if (!svg) return null;
+  const fillMatch = svg.match(/<(?:rect|ellipse|circle|polygon|path)\b[^>]*\bfill="([^"]+)"/i);
+  const strokeMatch = svg.match(/<(?:rect|ellipse|circle|polygon|path|line|polyline)\b[^>]*\bstroke="([^"]+)"/i);
+  const strokeWidthMatch = svg.match(/<(?:rect|ellipse|circle|polygon|path|line|polyline)\b[^>]*\bstroke-width="([^"]+)"/i);
+  const rawFill = fillMatch ? fillMatch[1] : null;
+  const rawStroke = strokeMatch ? strokeMatch[1] : null;
+  const rawWidth = strokeWidthMatch ? Number(strokeWidthMatch[1]) : 3;
+  if (!rawFill && !rawStroke) return null;
+  return {
+    hasFill: Boolean(rawFill && rawFill !== "none"),
+    fill: rawFill && /^#[0-9a-f]{6}$/i.test(rawFill) ? rawFill : "#4f5cff",
+    noFill: rawFill === "transparent",
+    hasStroke: Boolean(rawStroke && rawStroke !== "none"),
+    stroke: rawStroke && /^#[0-9a-f]{6}$/i.test(rawStroke) ? rawStroke : "#1e293b",
+    strokeWidth: Number.isFinite(rawWidth) ? rawWidth : 3,
+  };
+}
+
+function recolorSvg(svg, { fill, stroke, strokeWidth }) {
+  let out = svg;
+  if (fill !== undefined) {
+    out = out.replace(/(<(?:rect|ellipse|circle|polygon|path)\b[^>]*\bfill=")([^"]+)(")/gi, (m, a, v, b) =>
+      v === "none" ? m : `${a}${fill}${b}`
+    );
+  }
+  if (stroke !== undefined) {
+    out = out.replace(/(<(?:rect|ellipse|circle|polygon|path|line|polyline)\b[^>]*\bstroke=")([^"]+)(")/gi, (m, a, v, b) =>
+      v === "none" ? m : `${a}${stroke}${b}`
+    );
+    out = out.replace(/(<marker\b[^>]*>[\s\S]*?\bfill=")([^"]+)(")/gi, `$1${stroke}$3`);
+  }
+  if (strokeWidth !== undefined) {
+    out = out.replace(/(<(?:rect|ellipse|circle|polygon|path|line|polyline)\b[^>]*\bstroke-width=")([^"]+)(")/gi, `$1${strokeWidth}$3`);
+  }
+  return out;
+}
+
 const ImageResizeOverlay = ({
   targetImg,
   paperAreaRef,
@@ -167,6 +220,16 @@ const ImageResizeOverlay = ({
     if (onDeleteImage) onDeleteImage(imgId);
   };
 
+  const decodedSvg = decodeSvgSrc(targetImg?.getAttribute?.("src") || targetImg?.src);
+  const svgColors = readSvgColors(decodedSvg);
+
+  const applySvgColor = (patch) => {
+    if (!targetImg || !decodedSvg) return;
+    const nextSvg = recolorSvg(decodedSvg, patch);
+    targetImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(nextSvg)}`;
+    onImageChanged?.();
+  };
+
   if (!rect || typeof document === "undefined") return null;
 
   return createPortal(
@@ -273,6 +336,61 @@ const ImageResizeOverlay = ({
         </div>
 
         <div className={Style.pillDivider} />
+
+        {svgColors && (
+          <>
+            <div className={Style.toolGroup}>
+              {svgColors.hasFill && (
+                <label className={Style.pillBtnText} title="Shape Fill Color" style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
+                  <span>Fill</span>
+                  <input
+                    type="color"
+                    value={svgColors.fill}
+                    onChange={(e) => applySvgColor({ fill: e.target.value })}
+                    style={{ width: 18, height: 18, padding: 0, border: 0, background: "transparent", cursor: "pointer" }}
+                  />
+                </label>
+              )}
+              {svgColors.hasFill && (
+                <button
+                  type="button"
+                  className={Style.pillBtnText}
+                  onClick={() => applySvgColor({ fill: svgColors.noFill ? svgColors.fill : "transparent" })}
+                  title={svgColors.noFill ? "Restore Fill" : "No Fill (Transparent)"}
+                  style={svgColors.noFill ? { background: "rgba(79,92,255,0.16)", color: "#4f5cff" } : undefined}
+                >
+                  No Fill
+                </button>
+              )}
+              {svgColors.hasStroke && (
+                <label className={Style.pillBtnText} title="Shape Border Color" style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
+                  <span>Border</span>
+                  <input
+                    type="color"
+                    value={svgColors.stroke}
+                    onChange={(e) => applySvgColor({ stroke: e.target.value })}
+                    style={{ width: 18, height: 18, padding: 0, border: 0, background: "transparent", cursor: "pointer" }}
+                  />
+                </label>
+              )}
+              {svgColors.hasStroke && (
+                <select
+                  className={Style.pillBtnText}
+                  title="Border Thickness"
+                  aria-label="Border Thickness"
+                  value={svgColors.strokeWidth}
+                  onChange={(e) => applySvgColor({ strokeWidth: Number(e.target.value) })}
+                  style={{ height: 24, padding: "0 4px", cursor: "pointer" }}
+                >
+                  {[0, 1, 2, 3, 5, 8].map((w) => (
+                    <option key={w} value={w}>{w === 0 ? "No border" : `${w}px`}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+            <div className={Style.pillDivider} />
+          </>
+        )}
 
         {/* Reset & Delete */}
         <div className={Style.toolGroup}>

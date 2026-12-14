@@ -14,6 +14,10 @@ export function getState() {
   if (cache) return cache;
   let s = {};
   try { s = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { s = {}; }
+  if (!s._lnReset) {
+    s = { ...s, _lnReset: 1, layout: { ...(s.layout || {}), lineNumbers: false } };
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ }
+  }
   cache = { ...DEFAULT_STATE, ...s, layout: { ...DEFAULT_STATE.layout, ...(s.layout || {}) }, design: { ...DEFAULT_STATE.design, ...(s.design || {}) }, merge: { ...DEFAULT_STATE.merge, ...(s.merge || {}) } };
   return cache;
 }
@@ -67,7 +71,15 @@ export const uid = (p = "nb") => `${p}-${Date.now().toString(36)}${Math.random()
 export function styleSelection(ctx, css, { toggleProp } = {}) {
   const ed = ctx.editor(); if (!ed) return false;
   const r = restoreSelection(ed);
-  if (!r || r.collapsed) { ctx.toast("Select some text first."); return false; }
+  if (!r) { ctx.toast("Click inside the note first."); return false; }
+  if (r.collapsed) {
+    const sp = document.createElement("span"); sp.setAttribute("style", css);
+    const z = document.createTextNode("\u200B"); sp.appendChild(z);
+    r.insertNode(sp);
+    const nr = document.createRange(); nr.setStart(z, 1); nr.collapse(true);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(nr);
+    rememberSelection(ed); ctx.changed(); return true;
+  }
   if (toggleProp) {
     const anc = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
     const hit = anc && anc.closest && anc.closest(`span[style*="${toggleProp}"]`);
@@ -139,11 +151,12 @@ const luminance = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 export function paintPage(editor, bg) {
   const col = editor?.parentElement?.parentElement; if (!col) return;
   const area = col.parentElement;
-  [col, area].forEach((n) => {
-    if (!n) return;
-    if (bg) { n.style.setProperty("--nb-page-bg", bg); n.setAttribute("data-nb-pagebg", "1"); }
-    else { n.style.removeProperty("--nb-page-bg"); n.removeAttribute("data-nb-pagebg"); }
-  });
+  col.style.removeProperty("--nb-page-bg");
+  col.removeAttribute("data-nb-pagebg");
+  if (area) {
+    if (bg) { area.style.setProperty("--nb-page-bg", bg); area.setAttribute("data-nb-pagebg", "1"); }
+    else { area.style.removeProperty("--nb-page-bg"); area.removeAttribute("data-nb-pagebg"); }
+  }
   const rgb = parseColor(bg);
   const lum = rgb ? luminance(rgb) : null;
   col.setAttribute("data-nb-bg-tone", lum == null ? "" : lum < 0.45 ? "dark" : "light");
@@ -159,10 +172,13 @@ export function applyLayout(editor, L) {
   const web = L.view === "web";
   if (dims && !web) {
     col.style.setProperty("--nb-writing-width", `${dims[0]}px`);
+    col.style.setProperty("--nb-page-height", `${dims[1]}px`);
     col.setAttribute("data-nb-sheet", "1");
     col.style.minHeight = "";
   } else {
-    col.style.removeProperty("--nb-writing-width");
+    col.style.setProperty("--nb-writing-width", "100%");
+    if (!web) col.style.setProperty("--nb-page-height", "1123px");
+    else col.style.removeProperty("--nb-page-height");
     col.removeAttribute("data-nb-sheet");
     col.style.minHeight = "";
   }
@@ -185,6 +201,7 @@ export function applyLayout(editor, L) {
   editor.setAttribute("lang", editor.getAttribute("lang") || "en");
   col.style.zoom = L.zoom && L.zoom !== 100 ? String(L.zoom / 100) : "";
   if (area) area.setAttribute("data-nb-side", L.sideScroll ? "1" : "0");
+  window.dispatchEvent(new CustomEvent("nb:layout-changed"));
 }
 
 const THEMES = {
@@ -220,6 +237,9 @@ export function applyDesign(editor, D, L) {
   }
   set("--nb-h-font", fs ? fs[0] : T?.hf);
   set("--nb-b-font", fs ? fs[1] : "");
+  if (fs?.[1]) editor.style.fontFamily = fs[1];
+  else if (T?.hf) editor.style.fontFamily = T.hf;
+  else editor.style.fontFamily = "";
   set("--nb-p-gap", SPACING[D.spacing]);
   col.setAttribute("data-nb-set", SETS[D.set] || "");
   col.setAttribute("data-nb-imgfx", D.imgFx || "none");

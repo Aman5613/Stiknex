@@ -643,3 +643,6 @@ select:focus-visible,
 }
 /* Touch devices: no 300ms tap delay, no accidental double-tap zoom on buttons. */
 button, [role="button"], a, select, summary { touch-action: manipulation; }
+
+/* Ensure SweetAlert confirmation/status modals always appear above drawers and sync modals */
+.swal-overlay { z-index: 2147483000 !important; }

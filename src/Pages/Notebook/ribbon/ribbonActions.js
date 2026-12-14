@@ -2,7 +2,7 @@
 import { getState, setState, rememberSelection, restoreSelection, hasSelection, selectedText, insertHTML, insertText, esc, uid, styleSelection, selectedBlocks, closestIn, mapSelectionText, applyLayout, applyDesign, pageDims } from "./ribbonCore";
 import { SHAPES, shapeSvg, solidSvg, smartArtSvg, chartSvg, svgImg } from "./ribbonGraphics";
 import { handleRichClipboardPaste, processRichHtml, normalizePastedLists, tsvToHtmlTable } from "../notebookClipboard";
-import { plainTextToHtml, htmlToPlainText } from "../notebookEditorUtils";
+import { plainTextToHtml, htmlToPlainText, toggleTodoSelection } from "../notebookEditorUtils";
 import { DOC_ACTIONS } from "./ribbonDocTools";
 
 const exec = (c, v = null) => { try { return document.execCommand(c, false, v); } catch { return false; } };
@@ -85,6 +85,7 @@ A.pastePlain = async (ctx) => { try { insertText(ctx, await navigator.clipboard.
 A.pasteHtml = async (ctx) => { try { insertText(ctx, await navigator.clipboard.readText()); } catch { ctx.toast("Clipboard blocked."); } };
 A.cut = (ctx) => { restoreSelection(ctx.editor()); exec("cut"); ctx.changed(); };
 A.copy = (ctx) => { restoreSelection(ctx.editor()); exec("copy"); ctx.toast("Copied"); };
+A.todo = (ctx) => { const ed = ctx.editor(); if (!ed) return; restoreSelection(ed); toggleTodoSelection(ed); ctx.changed(); };
 let painter = null;
 A.formatPainter = (ctx) => {
   const ed = ctx.editor(); const r = restoreSelection(ed);
@@ -99,10 +100,15 @@ A.formatPainter = (ctx) => {
 };
 const sizeOf = () => { const s = window.getSelection(); const n = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement); return n ? parseFloat(getComputedStyle(n).fontSize) || 16 : 16; };
 const setSize = (ctx, v) => {
-  const ed = ctx.editor(); if (!hasSelection(ed)) return ctx.toast("Select some text first.");
+  const ed = ctx.editor(); if (!ed) return;
+  if (!hasSelection(ed)) {
+    styleSelection(ctx, `font-size:${px(v)}`);
+    ctx.refresh();
+    return;
+  }
   exec("fontSize", "7");
   ed.querySelectorAll('font[size="7"]').forEach((f) => { const s = document.createElement("span"); s.style.fontSize = px(v); while (f.firstChild) s.appendChild(f.firstChild); f.replaceWith(s); });
-  ctx.changed();
+  ctx.changed(); ctx.refresh();
 };
 A.size = (ctx, v) => setSize(ctx, +v);
 A.sizeCustom = async (ctx) => { const r = await ctx.form({ title: "Font size", fields: [{ key: "v", label: "Size (px)", type: "number", default: Math.round(sizeOf()) }] }); if (r) setSize(ctx, +r.v); };
@@ -241,7 +247,17 @@ A.tableQuick = (ctx, k) => {
 };
 A.picture = (ctx) => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.multiple = true; i.onchange = () => i.files?.length && ctx.hooks.onInsertImage?.(i.files); i.click(); };
 A.onlinePicture = (ctx) => ctx.hooks.onOpenImageUrl?.();
-A.shape = (ctx, id) => { const st = getState(); insertHTML(ctx, svgImg(shapeSvg(id, st.accent, "#1e293b"), 120, 120, id)); };
+A.shape = (ctx, arg) => {
+  const st = getState();
+  const id = typeof arg === "object" ? arg.id : arg;
+  const fill = (typeof arg === "object" && arg.fill) || st.accent;
+  const stroke = (typeof arg === "object" && arg.stroke) || "#1e293b";
+  if (ctx.hooks?.startShapeDraw) {
+    ctx.hooks.startShapeDraw({ id, fill, stroke });
+    return;
+  }
+  insertHTML(ctx, svgImg(shapeSvg(id, fill, stroke), 120, 120, id));
+};
 A.emoji = (ctx, ch) => insertText(ctx, ch); A.symbolIns = A.emoji;
 A.solid = (ctx, id) => insertHTML(ctx, svgImg(solidSvgX(id, getState().accent), 140, 140, id));
 A.smart = async (ctx, k) => {
@@ -315,7 +331,7 @@ A.hr = (ctx) => insertHTML(ctx, "<hr><p><br></p>");
 // ===================== DESIGN / LAYOUT / VIEW =====================
 const L_ = (ctx, patch) => { setState({ layout: patch }); ctx.refresh(); };
 const D_ = (ctx, patch) => { setState({ design: patch }); ctx.refresh(); };
-A.theme = (ctx, k) => D_(ctx, { theme: k === "reset" ? "" : k }); A.set = (ctx, k) => D_(ctx, { set: k }); A.col = (ctx, k) => { D_(ctx, { colors: k }); }; A.font = (ctx, k) => D_(ctx, { fonts: k === "default" ? "" : k });
+A.theme = (ctx, k) => { if (k === "reset") { D_(ctx, { theme: "" }); L_(ctx, { pageColor: "" }); return; } D_(ctx, { theme: k }); L_(ctx, { pageColor: "" }); }; A.set = (ctx, k) => D_(ctx, { set: k }); A.col = (ctx, k) => { D_(ctx, { colors: k }); }; A.font = (ctx, k) => D_(ctx, { fonts: k === "default" ? "" : k });
 A.psp = (ctx, k) => D_(ctx, { spacing: k }); A.img = (ctx, k) => D_(ctx, { imgFx: k });
 A.setDefault = (ctx) => { const s = getState(); setState({ savedDefault: { design: s.design, layout: { pageColor: s.layout.pageColor, pageBorder: s.layout.pageBorder, size: s.layout.size, margins: s.layout.margins } } }); ctx.toast("Design saved. It is remembered for all your notes on this device."); };
 A.wm = async (ctx, k) => { if (k === "custom") { const r = await ctx.form({ title: "Watermark", fields: [{ key: "t", label: "Text", type: "text", default: "DRAFT" }] }); if (r) L_(ctx, { watermark: r.t }); return; } L_(ctx, { watermark: k === "none" ? "" : k }); };

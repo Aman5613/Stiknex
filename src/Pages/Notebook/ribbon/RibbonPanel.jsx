@@ -7,6 +7,7 @@ import { runAction, applyLayout, applyDesign } from "./ribbonActions";
 import { getState, setState, rememberSelection, COLORSETS } from "./ribbonCore";
 import { renderPreview, setTracking, activeRows } from "./ribbonDocTools";
 import { SHAPES, shapeSvg, EMOJI, SYMBOLS } from "./ribbonGraphics";
+import { solidSvgX } from "./ribbonGraphics2";
 import { PAPER_STYLES } from "../paperStyles";
 import "./ribbon.css";
 
@@ -29,7 +30,7 @@ function Picker({ def, ctx, close, run }) {
   if (def.picker === "colors") return <ColorPicker action={def.action} run={run} close={close} />;
   if (def.picker === "pageBg") return <PageBgPicker ctx={ctx} run={run} close={close} />;
   if (def.picker === "fontsApi") return <FontsApi run={run} close={close} />;
-  if (def.picker === "shapes") return <div className="nb-shapes">{SHAPES.map(([id, l]) => <button key={id} title={l} onClick={() => { run("shape", id); close(); }} dangerouslySetInnerHTML={{ __html: shapeSvg(id, st.accent, "#334155").replace(/width="\d+" height="\d+"/, 'width="34" height="34"') }} />)}</div>;
+  if (def.picker === "shapes") return <ShapePicker run={run} close={close} />;
   if (def.picker === "emoji" || def.picker === "symbols") return <Chars data={def.picker === "emoji" ? EMOJI : SYMBOLS} onPick={(c) => run("emoji", c)} />;
   if (def.picker === "fields") return <div>{st.merge.fields.length ? st.merge.fields.map((f) => <button key={f} className="nb-menu-item" onClick={() => { run(`mf:${f}`); close(); }}>«{f}»</button>) : <div className="nb-menu-note">Load recipients first (Select Recipients).</div>}</div>;
   if (def.picker === "zoom") return <Zoom value={st.layout.zoom} onPick={(z) => run("zoom", z)} close={close} />;
@@ -42,6 +43,23 @@ const SHADES = [92, 82, 70, 58, 46, 36, 26, 16];
 const GRID = SHADES.map((l) => HUES.map((h) => hsl(h, 80, l)));
 const GRAYS = Array.from({ length: 15 }, (_, i) => { const v = Math.round((i / 14) * 255).toString(16).padStart(2, "0"); return `#${v}${v}${v}`; });
 const RECENT_KEY = "stiknex_nb_recent_colors";
+function ShapePicker({ run, close }) {
+  const st = getState();
+  const [fill, setFill] = useState(st.accent || "#4f5cff");
+  const [noFill, setNoFill] = useState(false);
+  const [stroke, setStroke] = useState("#1e293b");
+  const activeFill = noFill ? "transparent" : fill;
+  return (
+    <div style={{ minWidth: 235 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 6px 6px", borderBottom: "1px solid rgba(127,127,127,.2)", fontSize: 11.5 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 4 }}>Fill <input type="color" value={fill} disabled={noFill} onChange={(e) => setFill(e.target.value)} style={{ width: 24, height: 22, padding: 0, border: 0 }} /></label>
+        <label style={{ display: "flex", alignItems: "center", gap: 3, cursor: "pointer" }}><input type="checkbox" checked={noFill} onChange={(e) => setNoFill(e.target.checked)} /> No fill</label>
+        <label style={{ display: "flex", alignItems: "center", gap: 4, marginLeft: "auto" }}>Border <input type="color" value={stroke} onChange={(e) => setStroke(e.target.value)} style={{ width: 24, height: 22, padding: 0, border: 0 }} /></label>
+      </div>
+      <div className="nb-shapes">{SHAPES.map(([id, l]) => <button key={id} title={l} onClick={() => { run("shape", { id, fill: activeFill, stroke }); close(); }} dangerouslySetInnerHTML={{ __html: shapeSvg(id, activeFill, stroke).replace(/width="\d+" height="\d+"/, 'width="34" height="34"') }} />)}</div>
+    </div>
+  );
+}
 function ColorPicker({ action, run, close }) {
   const [hex, setHex] = useState("#");
   const [recent, setRecent] = useState(() => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return []; } });
@@ -78,7 +96,7 @@ function PageBgPicker({ ctx, run, close }) {
       {tab === "paper" ? (
         <div style={{ maxHeight: 290, overflow: "auto" }}>
           {PAGE_BG_STYLES.map((opt) => (
-            <button key={opt.id} type="button" className={`nb-menu-item ${curPaper === opt.id && !getState().layout.pageColor ? "on" : ""}`} onClick={() => { run("pagecolor", ""); ctx.hooks.setPaperType?.(opt.id); close(); }}>
+            <button key={opt.id} type="button" className={`nb-menu-item ${curPaper === opt.id && !getState().layout.pageColor && !getState().design.theme ? "on" : ""}`} onClick={() => { if (getState().design.theme) run("theme", "reset"); else run("pagecolor", ""); ctx.hooks.setPaperType?.(opt.id); close(); }}>
               <i className={opt.icon} /><span>{opt.label}</span>
             </button>
           ))}
@@ -111,7 +129,7 @@ function TableGrid({ onPick }) { const [h, setH] = useState([0, 0]); return <div
 function Chars({ data, onPick }) { const keys = Object.keys(data); const [k, setK] = useState(keys[0]); return <div className="nb-chars"><div className="nb-chars-tabs">{keys.map((x) => <button key={x} className={x === k ? "on" : ""} onClick={() => setK(x)}>{x}</button>)}</div><div className="nb-chars-grid">{data[k].map((c, i) => <button key={i} onClick={() => onPick(c)}>{c}</button>)}</div></div>; }
 function Zoom({ value, onPick, close }) { return <div style={{ minWidth: 190 }}>{[50, 75, 90, 100, 125, 150, 200].map((z) => <button key={z} className={`nb-menu-item ${z === value ? "on" : ""}`} onClick={() => { onPick(z); close(); }}>{z}%</button>)}<div className="nb-menu-item" style={{ display: "block" }}><input type="range" min="30" max="300" value={value} onChange={(e) => onPick(+e.target.value)} style={{ width: "100%" }} /><small>{value}%</small></div></div>; }
 
-function Item({ item, ctx, dark, on, openId, setOpenId, run, keyTip, showKt, dimKt }) {
+function Item({ item, ctx, dark, on, openId, setOpenId, run, keyTip, showKt, dimKt, curFontSize }) {
   const ref = useRef(null); const isOpen = openId === item.id;
   const hasMenu = item.kind === "menu" || item.kind === "split";
   const click = () => { if (hasMenu) setOpenId(isOpen ? null : item.id); else if (item.kind !== "number") run(item.id); };
@@ -120,15 +138,15 @@ function Item({ item, ctx, dark, on, openId, setOpenId, run, keyTip, showKt, dim
   if (item.kind === "number") return <label className="nb-num" title={item.tip} data-nb-itemid={item.id}><i className={item.icon} /><span>{item.label2 || item.label}</span><input type="number" min={item.min} max={item.max} step={item.step} value={num} placeholder="0" onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && num !== "") { run(item.id, num); setNum(""); } }} onBlur={() => { if (num !== "") { run(item.id, num); setNum(""); } }} />{showKt && keyTip && <span className={`nb-kt ${dimKt ? "nb-kt-dim" : ""}`}>{keyTip}</span>}</label>;
   return (
     <>
-      <button ref={ref} type="button" data-nb-itemid={item.id} className={`nb-rb ${item.big ? "nb-rb-big" : ""} ${on ? "nb-on" : ""} ${isOpen ? "nb-open" : ""}`} title={item.tip} aria-label={item.label} aria-haspopup={hasMenu || undefined} aria-expanded={hasMenu ? isOpen : undefined} onMouseDown={(e) => e.preventDefault()} onClick={click}>
-        <i className={item.icon} style={iconColor ? { color: iconColor } : undefined} /><span className="nb-rb-l">{item.label2 || item.label}{hasMenu && <i className="fa-solid fa-caret-down nb-car" />}</span>
+      <button ref={ref} type="button" data-nb-itemid={item.id} className={`nb-rb ${item.big ? "nb-rb-big" : ""} ${item.showLabel ? "nb-lbl" : ""} ${on ? "nb-on" : ""} ${isOpen ? "nb-open" : ""}`} title={item.tip} aria-label={item.label} aria-haspopup={hasMenu || undefined} aria-expanded={hasMenu ? isOpen : undefined} onMouseDown={(e) => e.preventDefault()} onClick={click}>
+        {item.id === "fontSize" ? <span style={{ fontSize: 11, fontWeight: 700, minWidth: 18, textAlign: "center" }}>{curFontSize}</span> : <i className={item.icon} style={iconColor ? { color: iconColor } : undefined} />}<span className="nb-rb-l">{item.label2 || item.label}{hasMenu && <i className="fa-solid fa-caret-down nb-car" />}</span>
         {showKt && keyTip && <span className={`nb-kt ${dimKt ? "nb-kt-dim" : ""}`}>{keyTip}</span>}
       </button>
       {hasMenu && (
         <SmartDropdown anchorRef={ref} open={isOpen} onClose={() => setOpenId(null)} dark={dark} className={item.wide ? "nb-dd-wide" : ""}>
           {item.menu.map((e, i) => e.picker ? <Picker key={i} def={e} ctx={ctx} close={() => setOpenId(null)} run={run} />
             : e.sep ? <div key={i} className="nb-menu-sep" /> : e.header ? <div key={i} className="nb-menu-head">{e.header}</div>
-              : <button key={i} className="nb-menu-item" title={e.desc} onClick={() => { run(e.id, e.arg); setOpenId(null); }}>{e.icon && <i className={e.icon} />}{e.label}</button>)}
+              : <button key={i} className="nb-menu-item" title={e.desc} onClick={() => { run(e.id, e.arg); setOpenId(null); }}>{e.id?.startsWith("solid:") && <span style={{ width: 22, height: 22, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }} dangerouslySetInnerHTML={{ __html: solidSvgX(e.id.slice(6), getState().accent).replace(/width="\d+" height="\d+"/, 'width="22" height="22"') }} />}{e.icon && <i className={e.icon} />}{e.label}</button>)}
         </SmartDropdown>
       )}
     </>
@@ -171,6 +189,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
   const [formReq, setFormReq] = useState(null);
   const [toast, setToast] = useState("");
   const [tick, setTick] = useState(0);
+  const [curFontSize, setCurFontSize] = useState(16);
   const [winW, setWinW] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1280));
   const [rec, setRec] = useState(false);
   const recSteps = useRef([]); const recOn = useRef(false); const toastT = useRef(0); const stateBag = useRef({});
@@ -196,7 +215,19 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
   const run = useCallback((id, arg) => ctx.run(id, arg), [ctx]);
 
   // keep selection remembered + apply persisted layout/design
-  useEffect(() => { const f = () => rememberSelection(editorRef.current); document.addEventListener("selectionchange", f); return () => document.removeEventListener("selectionchange", f); }, [editorRef]);
+  useEffect(() => {
+    const f = () => {
+      rememberSelection(editorRef.current);
+      const s = window.getSelection();
+      const ed = editorRef.current;
+      if (s && s.anchorNode && ed?.contains(s.anchorNode)) {
+        const el = s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement;
+        if (el) setCurFontSize(Math.round(parseFloat(getComputedStyle(el).fontSize) || 16));
+      }
+    };
+    document.addEventListener("selectionchange", f);
+    return () => document.removeEventListener("selectionchange", f);
+  }, [editorRef]);
   useEffect(() => {
     const ed = editorRef.current; if (!ed) return;
     const s = getState(); applyLayout(ed, s.layout); applyDesign(ed, s.design, s.layout);
@@ -221,6 +252,10 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
   const curItems = useMemo(() => (cur ? cur.groups.filter((g) => !isMobile || !g.desktopOnly).flatMap((g) => g.items.filter((it) => !isMobile || !it.desktopOnly)) : []), [cur, isMobile]);
   const keyTips = useMemo(() => assignKeyTips(curItems), [curItems]);
   const pick = (id) => { setOpenId(null); const n = tab === id ? "" : id; setTab(n); try { localStorage.setItem(OPEN_KEY, n); } catch { /* ignore */ } };
+
+  useEffect(() => {
+    window.dispatchEvent(new Event("nb:ribbon-mounted"));
+  }, []);
 
   useEffect(() => {
     if (!altKeyActive) { setRibbonKeyMode(false); setAltPrefix(""); }
@@ -268,7 +303,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
   }, [altKeyActive, ribbonKeyMode, altPrefix, visibleTabs, keyTips, curItems, run, onDismissAltKeytips]);
 
   return (
-    <div className={`nb-ribbon ${darkMode ? "nb-ribbon-dark" : ""}`} data-nb-ribbon>
+    <div className={`nb-ribbon ${darkMode ? "nb-ribbon-dark" : ""}`} data-nb-ribbon data-nb-tab={cur?.id || ""}>
       <div className="nb-rtabs" role="tablist" onKeyDown={(e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = visibleTabs.findIndex((t) => t.id === (tab || visibleTabs[0].id)); const n = visibleTabs[(i + (e.key === "ArrowRight" ? 1 : visibleTabs.length - 1)) % visibleTabs.length]; e.preventDefault(); pick(n.id === tab ? "" : n.id); setTab(n.id); try { localStorage.setItem(OPEN_KEY, n.id); } catch { /* ignore */ } requestAnimationFrame(() => document.querySelector(".nb-rtab.on")?.focus()); }}>
         <div id="nb-ribbon-left" className="nb-rtab-left" />
         {visibleTabs.map((t, ti) => <button key={t.id} role="tab" tabIndex={cur?.id === t.id || (!tab && t === visibleTabs[0]) ? 0 : -1} aria-selected={cur?.id === t.id} className={`nb-rtab ${cur?.id === t.id ? "on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t.id)}>{t.label}{altKeyActive && TAB_KEYS[ti] && <span className="nb-kt nb-kt-tab">{TAB_KEYS[ti]}</span>}</button>)}
@@ -286,7 +321,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
             return (
               <Fragment key={g.label}>
                 {cur.id === "home" && homeExtra && gi === 1 && <div className="nb-rgroup nb-rgroup-fmt"><div className="nb-ritems nb-fmt-wrap">{homeExtra}</div><div className="nb-rgl">Format</div></div>}
-                <div className="nb-rgroup"><div className={`nb-ritems ${items.filter((x) => !x.big).length >= 2 ? "nb-two" : ""} ${g.compact ? "nb-compact" : ""}`}>{items.map((it) => { const kt = keyTips.get(it.id); return <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} keyTip={kt} showKt={altKeyActive && ribbonKeyMode} dimKt={!!altPrefix && kt && !kt.startsWith(altPrefix)} />; })}</div><div className="nb-rgl">{g.label}</div></div>
+                <div className="nb-rgroup"><div className={`nb-ritems ${items.filter((x) => !x.big).length >= 2 ? "nb-two" : ""} ${g.compact ? "nb-compact" : ""}`}>{items.map((it) => { const kt = keyTips.get(it.id); return <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} keyTip={kt} showKt={altKeyActive && ribbonKeyMode} dimKt={!!altPrefix && kt && !kt.startsWith(altPrefix)} curFontSize={curFontSize} />; })}</div><div className="nb-rgl">{g.label}</div></div>
               </Fragment>
             );
           })}

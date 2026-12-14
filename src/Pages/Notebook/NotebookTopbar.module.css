@@ -1374,6 +1374,56 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+}
+
+.drawerTitleClip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.drawerTitleMarquee {
+  display: none;
+  width: max-content;
+  gap: 24px;
+}
+
+.drawerItem:hover .drawerMarqueeTitle .drawerTitleStatic {
+  display: none;
+}
+
+.drawerItem:hover .drawerMarqueeTitle .drawerTitleMarquee {
+  display: inline-flex;
+  animation: nbMarquee 7s linear infinite;
+}
+
+.marqueeTitleWrap {
+  display: inline-block;
+  overflow: hidden;
+  width: 100%;
+  max-width: 120px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.marqueeTrack {
+  display: inline-flex;
+  width: max-content;
+  gap: 24px;
+  animation: nbMarquee 8s linear infinite;
+}
+
+.marqueeTitleWrap:hover .marqueeTrack {
+  animation-play-state: paused;
+}
+
+@keyframes nbMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
 .drawerItemMeta {

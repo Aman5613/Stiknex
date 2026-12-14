@@ -858,8 +858,8 @@ const RichTextToolbar = ({
 
       <div className={Style.divider} />
 
-      {/* Alignment Controls: 2x2 grid Left, Center, Right, Justify */}
-      <div className={`${Style.group} ${Style.alignGrid}`}>
+      {/* Alignment Controls: Left, Center, Right, Justify */}
+      <div className={Style.group}>
         <button
           type="button"
           className={`${Style.toolBtn} ${
@@ -1153,34 +1153,7 @@ const RichTextToolbar = ({
             document.body,
           )}
       </div>
-
       <div className={Style.divider} />
-
-      {/* Checklist / To-do button: Toggles To-do On/Off */}
-      <div className={Style.group}>
-        <button
-          type="button"
-          className={`${Style.toolBtn} ${Style.todoBtn} ${
-            activeFormats.isTodo ? Style.activeTodoBtn : ""
-          }`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            handleToggleTodo();
-          }}
-          title={
-            activeFormats.isTodo
-              ? "Remove To-do (Convert to Normal Text)"
-              : "Convert to To-do Checklist"
-          }
-          aria-label="To-Do"
-        >
-          <i className="fa-solid fa-list-check"></i>
-          <span className={Style.btnLabel}>
-            {activeFormats.isTodo ? "To-Do ✓" : "To-Do"}
-          </span>
-          {altKeyActive && <span className={Style.keytipBadge}>T</span>}
-        </button>
-      </div>
 
 
       {/* Run HTML/CSS/JS Code in New Tab - ONLY shown when code is written */}

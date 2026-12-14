@@ -4,6 +4,8 @@
 // menu: array of { id, label, arg?, icon?, desc? } | { sep:true } | { header:"..." } | { picker:"tableGrid|colors|symbols|shapes|emoji|zoom" }
 
 import { CHART_KINDS, SOLIDS, SMART_KINDS } from "./ribbonGraphics2";
+const CHART_ICONS = { bar: "fa-solid fa-chart-column", hbar: "fa-solid fa-chart-bar", stacked: "fa-solid fa-chart-column", hstacked: "fa-solid fa-chart-bar", line: "fa-solid fa-chart-line", step: "fa-solid fa-chart-line", area: "fa-solid fa-chart-area", scatter: "fa-solid fa-braille", bubble: "fa-solid fa-braille", pie: "fa-solid fa-chart-pie", donut: "fa-solid fa-chart-pie", half: "fa-solid fa-chart-pie", rose: "fa-solid fa-chart-pie", radar: "fa-solid fa-bullseye", gauge: "fa-solid fa-gauge-high", funnel: "fa-solid fa-filter", waterfall: "fa-solid fa-chart-column", lollipop: "fa-solid fa-chart-bar", histogram: "fa-solid fa-chart-column", treemap: "fa-solid fa-table-cells", heatmap: "fa-solid fa-table-cells" };
+const SMART_ICONS = { process: "fa-solid fa-arrows-left-right", chevron: "fa-solid fa-angles-right", stairs: "fa-solid fa-stairs", timeline: "fa-solid fa-timeline", cycle: "fa-solid fa-arrows-spin", ring: "fa-solid fa-circle-notch", list: "fa-solid fa-list", numbered: "fa-solid fa-list-ol", cards: "fa-solid fa-table-cells-large", hierarchy: "fa-solid fa-sitemap", org: "fa-solid fa-sitemap", pyramid: "fa-solid fa-caret-up", funnel: "fa-solid fa-filter", venn: "fa-solid fa-circle-nodes", matrix: "fa-solid fa-border-all", target: "fa-solid fa-bullseye", radial: "fa-solid fa-diagram-project" };
 const m = (...rows) => rows.map((r) => (typeof r === "string" ? (r === "-" ? { sep: true } : { header: r }) : { id: r[0], label: r[1], arg: r[2], icon: r[3], desc: r[4] }));
 const it = (id, label, icon, desc, extra = {}) => ({ id, label, icon, desc, tip: `${label}||${desc}`, kind: "btn", ...extra });
 const mn = (id, label, icon, desc, menu, extra = {}) => ({ id, label, icon, desc, tip: `${label}||${desc}`, kind: "menu", menu, ...extra });
@@ -34,6 +36,7 @@ export const TABS = [
         mn("paste", "Paste", "fa-solid fa-paste", "Paste from the clipboard. The arrow lets you paste as plain text.", m(["paste", "Paste", null, "fa-solid fa-paste"], ["pastePlain", "Paste as plain text", null, "fa-solid fa-font"], ["pasteHtml", "Paste HTML code as text", null, "fa-solid fa-code"]), { big: true }),
         it("cut", "Cut", "fa-solid fa-scissors", "Remove the selected text and keep it on the clipboard (Ctrl+X)."),
         it("copy", "Copy", "fa-regular fa-copy", "Copy the selected text (Ctrl+C)."),
+        tg("todo", "To-Do", "fa-solid fa-list-check", "Convert to To-do Checklist (Alt+T)."),
         tg("formatPainter", "Format Painter", "fa-solid fa-paintbrush", "Click it with formatted text selected, then select other text to copy the same formatting onto it.", { desktopOnly: true }),
       ] },
       { label: "Font", compact: true, items: [
@@ -61,7 +64,7 @@ export const TABS = [
       { label: "Styles", items: [
         mn("styles", "Styles", "fa-solid fa-heading", "Apply a ready-made look: headings, title, quote, emphasis, code and more.", m(["style:p", "Normal"], ["style:nospace", "No Spacing"], ["style:h1", "Heading 1"], ["style:h2", "Heading 2"], ["style:h3", "Heading 3"], ["style:h4", "Heading 4"], ["style:title", "Title"], ["style:subtitle", "Subtitle"], ["style:subtle", "Subtle Emphasis"], ["style:emphasis", "Emphasis"], ["style:intense", "Intense Emphasis"], ["style:strong", "Strong"], ["style:quote", "Quote"], ["style:intensequote", "Intense Quote"], ["style:listpara", "List Paragraph"], ["style:code", "Code block"], ["style:callout", "Callout box"], "-", ["style:clear", "Clear styles"]), { big: true }),
       ] },
-      { label: "Editing", compact: true, items: [
+      { label: "Editing", items: [
         it("find", "Find", "fa-solid fa-magnifying-glass", "Search the note. All matches are highlighted and you can jump between them (Ctrl+F)."),
         it("replace", "Replace", "fa-solid fa-right-left", "Find text and replace one match or all matches (Ctrl+H)."),
         mn("select", "Select", "fa-solid fa-arrow-pointer", "Select everything, one paragraph, or all text with the same formatting.", m(["sel:all", "Select All"], ["sel:para", "Select paragraph"], ["sel:line", "Select line"], ["sel:similar", "Select text with similar formatting"], ["sel:images", "Select all images"]), { desktopOnly: true }),
@@ -82,11 +85,11 @@ export const TABS = [
       { label: "Illustrations", compact: true, items: [
         it("picture", "Pictures", "fa-regular fa-image", "Insert a picture from your device."),
         it("onlinePicture", "Online Pictures", "fa-solid fa-globe", "Insert a picture from a web address (URL)."),
-        mn("shapes", "Shapes", "fa-solid fa-shapes", "Insert lines, arrows, boxes, stars and other shapes.", [{ picker: "shapes" }], { wide: true }),
+        mn("shapes", "Shapes", "fa-solid fa-shapes", "Insert lines, arrows, boxes, stars and other shapes.", [{ picker: "shapes" }], { wide: true, showLabel: true }),
         mn("icons", "Icons & Emoji", "fa-regular fa-face-smile", "Insert emoji and icons.", [{ picker: "emoji" }], { wide: true }),
-        mn("solids", "3D Models", "fa-solid fa-cube", "Insert 16 shaded 3D-style objects: cube, sphere, cone, torus, dice, pyramid and more. Uses your accent colour.", m(...SOLIDS.map(([k, l]) => ["solid:" + k, l]))),
-        mn("smartArt", "SmartArt", "fa-solid fa-diagram-project", "Turn a list of lines into one of 17 diagrams: process, timeline, cycle, org chart, venn, matrix, funnel and more.", m(...SMART_KINDS.map(([k, l]) => ["smart:" + k, l]))),
-        mn("chart", "Chart", "fa-solid fa-chart-column", "Make one of 21 chart types (column, line, area, pie, radar, gauge, funnel, waterfall, treemap, heat map…) from numbers you type.", m(...CHART_KINDS.map(([k, l]) => ["chart:" + k, l]))),
+        mn("solids", "3D Models", "fa-solid fa-cube", "Insert 16 shaded 3D-style objects: cube, sphere, cone, torus, dice, pyramid and more. Uses your accent colour.", m(...SOLIDS.map(([k, l]) => ["solid:" + k, l])), { showLabel: true }),
+        mn("smartArt", "SmartArt", "fa-solid fa-diagram-project", "Turn a list of lines into one of 17 diagrams: process, timeline, cycle, org chart, venn, matrix, funnel and more.", m(...SMART_KINDS.map(([k, l]) => ["smart:" + k, l, null, SMART_ICONS[k] || "fa-solid fa-diagram-project"])), { showLabel: true }),
+        mn("chart", "Chart", "fa-solid fa-chart-column", "Make one of 21 chart types (column, line, area, pie, radar, gauge, funnel, waterfall, treemap, heat map…) from numbers you type.", m(...CHART_KINDS.map(([k, l]) => ["chart:" + k, l, null, CHART_ICONS[k] || "fa-solid fa-chart-column"]))),
         it("screenshot", "Screenshot", "fa-solid fa-camera", "Capture your screen, a window or a tab and insert it as a picture."),
       ] },
       { label: "Add-ins", items: [
@@ -100,17 +103,17 @@ export const TABS = [
       { label: "Links", compact: true, items: [
         it("link", "Link", "fa-solid fa-link", "Link the selected text to a web address (Ctrl+K)."),
         it("bookmark", "Bookmark", "fa-regular fa-bookmark", "Name a spot in the note so you can link to it later."),
-        it("crossRef", "Cross-reference", "fa-solid fa-arrow-turn-up", "Insert a link to a heading, bookmark or caption elsewhere in this note."),
+        it("crossRef", "Cross-reference", "fa-solid fa-arrow-turn-up", "Insert a link to a heading, bookmark or caption elsewhere in this note.", { showLabel: true }),
       ] },
       { label: "Header & Footer", compact: true, items: [
-        mn("header", "Header", "fa-regular fa-window-maximize", "Add text that repeats at the top of every printed page.", m(["header:blank", "Blank"], ["header:title", "Note title + date"], ["header:three", "Three columns"], ["header:remove", "Remove header"])),
-        mn("footer", "Footer", "fa-solid fa-window-minimize", "Add text that repeats at the bottom of every printed page.", m(["footer:blank", "Blank"], ["footer:page", "Page number centered"], ["footer:three", "Three columns"], ["footer:remove", "Remove footer"])),
-        mn("pageNumber", "Page Number", "fa-solid fa-hashtag", "Show page numbers on printed pages.", m(["pn:top", "Top of page"], ["pn:bottom", "Bottom of page"], ["pn:here", "Current position"], ["pn:remove", "Remove page numbers"])),
+        mn("header", "Header", "fa-regular fa-window-maximize", "Add text that repeats at the top of every printed page.", m(["header:blank", "Blank"], ["header:title", "Note title + date"], ["header:three", "Three columns"], ["header:remove", "Remove header"]), { showLabel: true }),
+        mn("footer", "Footer", "fa-solid fa-window-minimize", "Add text that repeats at the bottom of every printed page.", m(["footer:blank", "Blank"], ["footer:page", "Page number centered"], ["footer:three", "Three columns"], ["footer:remove", "Remove footer"]), { showLabel: true }),
+        mn("pageNumber", "Page Number", "fa-solid fa-hashtag", "Show page numbers on printed pages.", m(["pn:top", "Top of page"], ["pn:bottom", "Bottom of page"], ["pn:here", "Current position"], ["pn:remove", "Remove page numbers"]), { showLabel: true }),
       ] },
       { label: "Text", compact: true, items: [
-        mn("textBox", "Text Box", "fa-regular fa-rectangle-list", "Insert a box with its own text.", m(["tb:simple", "Simple text box"], ["tb:quote", "Pull quote"], ["tb:sidebar", "Sidebar"], ["tb:note", "Sticky note"], ["tb:warn", "Warning box"], ["tb:info", "Info box"])),
-        mn("quickParts", "Quick Parts", "fa-solid fa-puzzle-piece", "Reusable pieces: date, time, saved snippets.", m(["qp:date", "Today's date"], ["qp:time", "Current time"], ["qp:snippet", "Save selection as snippet"], ["qp:insertSnippet", "Insert saved snippet…"], ["qp:lorem", "Lorem ipsum text"])),
-        mn("wordArt", "WordArt", "fa-solid fa-a", "Insert decorative headline text.", m(["wa:gradient", "Gradient"], ["wa:outline", "Outline"], ["wa:shadow", "Shadow"], ["wa:neon", "Neon"], ["wa:retro", "Retro"])),
+        mn("textBox", "Text Box", "fa-regular fa-rectangle-list", "Insert a box with its own text.", m(["tb:simple", "Simple text box"], ["tb:quote", "Pull quote"], ["tb:sidebar", "Sidebar"], ["tb:note", "Sticky note"], ["tb:warn", "Warning box"], ["tb:info", "Info box"]), { showLabel: true }),
+        mn("quickParts", "Quick Parts", "fa-solid fa-puzzle-piece", "Reusable pieces: date, time, saved snippets.", m(["qp:date", "Today's date"], ["qp:time", "Current time"], ["qp:snippet", "Save selection as snippet"], ["qp:insertSnippet", "Insert saved snippet…"], ["qp:lorem", "Lorem ipsum text"]), { showLabel: true }),
+        mn("wordArt", "WordArt", "fa-solid fa-a", "Insert decorative headline text.", m(["wa:gradient", "Gradient"], ["wa:outline", "Outline"], ["wa:shadow", "Shadow"], ["wa:neon", "Neon"], ["wa:retro", "Retro"]), { showLabel: true }),
         mn("dropCap", "Drop Cap", "fa-solid fa-font", "Make the first letter of the paragraph big.", m(["dc:drop", "Dropped"], ["dc:margin", "In margin"], ["dc:none", "None"])),
         it("signatureLine", "Signature Line", "fa-solid fa-signature", "Insert a line for a signature with name below it."),
         it("dateTime", "Date & Time", "fa-regular fa-calendar", "Insert today's date or time in the format you like."),
@@ -148,7 +151,7 @@ export const TABS = [
         mn("orientation", "Orientation", "fa-solid fa-rotate", "Portrait (tall) or landscape (wide) page.", m(["ori:portrait", "Portrait"], ["ori:landscape", "Landscape"]), { big: true }),
         mn("pageSize", "Size", "fa-regular fa-file", "Paper size: A4, Letter, Legal, A5, A3 and more.", m(["size:a4", "A4 (210 × 297 mm)"], ["size:letter", "Letter (8.5 × 11 in)"], ["size:legal", "Legal (8.5 × 14 in)"], ["size:a5", "A5"], ["size:a3", "A3"], ["size:b5", "B5"], ["size:executive", "Executive"], ["size:full", "Full width (screen)"]), { big: true }),
         mn("columns", "Columns", "fa-solid fa-table-columns", "Split text into newspaper-style columns.", m(["cols:1", "One"], ["cols:2", "Two"], ["cols:3", "Three"], ["cols:left", "Left (narrow + wide)"], ["cols:right", "Right (wide + narrow)"], "-", ["cols:custom", "More columns…"]), { big: true }),
-        mn("breaks", "Breaks", "fa-solid fa-grip-lines", "Insert page, column or section breaks.", m("Page Breaks", ["br:page", "Page"], ["br:column", "Column"], ["br:wrap", "Text wrapping (clear floats)"], "Section Breaks", ["br:sectionNext", "Next page"], ["br:sectionCont", "Continuous"])),
+        mn("breaks", "Breaks", "fa-solid fa-grip-lines", "Insert page, column or section breaks.", m("Page Breaks", ["br:page", "Page"], ["br:column", "Column"], ["br:wrap", "Text wrapping (clear floats)"], "Section Breaks", ["br:sectionNext", "Next page"], ["br:sectionCont", "Continuous"]), { showLabel: true }),
         mn("lineNumbers", "Line Numbers", "fa-solid fa-list-ol", "Show line numbers in the margin.", m(["ln:none", "None"], ["ln:on", "Continuous"])),
         mn("hyphenation", "Hyphenation", "fa-solid fa-ellipsis", "Break long words at line ends automatically.", m(["hy:none", "None"], ["hy:auto", "Automatic"])),
       ] },
@@ -160,7 +163,7 @@ export const TABS = [
       ] },
       { label: "Arrange", compact: true, desktopOnly: true, items: [
         mn("position", "Position", "fa-solid fa-up-down-left-right", "Place the selected picture or box in the page.", m(["pos:inline", "In line with text"], ["pos:left", "Float left"], ["pos:right", "Float right"], ["pos:center", "Center"])),
-        mn("wrapText", "Wrap Text", "fa-solid fa-align-left", "How text flows around the selected picture.", m(["wrap:inline", "In line with text"], ["wrap:square", "Square"], ["wrap:tight", "Tight"], ["wrap:behind", "Behind text"], ["wrap:front", "In front of text"], ["wrap:topbottom", "Top and bottom"])),
+        mn("wrapText", "Wrap Text", "fa-solid fa-align-left", "How text flows around the selected picture.", m(["wrap:inline", "In line with text"], ["wrap:square", "Square"], ["wrap:tight", "Tight"], ["wrap:behind", "Behind text"], ["wrap:front", "In front of text"], ["wrap:topbottom", "Top and bottom"]), { showLabel: true }),
         it("bringForward", "Bring Forward", "fa-solid fa-layer-group", "Move the selected object in front of others."),
         it("sendBackward", "Send Backward", "fa-regular fa-clone", "Move the selected object behind others."),
         it("selectionPane", "Selection Pane", "fa-solid fa-list-check", "List every picture, table and box in the note so you can select one."),
@@ -178,7 +181,7 @@ export const TABS = [
         it("updateToc", "Update Table", "fa-solid fa-rotate", "Refresh the table of contents after you change headings."),
       ] },
       { label: "Footnotes", compact: true, items: [
-        it("footnote", "Insert Footnote", "fa-solid fa-superscript", "Add a numbered note at the bottom of the page for the selected text."),
+        it("footnote", "Insert Footnote", "fa-solid fa-superscript", "Add a numbered note at the bottom of the page for the selected text.", { showLabel: true }),
         it("endnote", "Insert Endnote", "fa-solid fa-note-sticky", "Add a numbered note collected at the end of the note."),
         mn("nextFootnote", "Next Footnote", "fa-solid fa-angle-down", "Jump between footnotes.", m(["fn:next", "Next footnote"], ["fn:prev", "Previous footnote"])),
         it("showNotes", "Show Notes", "fa-solid fa-eye", "Scroll to the footnotes/endnotes area."),
@@ -187,10 +190,10 @@ export const TABS = [
         it("smartLookup", "Smart Lookup", "fa-solid fa-circle-info", "Look up the selected word on Wikipedia without leaving the note."),
       ] },
       { label: "Citations & Bibliography", compact: true, items: [
-        mn("citation", "Insert Citation", "fa-solid fa-quote-right", "Cite one of your saved sources.", m(["cite:insert", "Choose a source…"], ["cite:new", "Add new source…"])),
+        mn("citation", "Insert Citation", "fa-solid fa-quote-right", "Cite one of your saved sources.", m(["cite:insert", "Choose a source…"], ["cite:new", "Add new source…"]), { showLabel: true }),
         it("manageSources", "Manage Sources", "fa-solid fa-book", "Add, edit or delete the books, articles and sites you cite."),
         mn("citeStyle", "Style", "fa-solid fa-graduation-cap", "Citation style used for citations and the bibliography.", m(["cs:APA", "APA"], ["cs:MLA", "MLA"], ["cs:Chicago", "Chicago"], ["cs:Harvard", "Harvard"], ["cs:IEEE", "IEEE"])),
-        mn("bibliography", "Bibliography", "fa-solid fa-book-open", "Insert a formatted list of all your sources.", m(["bib:Bibliography", "Bibliography"], ["bib:Works Cited", "Works Cited"], ["bib:References", "References"])),
+        mn("bibliography", "Bibliography", "fa-solid fa-book-open", "Insert a formatted list of all your sources.", m(["bib:Bibliography", "Bibliography"], ["bib:Works Cited", "Works Cited"], ["bib:References", "References"]), { showLabel: true }),
       ] },
       { label: "Captions", compact: true, desktopOnly: true, items: [
         it("caption", "Insert Caption", "fa-solid fa-closed-captioning", "Add 'Figure 1' / 'Table 1' style captions with automatic numbers."),
@@ -264,7 +267,7 @@ export const TABS = [
         it("showComments", "Show Comments", "fa-solid fa-comments", "Open or close the comments panel."),
       ] },
       { label: "Tracking", compact: true, items: [
-        tg("trackChanges", "Track Changes", "fa-solid fa-pen-ruler", "Record what you add or delete so you can accept or reject it later."),
+        tg("trackChanges", "Track Changes", "fa-solid fa-pen-ruler", "Record what you add or delete so you can accept or reject it later.", { showLabel: true }),
         mn("markupMode", "Display for Review", "fa-solid fa-eye", "Choose how tracked changes are shown.", m(["mk:all", "All Markup"], ["mk:simple", "Simple Markup"], ["mk:none", "No Markup"], ["mk:original", "Original"])),
         it("reviewPane", "Reviewing Pane", "fa-solid fa-table-list", "List all tracked changes."),
       ] },
@@ -289,9 +292,9 @@ export const TABS = [
   {
     id: "view", label: "View", groups: [
       { label: "Views", compact: true, items: [
-        tg("viewRead", "Read Mode", "fa-solid fa-book-open-reader", "Distraction-free reading layout."),
-        tg("viewPrint", "Print Layout", "fa-regular fa-file-lines", "See the note as a printed page."),
-        tg("viewWeb", "Web Layout", "fa-solid fa-globe", "Full-width layout like a web page."),
+        tg("viewRead", "Read Mode", "fa-solid fa-book-open-reader", "Distraction-free reading layout.", { showLabel: true }),
+        tg("viewPrint", "Print Layout", "fa-regular fa-file-lines", "See the note as a printed page.", { showLabel: true }),
+        tg("viewWeb", "Web Layout", "fa-solid fa-globe", "Full-width layout like a web page.", { showLabel: true }),
         tg("viewOutline", "Outline", "fa-solid fa-bars-staggered", "Show only headings to see the structure."),
         tg("viewDraft", "Draft", "fa-solid fa-pen", "Plain text view without pictures and fancy fonts."),
       ] },
