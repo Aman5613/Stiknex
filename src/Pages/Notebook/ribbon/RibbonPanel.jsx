@@ -240,7 +240,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
             return (
               <Fragment key={g.label}>
                 {cur.id === "home" && homeExtra && gi === 1 && <div className="nb-rgroup nb-rgroup-fmt"><div className="nb-ritems nb-fmt-wrap">{homeExtra}</div><div className="nb-rgl">Format</div></div>}
-                <div className="nb-rgroup"><div className={`nb-ritems ${items.filter((x) => !x.big).length >= 2 ? "nb-two" : ""}`}>{items.map((it) => { const kt = keyTips.get(it.id); return <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} keyTip={kt} showKt={altKeyActive && ribbonKeyMode} dimKt={!!altPrefix && kt && !kt.startsWith(altPrefix)} />; })}</div><div className="nb-rgl">{g.label}</div></div>
+                <div className="nb-rgroup"><div className={`nb-ritems ${items.filter((x) => !x.big).length >= 2 ? "nb-two" : ""} ${g.compact ? "nb-compact" : ""}`}>{items.map((it) => { const kt = keyTips.get(it.id); return <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} keyTip={kt} showKt={altKeyActive && ribbonKeyMode} dimKt={!!altPrefix && kt && !kt.startsWith(altPrefix)} />; })}</div><div className="nb-rgl">{g.label}</div></div>
               </Fragment>
             );
           })}

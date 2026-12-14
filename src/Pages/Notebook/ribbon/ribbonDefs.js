@@ -36,7 +36,7 @@ export const TABS = [
         it("copy", "Copy", "fa-regular fa-copy", "Copy the selected text (Ctrl+C)."),
         tg("formatPainter", "Format Painter", "fa-solid fa-paintbrush", "Click it with formatted text selected, then select other text to copy the same formatting onto it.", { desktopOnly: true }),
       ] },
-      { label: "Font", items: [
+      { label: "Font", compact: true, items: [
         mn("fontSize", "Font Size", "fa-solid fa-text-height", "Change the size of the selected text.", m(...[8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72, 96].map((n) => [`size:${n}`, `${n}`, n]), "-", ["sizeCustom", "Custom size…", null, "fa-solid fa-pen"]), { label2: "Size" }),
         it("growFont", "Grow Font", "fa-solid fa-arrow-up-a-z", "Make the selected text bigger (Ctrl+Shift+>)."),
         it("shrinkFont", "Shrink Font", "fa-solid fa-arrow-down-a-z", "Make the selected text smaller (Ctrl+Shift+<)."),
@@ -47,7 +47,7 @@ export const TABS = [
         mn("textEffects", "Text Effects", "fa-solid fa-wand-magic-sparkles", "Add shadow, glow, outline or emboss to the text.", m(["fx:shadow", "Shadow"], ["fx:glow", "Glow"], ["fx:outline", "Outline"], ["fx:emboss", "Emboss"], ["fx:gradient", "Gradient text"], ["fx:none", "Remove effects"])),
         mn("smallCaps", "Caps & Spacing", "fa-solid fa-text-width", "Small caps, all caps and letter spacing.", m(["caps:small", "Small Caps"], ["caps:all", "ALL CAPS"], ["caps:none", "Normal caps"], "-", ["spacing:-1", "Letter spacing: tight"], ["spacing:0", "Letter spacing: normal"], ["spacing:1", "Letter spacing: wide"], ["spacing:3", "Letter spacing: very wide"]), { desktopOnly: true }),
       ] },
-      { label: "Paragraph", items: [
+      { label: "Paragraph", compact: true, items: [
         mn("bullets", "Bullets", "fa-solid fa-list-ul", "Start a bulleted list and pick the bullet shape.", m("Bullet Library", ["bullet:none", "None"], ["bullet:disc", "● Disc"], ["bullet:circle", "○ Circle"], ["bullet:square", "■ Square"], ["bullet:check", "✔ Check mark"], ["bullet:arrow", "➤ Arrow"], ["bullet:diamond", "❖ Diamond"], ["bullet:star", "★ Star"], "-", ["bullet:custom", "Define new bullet…"])),
         mn("numbering", "Numbering", "fa-solid fa-list-ol", "Start a numbered list and pick the number style.", m("Numbering Library", ["num:decimal", "1. 2. 3."], ["num:decimal-paren", "1) 2) 3)"], ["num:upper-roman", "I. II. III."], ["num:upper-alpha", "A. B. C."], ["num:lower-alpha", "a) b) c)"], ["num:lower-alpha-dot", "a. b. c."], ["num:lower-roman", "i. ii. iii."], ["num:none", "None"], "-", ["num:start", "Set numbering value…"])),
         mn("multilevel", "Multilevel List", "fa-solid fa-bars-staggered", "Numbered outline with sub-levels (1, 1.1, 1.1.1 …).", m("List Library", ["ml:decimal", "1. / 1.1. / 1.1.1."], ["ml:legal", "1) a) i)"], ["ml:article", "Article I / Section 1.01"], ["ml:symbols", "❖ ➤ ▪"], ["ml:heading", "1 Heading / 1.1 Heading"], "-", ["ml:level", "Change list level (indent)"])),
@@ -152,7 +152,7 @@ export const TABS = [
         mn("lineNumbers", "Line Numbers", "fa-solid fa-list-ol", "Show line numbers in the margin.", m(["ln:none", "None"], ["ln:on", "Continuous"])),
         mn("hyphenation", "Hyphenation", "fa-solid fa-ellipsis", "Break long words at line ends automatically.", m(["hy:none", "None"], ["hy:auto", "Automatic"])),
       ] },
-      { label: "Paragraph", items: [
+      { label: "Paragraph", compact: true, items: [
         nu("indentLeft", "Indent Left", "fa-solid fa-outdent", "Move the paragraph in from the left (in pixels).", { min: 0, max: 400, step: 8, unit: "px", label2: "Left" }),
         nu("indentRight", "Indent Right", "fa-solid fa-indent", "Move the paragraph in from the right (in pixels).", { min: 0, max: 400, step: 8, unit: "px", label2: "Right" }),
         nu("spaceBefore", "Space Before", "fa-solid fa-arrow-up-long", "Space above the paragraph (in pixels).", { min: 0, max: 120, step: 2, unit: "px", label2: "Before" }),
