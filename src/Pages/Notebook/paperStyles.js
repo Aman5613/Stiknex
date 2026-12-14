@@ -1,6 +1,6 @@
 // 40+ extra paper styles for the Notebook. Pure CSS gradients (no images), light + dark variants, generated from small recipes.
 // paperStyleCss(id, dark) -> inline style object for the paper area (or null for the built-in styles).
-const g = (c, s = 24, w = 1) => [`linear-gradient(${c} ${w}px,transparent ${w}px)`, `linear-gradient(90deg,${c} ${w}px,transparent ${w}px)`, `${s}px ${s}px`];
+const g = (c, s = 24, w = 1) => [`linear-gradient(${c} ${w}px,transparent ${w}px),linear-gradient(90deg,${c} ${w}px,transparent ${w}px)`, `${s}px ${s}px`];
 const lines = (c, s = 34) => [`linear-gradient(${c} 1px,transparent 1px)`, `100% ${s}px`];
 const dots = (c, s = 24, r = 1.5) => [`radial-gradient(${c} ${r}px,transparent ${r}px)`, `${s}px ${s}px`];
 const mk = (bg, img, size, extra = {}) => ({ backgroundColor: bg, backgroundImage: img, backgroundSize: size, ...extra });
@@ -19,7 +19,7 @@ const RECIPES = [
   ['graph-blue', 'Blue Graph', (d) => mk(d ? '#101828' : '#eef5ff', ...g(d ? '#2a4a7a' : '#9ec1f0', 20))],
   ['graph-red', 'Red Graph', (d) => mk(d ? '#281416' : '#fff3f1', ...g(d ? '#7a2a30' : '#f2aaa4', 20))],
   ['graph-purple', 'Purple Graph', (d) => mk(d ? '#1e1430' : '#f6f0ff', ...g(d ? '#52308a' : '#c9b2f0', 20))],
-  ['blueprint', 'Blueprint', () => mk('#0b3d91', `${g('rgba(255,255,255,.35)', 24)[0]},${g('rgba(255,255,255,.35)', 24)[1]},${g('rgba(255,255,255,.14)', 6)[0]},${g('rgba(255,255,255,.14)', 6)[1]}`, '24px 24px,24px 24px,6px 6px,6px 6px')],
+  ['blueprint', 'Blueprint', () => mk('#0b3d91', `${g('rgba(255,255,255,.35)', 24)[0]},${g('rgba(255,255,255,.14)', 6)[0]}`, '24px 24px,24px 24px,6px 6px,6px 6px')],
   ['chalkboard', 'Chalkboard', () => mk('#24382f', `radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px)`, '6px 6px')],
   ['blackboard', 'Blackboard', () => mk('#15171a', `radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px)`, '5px 5px')],
   ['parchment', 'Parchment', (d) => mk(d ? '#2b2418' : '#f3e5c0', `radial-gradient(ellipse at 20% 10%,rgba(160,110,40,${d ? '.12' : '.18'}),transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(120,80,20,${d ? '.12' : '.16'}),transparent 55%)`, '100% 100%')],

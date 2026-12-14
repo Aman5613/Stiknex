@@ -189,7 +189,7 @@ A.showComments = (ctx) => (ctx.hooks.onToggleComments || ctx.hooks.onOpenComment
 let tracking = false; let tHandler = null;
 const meta = (ctx) => { const by = esc(ctx?.hooks?.getUserName?.() || "You"); return `data-by="${by}" data-t="${Date.now()}" title="${by} · ${new Date().toLocaleString()}"`; };
 export function setTracking(ctx, on) {
-  const ed = ctx.editor(); tracking = on; ed.setAttribute("data-nb-track", on ? "1" : "0");
+  const ed = ctx.editor(); tracking = on; if (!ed) return; ed.setAttribute("data-nb-track", on ? "1" : "0");
   if (tHandler) { ed.removeEventListener("beforeinput", tHandler); tHandler = null; }
   if (!on) return;
   tHandler = (e) => {
