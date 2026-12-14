@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { isExecutableCode } from '../src/Pages/Notebook/notebookCodeRunner.js';
+const svgImg = `<p style="background-color: rgb(112, 48, 160); border-bottom: 1.5px solid rgb(100, 116, 139);">dfsdfsd</p><img class="nb-svg" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20560%20340%22%3E%3Crect%20width%3D%22560%22%2F%3E%3C%2Fsvg%3E" alt="Sales" width="560" height="340" style="float: left; shape-outside: margin-box;"><p><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAA</p>`;
+assert.equal(isExecutableCode(svgImg), false, 'rich note with images is not code');
+assert.equal(isExecutableCode('<p>hello world, this is my diary note for today</p>'), false);
+assert.equal(isExecutableCode('<p style="x">const a = 1;\nconsole.log(a);</p>'), true, 'code typed as text in rich editor');
+assert.equal(isExecutableCode('<!DOCTYPE html><html><body></body></html>'), true);
+assert.equal(isExecutableCode('<section class="box"><button>Hi</button></section>'), true);
+assert.equal(isExecutableCode('<p>intro</p><script>alert(1)</script>'), true);
+assert.equal(isExecutableCode('function add(a,b){\n return a+b;\n}'), true);
+console.log('codeDetect tests ok');

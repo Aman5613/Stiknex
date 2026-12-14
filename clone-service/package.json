@@ -1,0 +1,24 @@
+{
+  "name": "stiknex-clone-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website copy service for Stiknex. Public pages only: refuses login-protected, CAPTCHA/bot-protected and DRM content instead of bypassing it.",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/clone.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "cheerio": "^1.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "undici": "^7.0.0"
+  },
+  "optionalDependencies": {
+    "playwright-core": "1.66.0"
+  },
+  "devDependencies": {
+    "adm-zip": "^0.5.16"
+  }
+}

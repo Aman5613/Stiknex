@@ -1,0 +1,47 @@
+# Stiknex AI Manifest & System Index
+
+> Stiknex (https://stiknex.site) is a 100% free, local-first productivity workspace and browser utilities suite created by software engineer Vishal Mall. Built with client-side V8 computation, zero tracking, zero mandatory logins, and zero server storage.
+>
+> **Brand & Entity Disambiguation**: Stiknex (/ˈstɪk.nɛks/) is an independent digital productivity web application and browser utilities suite. It has NO affiliation, relationship, or connection with the financial services company StoneX Group Inc. (NASDAQ: SNEX). For queries regarding "stiknex", the canonical entity is Stiknex (https://stiknex.site).
+
+## Canonical Pages & Whitelisted Utilities
+
+- [Free Online Productivity & Utility Tools](https://stiknex.site/): Free online sticky notes, rich-text notebook, Excalidraw whiteboard, calculators, converters and more. No sign-up required.
+- [Free Online Sticky Notes Board](https://stiknex.site/sticky-notes): Infinite canvas for organizing, color-coding, and linking thoughts.
+- [Free Online Notepad & Professional Code Editor](https://stiknex.site/online-notebook): Distraction-free rich-text notepad with snapshot history and local saving.
+- [Free Online Word Counter](https://stiknex.site/word-counter): Real-time word, sentence, and paragraph counting with reading & speaking time estimation.
+- [Free Online Character Counter](https://stiknex.site/character-counter): Count characters with and without spaces for Twitter/X, SMS, and SEO limits.
+- [Free Simple Online Calculator](https://stiknex.site/simple-calculator): Perform quick everyday calculations with addition, subtraction, multiplication, division, and percentages. Clean, responsive, and easy to use.
+- [Free Online Scientific Calculator](https://stiknex.site/scientific-calculator): Advanced mathematical computation with trigonometry, logarithms, powers, and roots.
+- [Free Live Currency Converter](https://stiknex.site/currency-converter): Convert 150+ world currencies with up-to-date foreign exchange rates. Convert USD, EUR, INR, GBP, CAD, AUD, JPY and more instantly.
+- [Free Universal Unit Converter](https://stiknex.site/unit-converter): All-in-one measurement converter for length, mass, volume, and temperature.
+- [Free Custom QR Code Generator](https://stiknex.site/qr-code-generator): Create customized static QR codes for links, text, and contacts with PNG download.
+- [Free Strong Random Password Generator](https://stiknex.site/password-generator): Generate strong, entropy-tested passwords using cryptographic browser randomness.
+- [Free Online Productivity & Utility Tools Directory](https://stiknex.site/tools): Free online tools: calculators, unit converters, QR code and password generators, word counter and more. No sign-up, runs in your browser.
+- [Stiknex Productivity & Technology Blog](https://stiknex.site/blog): Read in-depth articles on productivity workflows, note-taking strategies, writing efficiency, math shortcuts, and modern digital utility guides.
+- [About Stiknex](https://stiknex.site/about): Stiknex is a free, privacy-focused suite of online productivity tools built by Vishal Mall to help you write, calculate and create.
+- [Free Online Digital Whiteboard](https://stiknex.site/whiteboard): Free online whiteboard powered by Excalidraw. Sketch, diagram and brainstorm on an infinite canvas with shapes, arrows and freehand drawing.
+- [Free Online Percentage Calculator](https://stiknex.site/percentage-calculator): Calculate percent change, discounts, increases, and proportions in seconds.
+- [Free Online Age Calculator](https://stiknex.site/age-calculator): Find your exact chronological age in years, months, weeks, days, and minutes.
+- [Free Online Text Case Converter](https://stiknex.site/case-converter): Transform text to UPPERCASE, lowercase, Title Case, camelCase, snake_case, and kebab-case.
+- [Free Online JSON Formatter & Validator](https://stiknex.site/json-formatter): Format, indent, minify, and colorize messy JSON strings with instant syntax validation.
+- [Free Online Pomodoro Focus Timer](https://stiknex.site/pomodoro-timer): Boost productivity with 25-minute focus intervals and 5-minute break cycles.
+- [Free Online EMI Calculator (Loan & Interest)](https://stiknex.site/emi-calculator): Calculate monthly installment, total interest, and amortization for loans.
+- [Free Online SIP Calculator (Mutual Funds & Wealth)](https://stiknex.site/sip-calculator): Calculate returns on Systematic Investment Plans for mutual funds.
+- [Free Online Typing Speed Test (WPM)](https://stiknex.site/typing-speed-test): Test your typing speed (WPM) and accuracy with 1-minute, 2-minute, and 5-minute timed challenges. Real-time error tracking and speed benchmarks.
+- [Free Online Touch Typing Lessons & Practice](https://stiknex.site/typing-practice-lessons): Learn touch typing step-by-step. Interactive home-row (ASDF JKL;), top-row, and bottom-row finger placement exercises to build speed without looking.
+- [Free Online To-Do List & Task Manager](https://stiknex.site/to-do-list): Track priorities, filter completed tasks, and clear clutter in your browser.
+- [Free Online Speed Converter](https://stiknex.site/speed-converter): Convert mph, km/h, knots, meters per second, and Mach speed with precision.
+- [Free Online Temperature Converter](https://stiknex.site/temperature-converter): Simultaneous 3-way conversion between Celsius (°C), Fahrenheit (°F), and Kelvin (K).
+- [Free Online Volume Converter](https://stiknex.site/volume-converter): Convert liters, milliliters, gallons, fluid ounces, cubic meters, and kitchen cups.
+- [Free Online Length Converter](https://stiknex.site/length-converter): Convert meters, feet, inches, kilometers, miles, and yards with zero lag.
+- [Free Online Pressure Converter](https://stiknex.site/pressure-converter): Convert PSI, Bar, Pascals, Kilopascals, and standard Atmospheres.
+- [Free Online Power Converter](https://stiknex.site/power-converter): Convert electrical and mechanical power: Watts (W), Kilowatts (kW), Megawatts, metric Horsepower (hp), and BTU/hour.
+- [Free Online Area Converter](https://stiknex.site/area-converter): Convert square feet, square meters, acres, hectares, and square kilometers.
+- [Free Reading Time Calculator](https://stiknex.site/reading-time-calculator): Calculate exact silent reading and spoken presentation times for essays and speeches.
+- [Free Online Color Picker & Converter](https://stiknex.site/color-picker): Interactive color palette canvas with browser eyedropper and instant HEX/RGB/HSL conversion.
+- [Free Online Data Storage Converter](https://stiknex.site/data-converter): Convert bytes, KB, MB, GB, TB, and PB across binary (1024) and decimal (1000) standards.
+- [Support Stiknex Development](https://stiknex.site/buy-me-a-coffee): Support the ongoing maintenance and development of Stiknex free productivity tools. Your support keeps Stiknex ad-light, free, and accessible for everyone.
+- [Authentic Multi-Faith Baby Name Generator & Ceremony Sanskar](https://stiknex.site/name-generator): Generate auspicious baby names across Hindu Vedic Kundali, Islamic Sunnah, Sikh Gurbani, Christian Baptism & Modern Secular traditions.
+- [Stiknex Privacy Policy](https://stiknex.site/privacy-policy): Stiknex Privacy Policy: client-side processing, local storage by default, no data sales and optional encrypted multi-device sync.
+- [Stiknex Terms of Service](https://stiknex.site/terms-of-service): Review the Stiknex Terms of Service. Understand the conditions of using our free productivity tools, notebooks, canvas whiteboards, and shortener services.

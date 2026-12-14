@@ -1,0 +1,4 @@
+/* sx-fonts - base styles. Font classes (sx-inter-700 ...) are added by the runtime / Vite plugin / CDN. */
+[class*="sx-"] { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.sx-font-smooth { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.sx-font-swap { font-display: swap; }

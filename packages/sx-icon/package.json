@@ -1,0 +1,83 @@
+{
+  "name": "sx-icon",
+  "version": "1.1.0",
+  "description": "Stiknex Icons - free open-source SVG icons, logos and animated icons. @import \"sx-icon\" then use <i class=\"sx sx-home\"></i>, or CDN, React, Vue, any language.",
+  "keywords": [
+    "cdn",
+    "class",
+    "csharp",
+    "css",
+    "icons",
+    "java",
+    "logos",
+    "php",
+    "python",
+    "react",
+    "stiknex",
+    "svg",
+    "vite",
+    "vue"
+  ],
+  "license": "MIT",
+  "homepage": "https://stiknex.site",
+  "main": "./stiknex.js",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "unpkg": "./stiknex.js",
+  "jsdelivr": "./stiknex.js",
+  "bin": {
+    "sx-icon": "./bin/stiknex.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "style": "./stiknex.css",
+      "import": "./index.mjs",
+      "require": "./stiknex.js",
+      "default": "./index.mjs"
+    },
+    "./react": {
+      "types": "./react.d.ts",
+      "default": "./react.mjs"
+    },
+    "./vite": "./vite.mjs",
+    "./stiknex.css": "./stiknex.css",
+    "./stiknex.js": "./stiknex.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "stiknex.js",
+    "stiknex.css",
+    "index.mjs",
+    "index.d.ts",
+    "react.mjs",
+    "react.d.ts",
+    "vite.mjs",
+    "bin",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "Stiknex-Icons-Guide.docx"
+  ],
+  "sideEffects": [
+    "./stiknex.js",
+    "./stiknex.css",
+    "./index.mjs"
+  ],
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "style": "./stiknex.css",
+  "sass": "./stiknex.css",
+  "scripts": {
+    "test": "node test/run.mjs"
+  }
+}

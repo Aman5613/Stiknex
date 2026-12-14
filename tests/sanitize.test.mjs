@@ -1,0 +1,12 @@
+import { JSDOM } from 'jsdom';
+const dom = new JSDOM('<!doctype html><html><body></body></html>');
+global.window = dom.window; global.document = dom.window.document;
+const { sanitizeNoteHtml } = await import('../src/Pages/Notebook/sanitizeNoteHtml.js');
+let bad = 0;
+const T = (name, html, check) => { const out = sanitizeNoteHtml(html); const ok = check(out); if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', name, '=>', out); };
+T('script stripped', '<p>hi</p><script>alert(1)</script>', (o) => !o.includes('<script') && o.includes('hi'));
+T('onerror stripped', '<img src=x onerror="alert(1)">', (o) => !o.includes('onerror'));
+T('iframe stripped', '<iframe src="javascript:alert(1)"></iframe>', (o) => !o.includes('iframe'));
+T('formatting kept', '<p><b>bold</b> <i>italic</i></p>', (o) => o.includes('<b>') && o.includes('<i>'));
+T('style tag stripped', '<style>body{display:none}</style><p>x</p>', (o) => !o.includes('<style'));
+process.exit(bad ? 1 : 0);

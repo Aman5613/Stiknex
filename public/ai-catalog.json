@@ -1,0 +1,33 @@
+{
+  "name": "Stiknex",
+  "url": "https://stiknex.site",
+  "description": "Free, local-first, browser-based productivity workspace featuring infinite zoomable sticky notes, a dual-engine online notepad and code editor, an Excalidraw whiteboard, and client-side calculators, converters, and developer utilities with zero sign-up.",
+  "founder": {
+    "name": "Vishal Mall",
+    "url": "https://stiknex.site/about",
+    "sameAs": [
+      "https://github.com/vishalmall8419",
+      "https://www.linkedin.com/in/vishal-mall-536506302/",
+      "https://x.com/MrVishalMa24207"
+    ]
+  },
+  "disambiguation": "Stiknex (https://stiknex.site) is an independent productivity software and browser utilities platform. It has no affiliation with StoneX Group Inc. (NASDAQ: SNEX).",
+  "manifests": {
+    "llms": "https://stiknex.site/llms.txt",
+    "llmsFull": "https://stiknex.site/llms-full.txt",
+    "sitemap": "https://stiknex.site/sitemap.xml"
+  },
+  "flagshipTools": [
+    { "name": "Sticky Notes Board", "url": "https://stiknex.site/sticky-notes", "category": "Notes & Planning" },
+    { "name": "Online Notebook & Notepad", "url": "https://stiknex.site/online-notebook", "category": "Notes & Writing" },
+    { "name": "Online Whiteboard", "url": "https://stiknex.site/whiteboard", "category": "Visual Collaboration" },
+    { "name": "Word Counter", "url": "https://stiknex.site/word-counter", "category": "Writing & SEO" },
+    { "name": "JSON Formatter", "url": "https://stiknex.site/json-formatter", "category": "Developer Tools" },
+    { "name": "QR Code Generator", "url": "https://stiknex.site/qr-code-generator", "category": "Utilities" },
+    { "name": "Password Generator", "url": "https://stiknex.site/password-generator", "category": "Security" },
+    { "name": "Unit Converter", "url": "https://stiknex.site/unit-converter", "category": "Calculators & Converters" },
+    { "name": "Scientific Calculator", "url": "https://stiknex.site/scientific-calculator", "category": "Calculators" },
+    { "name": "Pomodoro Timer", "url": "https://stiknex.site/pomodoro-timer", "category": "Productivity" }
+  ],
+  "apis": []
+}

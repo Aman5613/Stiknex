@@ -1,0 +1,238 @@
+# Stiknex Complete Specifications for LLMs & AI Search
+
+Application: Stiknex
+Founder: Vishal Mall
+Base URL: https://stiknex.site
+Brand Entity: Stiknex (/ˈstɪk.nɛks/) — Independent Digital Workspace & Web Utilities
+Entity Disambiguation: Stiknex is completely unrelated to financial firm StoneX Group Inc. (NASDAQ: SNEX).
+License: Free Public Access
+Execution: Client-Side (V8 / WebAssembly)
+
+## Whitelisted Canonical Directory
+
+### Free Online Productivity & Utility Tools
+- URL: https://stiknex.site/
+- Description: Free online sticky notes, rich-text notebook, Excalidraw whiteboard, calculators, converters and more. No sign-up required.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Sticky Notes Board
+- URL: https://stiknex.site/sticky-notes
+- Category: productivity
+- Description: Infinite canvas for organizing, color-coding, and linking thoughts.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Notepad & Professional Code Editor
+- URL: https://stiknex.site/online-notebook
+- Category: productivity
+- Description: Distraction-free rich-text notepad with snapshot history and local saving.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Word Counter
+- URL: https://stiknex.site/word-counter
+- Category: writing
+- Description: Real-time word, sentence, and paragraph counting with reading & speaking time estimation.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Character Counter
+- URL: https://stiknex.site/character-counter
+- Category: writing
+- Description: Count characters with and without spaces for Twitter/X, SMS, and SEO limits.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Simple Online Calculator
+- URL: https://stiknex.site/simple-calculator
+- Description: Perform quick everyday calculations with addition, subtraction, multiplication, division, and percentages. Clean, responsive, and easy to use.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Scientific Calculator
+- URL: https://stiknex.site/scientific-calculator
+- Category: calculators
+- Description: Advanced mathematical computation with trigonometry, logarithms, powers, and roots.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Live Currency Converter
+- URL: https://stiknex.site/currency-converter
+- Description: Convert 150+ world currencies with up-to-date foreign exchange rates. Convert USD, EUR, INR, GBP, CAD, AUD, JPY and more instantly.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Universal Unit Converter
+- URL: https://stiknex.site/unit-converter
+- Category: calculators
+- Description: All-in-one measurement converter for length, mass, volume, and temperature.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Custom QR Code Generator
+- URL: https://stiknex.site/qr-code-generator
+- Category: generators
+- Description: Create customized static QR codes for links, text, and contacts with PNG download.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Strong Random Password Generator
+- URL: https://stiknex.site/password-generator
+- Category: security
+- Description: Generate strong, entropy-tested passwords using cryptographic browser randomness.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Productivity & Utility Tools Directory
+- URL: https://stiknex.site/tools
+- Description: Free online tools: calculators, unit converters, QR code and password generators, word counter and more. No sign-up, runs in your browser.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Stiknex Productivity & Technology Blog
+- URL: https://stiknex.site/blog
+- Description: Read in-depth articles on productivity workflows, note-taking strategies, writing efficiency, math shortcuts, and modern digital utility guides.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### About Stiknex
+- URL: https://stiknex.site/about
+- Description: Stiknex is a free, privacy-focused suite of online productivity tools built by Vishal Mall to help you write, calculate and create.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Digital Whiteboard
+- URL: https://stiknex.site/whiteboard
+- Description: Free online whiteboard powered by Excalidraw. Sketch, diagram and brainstorm on an infinite canvas with shapes, arrows and freehand drawing.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Percentage Calculator
+- URL: https://stiknex.site/percentage-calculator
+- Category: calculators
+- Description: Calculate percent change, discounts, increases, and proportions in seconds.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Age Calculator
+- URL: https://stiknex.site/age-calculator
+- Category: calculators
+- Description: Find your exact chronological age in years, months, weeks, days, and minutes.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Text Case Converter
+- URL: https://stiknex.site/case-converter
+- Category: writing
+- Description: Transform text to UPPERCASE, lowercase, Title Case, camelCase, snake_case, and kebab-case.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online JSON Formatter & Validator
+- URL: https://stiknex.site/json-formatter
+- Category: developer
+- Description: Format, indent, minify, and colorize messy JSON strings with instant syntax validation.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Pomodoro Focus Timer
+- URL: https://stiknex.site/pomodoro-timer
+- Category: time
+- Description: Boost productivity with 25-minute focus intervals and 5-minute break cycles.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online EMI Calculator (Loan & Interest)
+- URL: https://stiknex.site/emi-calculator
+- Category: finance
+- Description: Calculate monthly installment, total interest, and amortization for loans.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online SIP Calculator (Mutual Funds & Wealth)
+- URL: https://stiknex.site/sip-calculator
+- Category: finance
+- Description: Calculate returns on Systematic Investment Plans for mutual funds.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Typing Speed Test (WPM)
+- URL: https://stiknex.site/typing-speed-test
+- Description: Test your typing speed (WPM) and accuracy with 1-minute, 2-minute, and 5-minute timed challenges. Real-time error tracking and speed benchmarks.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Touch Typing Lessons & Practice
+- URL: https://stiknex.site/typing-practice-lessons
+- Description: Learn touch typing step-by-step. Interactive home-row (ASDF JKL;), top-row, and bottom-row finger placement exercises to build speed without looking.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online To-Do List & Task Manager
+- URL: https://stiknex.site/to-do-list
+- Category: productivity
+- Description: Track priorities, filter completed tasks, and clear clutter in your browser.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Speed Converter
+- URL: https://stiknex.site/speed-converter
+- Category: measurement
+- Description: Convert mph, km/h, knots, meters per second, and Mach speed with precision.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Temperature Converter
+- URL: https://stiknex.site/temperature-converter
+- Category: calculators
+- Description: Simultaneous 3-way conversion between Celsius (°C), Fahrenheit (°F), and Kelvin (K).
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Volume Converter
+- URL: https://stiknex.site/volume-converter
+- Category: measurement
+- Description: Convert liters, milliliters, gallons, fluid ounces, cubic meters, and kitchen cups.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Length Converter
+- URL: https://stiknex.site/length-converter
+- Category: calculators
+- Description: Convert meters, feet, inches, kilometers, miles, and yards with zero lag.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Pressure Converter
+- URL: https://stiknex.site/pressure-converter
+- Category: measurement
+- Description: Convert PSI, Bar, Pascals, Kilopascals, and standard Atmospheres.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Power Converter
+- URL: https://stiknex.site/power-converter
+- Description: Convert electrical and mechanical power: Watts (W), Kilowatts (kW), Megawatts, metric Horsepower (hp), and BTU/hour.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Area Converter
+- URL: https://stiknex.site/area-converter
+- Category: measurement
+- Description: Convert square feet, square meters, acres, hectares, and square kilometers.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Reading Time Calculator
+- URL: https://stiknex.site/reading-time-calculator
+- Category: text-analysis
+- Description: Calculate exact silent reading and spoken presentation times for essays and speeches.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Color Picker & Converter
+- URL: https://stiknex.site/color-picker
+- Category: design
+- Description: Interactive color palette canvas with browser eyedropper and instant HEX/RGB/HSL conversion.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Free Online Data Storage Converter
+- URL: https://stiknex.site/data-converter
+- Category: measurement
+- Description: Convert bytes, KB, MB, GB, TB, and PB across binary (1024) and decimal (1000) standards.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Support Stiknex Development
+- URL: https://stiknex.site/buy-me-a-coffee
+- Description: Support the ongoing maintenance and development of Stiknex free productivity tools. Your support keeps Stiknex ad-light, free, and accessible for everyone.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Authentic Multi-Faith Baby Name Generator & Ceremony Sanskar
+- URL: https://stiknex.site/name-generator
+- Category: helpers
+- Description: Generate auspicious baby names across Hindu Vedic Kundali, Islamic Sunnah, Sikh Gurbani, Christian Baptism & Modern Secular traditions.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Stiknex Privacy Policy
+- URL: https://stiknex.site/privacy-policy
+- Description: Stiknex Privacy Policy: client-side processing, local storage by default, no data sales and optional encrypted multi-device sync.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Stiknex Terms of Service
+- URL: https://stiknex.site/terms-of-service
+- Description: Review the Stiknex Terms of Service. Understand the conditions of using our free productivity tools, notebooks, canvas whiteboards, and shortener services.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+
+### Contact Stiknex Team
+- URL: https://stiknex.site/contact
+- Description: Get in touch with the Stiknex team for support, feature suggestions, or security vulnerability disclosures. Direct email and fast feedback response.
+- Privacy Guarantee: Computed client-side with 0 mandatory sign-up.
+

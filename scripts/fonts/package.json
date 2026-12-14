@@ -1,0 +1,7 @@
+{
+  "name": "stiknex-fonts-ingest-tools",
+  "private": true,
+  "type": "module",
+  "description": "Local-only tools (NOT deployed). cd scripts/fonts && npm i",
+  "dependencies": { "tar": "^7.4.3", "wawoff2": "^2.0.1" }
+}

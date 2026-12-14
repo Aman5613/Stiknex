@@ -1,0 +1,23 @@
+{
+  "name": "sx-fonts",
+  "version": "1.0.0",
+  "description": "Stiknex Fonts - open-licence fonts as simple classes. @import \"sx-fonts\" then <p class=\"sx-inter-700\">, or CDN, any language.",
+  "keywords": ["fonts", "google-fonts-alternative", "woff2", "cdn", "css", "classes", "ofl", "react", "vite", "stiknex"],
+  "license": "MIT",
+  "homepage": "https://stiknex.site/fonts",
+  "main": "./stiknex-fonts.js",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "unpkg": "./stiknex-fonts.js",
+  "jsdelivr": "./stiknex-fonts.js",
+  "bin": { "sx-fonts": "./bin/sx-fonts.js" },
+  "exports": {
+    ".": { "types": "./index.d.ts", "style": "./stiknex-fonts.css", "import": "./index.mjs", "require": "./stiknex-fonts.js", "default": "./index.mjs" },
+    "./stiknex-fonts.css": "./stiknex-fonts.css",
+    "./vite": "./vite.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": ["stiknex-fonts.js", "stiknex-fonts.css", "index.mjs", "index.d.ts", "vite.mjs", "bin", "NOTICE.md", "LICENSE", "README.md", "Stiknex-Fonts-Guide.docx"],
+  "engines": { "node": ">=18" },
+  "sideEffects": ["./stiknex-fonts.js", "./stiknex-fonts.css"]
+}

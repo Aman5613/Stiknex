@@ -1,0 +1,63 @@
+/* Stiknex Icons - scoped styles (Tailwind itself comes from the main app) */
+.sxi-root .font-mono, .sxi-root code, .sxi-root pre { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+.sxi-root ::selection { background-color: rgba(248,168,140,.35); color: #0F3944; }
+.dark .sxi-root ::selection { background-color: #2563eb; color: #fff; }
+.sxi-root button:focus-visible, .sxi-root a:focus-visible, .sxi-root input:focus-visible { outline: 2px solid #1D6A7D; outline-offset: 2px; }
+
+/* ===== Stiknex motion concept (GPU composited) ===== */
+@keyframes orbFloatLeft { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(30px,45px,0) scale(1.06); } }
+@keyframes orbFloatRight { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-25px,-35px,0) scale(.94); } }
+@keyframes floatPeekingCard { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-10px,0); } }
+.animate-orb-left { animation: orbFloatLeft 10s ease-in-out infinite; will-change: transform; }
+.animate-orb-right { animation: orbFloatRight 12s ease-in-out infinite; will-change: transform; }
+.animate-peeking-card { animation: floatPeekingCard 8s ease-in-out infinite; will-change: transform; }
+
+/* ===== Marquee (connected-platforms strip) ===== */
+@keyframes stiknexMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
+.stiknex-marquee-wrap {
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+.stiknex-marquee-track { display: flex; align-items: center; width: max-content; animation: stiknexMarquee 40s linear infinite; will-change: transform; }
+@media (min-width: 1280px) { .stiknex-marquee-track { animation-duration: 55s; } }
+.stiknex-marquee-wrap:hover .stiknex-marquee-track, .stiknex-marquee-wrap:focus-within .stiknex-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .stiknex-marquee-wrap { -webkit-mask-image: none; mask-image: none; }
+  .stiknex-marquee-track { animation: none !important; flex-wrap: wrap; width: 100%; justify-content: center; gap: .625rem; }
+  .animate-orb-left, .animate-orb-right, .animate-peeking-card { animation: none; }
+}
+
+/* icon svgs fill their box */
+.sx-svg > svg { width: 100%; height: 100%; display: block; }
+.shimmer { background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+.dark .shimmer { background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.07) 50%, transparent 80%); background-size: 200% 100%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ===== icon animations (same names as the CDN stiknex.css, used by the preview + drawer) ===== */
+.sx-anim-spin { animation: sx-spin 1s linear infinite; }
+.sx-anim-pulse { animation: sx-pulse 1.2s ease-in-out infinite; }
+.sx-anim-bounce { animation: sx-bounce 1s ease infinite; }
+.sx-anim-shake { animation: sx-shake 0.8s ease-in-out infinite; }
+.sx-anim-beat { animation: sx-beat 1s ease-in-out infinite; }
+.sx-anim-fade { animation: sx-fade 1.6s ease-in-out infinite; }
+.sx-anim-float { animation: sx-float 2.4s ease-in-out infinite; }
+.sx-anim-wiggle { animation: sx-wiggle 1s ease-in-out infinite; }
+.sx-anim-tada { animation: sx-tada 1.4s ease infinite; }
+.sx-anim-swing { animation: sx-swing 1.6s ease-in-out infinite; transform-origin: top center; }
+@keyframes sx-spin { to { transform: rotate(360deg); } }
+@keyframes sx-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.88); } }
+@keyframes sx-bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-35%); } 60% { transform: translateY(-15%); } }
+@keyframes sx-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-12%); } 40%, 80% { transform: translateX(12%); } }
+@keyframes sx-beat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.25); } 50% { transform: scale(1); } 75% { transform: scale(1.15); } }
+@keyframes sx-fade { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes sx-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18%); } }
+@keyframes sx-wiggle { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes sx-tada { 0% { transform: scale(1); } 10%, 20% { transform: scale(0.9) rotate(-5deg); } 30%, 50%, 70% { transform: scale(1.15) rotate(5deg); } 40%, 60% { transform: scale(1.15) rotate(-5deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes sx-swing { 20% { transform: rotate(15deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(5deg); } 80% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { [class*="sx-anim-"] { animation: none !important; } }
+
+/* grid icons: weight slider drives --sw; svg children inherit it (overrides the stroke-width attribute) */
+.sx-grid[data-sw] svg * { stroke-width: var(--sw); }
+.sx-checker { background-image: conic-gradient(#0000000d 25%, transparent 0 50%, #0000000d 0 75%, transparent 0); background-size: 16px 16px; }
+.dark .sx-checker { background-image: conic-gradient(#ffffff10 25%, transparent 0 50%, #ffffff10 0 75%, transparent 0); }

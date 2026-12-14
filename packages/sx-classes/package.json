@@ -1,0 +1,25 @@
+{
+  "name": "sx-classes",
+  "version": "1.0.0",
+  "description": "Stiknex CSS Classes - utility classes with plain names (flex, p-4, bg-teal-500, md:hover:w-1/2, w-[13px]). 150k+ classes, CDN script, Vite plugin, any language.",
+  "keywords": ["css", "utility-first", "classes", "tailwind-alternative", "jit", "cdn", "vite", "stiknex"],
+  "license": "MIT",
+  "homepage": "https://stiknex.site/classes",
+  "type": "module",
+  "main": "./index.mjs",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "unpkg": "./sx-classes.js",
+  "jsdelivr": "./sx-classes.js",
+  "bin": { "sx-classes": "./bin/sx-classes.js" },
+  "exports": {
+    ".": { "types": "./index.d.ts", "style": "./sx-classes.css", "import": "./index.mjs", "default": "./index.mjs" },
+    "./sx-classes.css": "./sx-classes.css",
+    "./engine": "./engine.mjs",
+    "./vite": "./vite.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": ["engine.mjs", "index.mjs", "index.d.ts", "sx-classes.js", "sx-classes.full.js", "sx-classes.css", "vite.mjs", "bin", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "sideEffects": ["./sx-classes.css", "./sx-classes.js", "./sx-classes.full.js"]
+}

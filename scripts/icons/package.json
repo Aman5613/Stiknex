@@ -1,0 +1,12 @@
+{
+  "name": "sx-icon-ingest-tools",
+  "private": true,
+  "type": "module",
+  "description": "Local-only ingest tools (NOT deployed). Run: cd scripts/icons && npm i, then use `npm run icons:ingest` from the repo root.",
+  "dependencies": {
+    "@iconify/json": "^2.2.300"
+  },
+  "optionalDependencies": {
+    "emojibase-data": "^16.0.0"
+  }
+}

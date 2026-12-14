@@ -1,0 +1,56 @@
+/* sx-icon base styles - <i class="sx sx-line-home"></i> */
+.sx {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask-image: var(--sx, linear-gradient(transparent, transparent));
+  mask-image: var(--sx, linear-gradient(transparent, transparent));
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.sx-sm { font-size: 0.875em; }
+.sx-lg { font-size: 1.5em; vertical-align: -0.25em; }
+.sx-xl { font-size: 2em; vertical-align: -0.3em; }
+.sx-2xl { font-size: 3em; vertical-align: -0.4em; }
+.sx-spin { animation: sx-spin 1s linear infinite; }
+@keyframes sx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sx-spin { animation-duration: 3s; } }
+
+/* ---- sizes, flips, rotations ---- */
+.sx-2x { font-size: 2em; vertical-align: -0.3em; }
+.sx-3x { font-size: 3em; vertical-align: -0.4em; }
+.sx-flip-h { transform: scaleX(-1); }
+.sx-flip-v { transform: scaleY(-1); }
+.sx-rotate-90 { transform: rotate(90deg); }
+.sx-rotate-180 { transform: rotate(180deg); }
+.sx-rotate-270 { transform: rotate(270deg); }
+
+/* ---- animations:  <i class="sx sx-heart sx-anim-beat"></i> ---- */
+.sx-anim-spin { animation: sx-spin 1s linear infinite; }
+.sx-anim-pulse { animation: sx-pulse 1.2s ease-in-out infinite; }
+.sx-anim-bounce { animation: sx-bounce 1s ease infinite; }
+.sx-anim-shake { animation: sx-shake 0.8s ease-in-out infinite; }
+.sx-anim-beat { animation: sx-beat 1s ease-in-out infinite; }
+.sx-anim-fade { animation: sx-fade 1.6s ease-in-out infinite; }
+.sx-anim-float { animation: sx-float 2.4s ease-in-out infinite; }
+.sx-anim-wiggle { animation: sx-wiggle 1s ease-in-out infinite; }
+.sx-anim-tada { animation: sx-tada 1.4s ease infinite; }
+.sx-anim-swing { animation: sx-swing 1.6s ease-in-out infinite; transform-origin: top center; }
+@keyframes sx-spin { to { transform: rotate(360deg); } }
+@keyframes sx-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.88); } }
+@keyframes sx-bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-35%); } 60% { transform: translateY(-15%); } }
+@keyframes sx-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-12%); } 40%, 80% { transform: translateX(12%); } }
+@keyframes sx-beat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.25); } 50% { transform: scale(1); } 75% { transform: scale(1.15); } }
+@keyframes sx-fade { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes sx-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18%); } }
+@keyframes sx-wiggle { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes sx-tada { 0% { transform: scale(1); } 10%, 20% { transform: scale(0.9) rotate(-5deg); } 30%, 50%, 70% { transform: scale(1.15) rotate(5deg); } 40%, 60% { transform: scale(1.15) rotate(-5deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes sx-swing { 20% { transform: rotate(15deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(5deg); } 80% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .sx[class*="sx-anim-"] { animation: none; } }

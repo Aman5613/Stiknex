@@ -1,0 +1,3 @@
+/* sx-classes: `@import "sx-classes";` is replaced by the Vite plugin with CSS for exactly the classes you use.
+   Without the plugin this file only contains the tiny reset. */
+*,::before,::after{box-sizing:border-box}

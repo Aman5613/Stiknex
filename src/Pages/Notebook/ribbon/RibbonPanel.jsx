@@ -1,0 +1,176 @@
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { TABS, PALETTE } from "./ribbonDefs";
+import SmartDropdown from "./SmartDropdown";
+import { Dialogs, FormDialog } from "./RibbonDialogs";
+import { runAction, applyLayout, applyDesign } from "./ribbonActions";
+import { getState, setState, rememberSelection } from "./ribbonCore";
+import { renderPreview, setTracking, activeRows } from "./ribbonDocTools";
+import { SHAPES, shapeSvg, EMOJI, SYMBOLS } from "./ribbonGraphics";
+import "./ribbon.css";
+
+const OPEN_KEY = "stiknex_nb_ribbon_tab";
+
+function Picker({ def, ctx, close, run }) {
+  const st = getState();
+  if (def.picker === "tableGrid") return <TableGrid onPick={(r, c) => { run("tableGrid", `${r}x${c}`); close(); }} />;
+  if (def.picker === "colors") return <ColorPicker action={def.action} run={run} close={close} />;
+  if (def.picker === "fontsApi") return <FontsApi run={run} close={close} />;
+  if (def.picker === "shapes") return <div className="nb-shapes">{SHAPES.map(([id, l]) => <button key={id} title={l} onClick={() => { run("shape", id); close(); }} dangerouslySetInnerHTML={{ __html: shapeSvg(id, st.accent, "#334155").replace(/width="\d+" height="\d+"/, 'width="34" height="34"') }} />)}</div>;
+  if (def.picker === "emoji" || def.picker === "symbols") return <Chars data={def.picker === "emoji" ? EMOJI : SYMBOLS} onPick={(c) => run("emoji", c)} />;
+  if (def.picker === "fields") return <div>{st.merge.fields.length ? st.merge.fields.map((f) => <button key={f} className="nb-menu-item" onClick={() => { run(`mf:${f}`); close(); }}>«{f}»</button>) : <div className="nb-menu-note">Load recipients first (Select Recipients).</div>}</div>;
+  if (def.picker === "zoom") return <Zoom value={st.layout.zoom} onPick={(z) => run("zoom", z)} close={close} />;
+  if (def.picker === "notebooks") { const l = ctx.hooks.listNotebooks?.() || []; return <div>{l.length ? l.map((n) => <button key={n.id} className="nb-menu-item" onClick={() => { ctx.hooks.switchNotebook?.(n.id); close(); }}>{n.name}</button>) : <div className="nb-menu-note">No other notebooks.</div>}</div>; }
+  return null;
+}
+const hsl = (h, sat, l) => { sat /= 100; l /= 100; const a = sat * Math.min(l, 1 - l); const f = (n) => { const k = (n + h / 30) % 12; const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(255 * c).toString(16).padStart(2, "0"); }; return `#${f(0)}${f(8)}${f(4)}`; };
+const HUES = [0, 15, 30, 45, 60, 90, 140, 170, 190, 210, 230, 260, 285, 310, 335];
+const SHADES = [92, 82, 70, 58, 46, 36, 26, 16];
+const GRID = SHADES.map((l) => HUES.map((h) => hsl(h, 80, l)));
+const GRAYS = Array.from({ length: 15 }, (_, i) => { const v = Math.round((i / 14) * 255).toString(16).padStart(2, "0"); return `#${v}${v}${v}`; });
+const RECENT_KEY = "stiknex_nb_recent_colors";
+function ColorPicker({ action, run, close }) {
+  const [hex, setHex] = useState("#");
+  const [recent, setRecent] = useState(() => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return []; } });
+  const apply = (c) => { run(action, c); if (!c) return close(); const n = [c, ...recent.filter((x) => x !== c)].slice(0, 15); setRecent(n); try { localStorage.setItem(RECENT_KEY, JSON.stringify(n)); } catch { /* ignore */ } close(); };
+  const ok = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex);
+  const Sw = ({ c }) => <button key={c} className="nb-sw" style={{ background: c }} title={c} onClick={() => apply(c)} />;
+  return (
+    <div className="nb-colors" style={{ minWidth: 300 }}>
+      <button className="nb-menu-item" onClick={() => apply("")}>No color</button>
+      <div className="nb-menu-head">Standard</div>
+      <div className="nb-swatches">{PALETTE.map((c) => <Sw key={c} c={c} />)}</div>
+      <div className="nb-menu-head">Shades</div>
+      <div className="nb-swatches nb-fine">{GRAYS.map((c) => <Sw key={c} c={c} />)}{GRID.flat().map((c, i) => <Sw key={i} c={c} />)}</div>
+      {recent.length > 0 && <><div className="nb-menu-head">Recent</div><div className="nb-swatches">{recent.map((c) => <Sw key={c} c={c} />)}</div></>}
+      <div className="nb-menu-head">Custom colour</div>
+      <div style={{ display: "flex", gap: 6, alignItems: "center", padding: "2px 8px 8px" }}>
+        <input type="color" aria-label="Pick a colour" value={ok && hex.length === 7 ? hex : "#4f46e5"} onChange={(e) => setHex(e.target.value)} style={{ width: 34, height: 28, padding: 0 }} />
+        <input value={hex} onChange={(e) => setHex(("#" + e.target.value.replace(/[^0-9a-f]/gi, "")).slice(0, 7))} placeholder="#RRGGBB" aria-label="Hex colour" style={{ width: 90, padding: "3px 6px" }} onKeyDown={(e) => e.key === "Enter" && ok && apply(hex)} />
+        <button className="nb-menu-item" style={{ width: "auto" }} disabled={!ok} onClick={() => apply(hex)}>Apply</button>
+        {"EyeDropper" in window && <button className="nb-menu-item" style={{ width: "auto" }} title="Pick from screen" onClick={async () => { try { const r = await new window.EyeDropper().open(); apply(r.sRGBHex); } catch { /* cancelled */ } }}><i className="fa-solid fa-eye-dropper" /></button>}
+      </div>
+    </div>
+  );
+}
+function FontsApi({ run, close }) {
+  const [q, setQ] = useState(""); const [items, setItems] = useState([]); const [err, setErr] = useState("");
+  useEffect(() => {
+    const ac = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/font-api/families?q=${encodeURIComponent(q)}&limit=40`, { signal: ac.signal }).then((r) => r.json()).then((j) => { setItems(j.items || []); setErr(""); }).catch((e) => e.name !== "AbortError" && setErr("Font library not reachable right now."));
+    }, 180);
+    return () => { clearTimeout(t); ac.abort(); };
+  }, [q]);
+  return (
+    <div style={{ minWidth: 260, maxHeight: 340, overflow: "auto" }}>
+      <div className="nb-menu-head">Search all fonts</div>
+      <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search fonts…" aria-label="Search fonts" style={{ width: "calc(100% - 16px)", margin: "0 8px 6px", padding: "4px 8px" }} />
+      {err && <div className="nb-menu-note">{err}</div>}
+      {items.map((f) => <button key={f.slug} className="nb-menu-item" onClick={() => { run("font", `api:${f.slug}|${f.name}`); close(); }}><span>{f.name}</span><small style={{ opacity: .6, marginLeft: "auto" }}>{f.category}</small></button>)}
+    </div>
+  );
+}
+function TableGrid({ onPick }) { const [h, setH] = useState([0, 0]); return <div className="nb-tg"><div className="nb-tg-label">{h[0] ? `${h[0]} × ${h[1]} table` : "Insert table"}</div><div className="nb-tg-grid">{Array.from({ length: 8 }, (_, r) => Array.from({ length: 10 }, (_, c) => <button key={`${r}-${c}`} className={r < h[0] && c < h[1] ? "on" : ""} onMouseEnter={() => setH([r + 1, c + 1])} onClick={() => onPick(r + 1, c + 1)} />))}</div></div>; }
+function Chars({ data, onPick }) { const keys = Object.keys(data); const [k, setK] = useState(keys[0]); return <div className="nb-chars"><div className="nb-chars-tabs">{keys.map((x) => <button key={x} className={x === k ? "on" : ""} onClick={() => setK(x)}>{x}</button>)}</div><div className="nb-chars-grid">{data[k].map((c, i) => <button key={i} onClick={() => onPick(c)}>{c}</button>)}</div></div>; }
+function Zoom({ value, onPick, close }) { return <div style={{ minWidth: 190 }}>{[50, 75, 90, 100, 125, 150, 200].map((z) => <button key={z} className={`nb-menu-item ${z === value ? "on" : ""}`} onClick={() => { onPick(z); close(); }}>{z}%</button>)}<div className="nb-menu-item" style={{ display: "block" }}><input type="range" min="30" max="300" value={value} onChange={(e) => onPick(+e.target.value)} style={{ width: "100%" }} /><small>{value}%</small></div></div>; }
+
+function Item({ item, ctx, dark, on, openId, setOpenId, run }) {
+  const ref = useRef(null); const isOpen = openId === item.id;
+  const hasMenu = item.kind === "menu" || item.kind === "split";
+  const click = () => { if (hasMenu) setOpenId(isOpen ? null : item.id); else if (item.kind !== "number") run(item.id); };
+  const [num, setNum] = useState("");
+  if (item.kind === "number") return <label className="nb-num" title={item.tip}><i className={item.icon} /><span>{item.label2 || item.label}</span><input type="number" min={item.min} max={item.max} step={item.step} value={num} placeholder="0" onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && num !== "") { run(item.id, num); setNum(""); } }} onBlur={() => { if (num !== "") { run(item.id, num); setNum(""); } }} /></label>;
+  return (
+    <>
+      <button ref={ref} type="button" className={`nb-rb ${item.big ? "nb-rb-big" : ""} ${on ? "nb-on" : ""} ${isOpen ? "nb-open" : ""}`} title={item.tip} aria-label={item.label} aria-haspopup={hasMenu || undefined} aria-expanded={hasMenu ? isOpen : undefined} onMouseDown={(e) => e.preventDefault()} onClick={click}>
+        <i className={item.icon} /><span className="nb-rb-l">{item.label2 || item.label}{hasMenu && <i className="fa-solid fa-caret-down nb-car" />}</span>
+      </button>
+      {hasMenu && (
+        <SmartDropdown anchorRef={ref} open={isOpen} onClose={() => setOpenId(null)} dark={dark} className={item.wide ? "nb-dd-wide" : ""}>
+          {item.menu.map((e, i) => e.picker ? <Picker key={i} def={e} ctx={ctx} close={() => setOpenId(null)} run={run} />
+            : e.sep ? <div key={i} className="nb-menu-sep" /> : e.header ? <div key={i} className="nb-menu-head">{e.header}</div>
+              : <button key={i} className="nb-menu-item" title={e.desc} onClick={() => { run(e.id, e.arg); setOpenId(null); }}>{e.icon && <i className={e.icon} />}{e.label}</button>)}
+        </SmartDropdown>
+      )}
+    </>
+  );
+}
+
+export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, homeExtra }) {
+  const [tab, setTab] = useState(() => { try { const v = localStorage.getItem(OPEN_KEY); return v === null ? "home" : v; } catch { return "home"; } });
+  const [openId, setOpenId] = useState(null);
+  const [toggles, setToggles] = useState({});
+  const [dialog, setDialog] = useState(null);
+  const [formReq, setFormReq] = useState(null);
+  const [toast, setToast] = useState("");
+  const [tick, setTick] = useState(0);
+  const [rec, setRec] = useState(false);
+  const recSteps = useRef([]); const recOn = useRef(false); const toastT = useRef(0); const stateBag = useRef({});
+  const hooksRef = useRef(hooks); hooksRef.current = hooks;
+
+  const ctx = useMemo(() => {
+    const c = {
+      editor: () => editorRef.current, area: () => paperAreaRef.current, state: stateBag.current,
+      get hooks() { return hooksRef.current; },
+      changed: () => hooksRef.current.onContentChange?.(true),
+      toast: (m) => { setToast(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(""), 3200); },
+      form: (spec) => new Promise((resolve) => setFormReq({ spec, resolve })),
+      openDialog: (name, props) => setDialog({ name, props }),
+      find: (replace) => window.dispatchEvent(new CustomEvent("nb:find", { detail: { replace } })),
+      refresh: () => setTick((n) => n + 1),
+      setToggle: (id, v) => setToggles((t) => ({ ...t, [id]: v })),
+      macro: { start: () => { recSteps.current = []; recOn.current = true; setRec(true); }, stop: () => { recOn.current = false; setRec(false); return recSteps.current; } },
+      run: (id, arg, silent) => { if (recOn.current && !silent && !/^mac/.test(id)) recSteps.current.push({ id, arg }); runAction(id, c, arg); },
+    };
+    return c;
+    // eslint-disable-next-line
+  }, []);
+  const run = useCallback((id, arg) => ctx.run(id, arg), [ctx]);
+
+  // keep selection remembered + apply persisted layout/design
+  useEffect(() => { const f = () => rememberSelection(editorRef.current); document.addEventListener("selectionchange", f); return () => document.removeEventListener("selectionchange", f); }, [editorRef]);
+  useEffect(() => {
+    const ed = editorRef.current; if (!ed) return;
+    const s = getState(); applyLayout(ed, s.layout); applyDesign(ed, s.design, s.layout);
+    if (!s.merge.preview) renderPreview(ed);
+    const col = ed.parentElement?.parentElement; if (col) col.setAttribute("data-nb-mhl", s.merge.highlight ? "1" : "0");
+  }, [tick, editorRef, darkMode]);
+  useEffect(() => { let raf = 0; const r = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setTick((n) => n + 1)); }; window.addEventListener("resize", r); return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", r); }; }, []);
+  // internal links (TOC, cross-reference, footnotes, bookmarks)
+  useEffect(() => {
+    const ed = editorRef.current; if (!ed) return undefined;
+    const click = (e) => { const a = e.target.closest?.("a[href^='#']"); if (!a || !ed.contains(a)) return; const id = a.getAttribute("href").slice(1); if (!id) return; const t = ed.querySelector(`#${CSS.escape(id)}`); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth", block: "center" }); } };
+    ed.addEventListener("click", click); return () => { ed.removeEventListener("click", click); setTracking(ctx, false); };
+  }, [editorRef, ctx]);
+  // Ctrl+H = replace, Ctrl+Shift+Alt shortcuts could go here
+  useEffect(() => { const k = (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "h" && editorRef.current?.contains(document.activeElement)) { e.preventDefault(); ctx.find(true); } }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [ctx, editorRef]);
+
+  const L = getState().layout, M = getState().merge;
+  const isOn = (id) => ({ ruler: L.ruler, gridlines: L.grid, viewPrint: L.view === "print", viewWeb: L.view === "web", viewOutline: L.view === "outline", viewDraft: L.view === "draft", pmVertical: !L.sideScroll, pmSide: L.sideScroll, highlightFields: M.highlight, previewMerge: M.preview, viewRead: hooks.readMode, splitView: dialog?.name === "mirror", navPane: dialog?.name === "nav" }[id] ?? !!toggles[id]);
+  const cur = TABS.find((t) => t.id === tab);
+  const pick = (id) => { setOpenId(null); const n = tab === id ? "" : id; setTab(n); try { localStorage.setItem(OPEN_KEY, n); } catch { /* ignore */ } };
+
+  return (
+    <div className={`nb-ribbon ${darkMode ? "nb-ribbon-dark" : ""}`} data-nb-ribbon>
+      <div className="nb-rtabs" role="tablist" onKeyDown={(e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = TABS.findIndex((t) => t.id === (tab || TABS[0].id)); const n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length]; e.preventDefault(); pick(n.id === tab ? "" : n.id); setTab(n.id); try { localStorage.setItem(OPEN_KEY, n.id); } catch { /* ignore */ } requestAnimationFrame(() => document.querySelector(".nb-rtab.on")?.focus()); }}>
+        {TABS.map((t) => <button key={t.id} role="tab" tabIndex={tab === t.id || (!tab && t === TABS[0]) ? 0 : -1} aria-selected={tab === t.id} className={`nb-rtab ${tab === t.id ? "on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t.id)}>{t.label}</button>)}
+        {rec && <span className="nb-rec" title="Recording a macro. View → Macros → Stop recording">● REC</span>}
+        <span className="nb-rtab-spacer" />
+        <button className="nb-rtab nb-rtab-q" title="Help||Open the complete guide to every tool." onMouseDown={(e) => e.preventDefault()} onClick={() => ctx.openDialog("help", { tab: "guide" })}><i className="fa-solid fa-circle-question" /> Help</button>
+      </div>
+      {cur && (
+        <div className="nb-rbody" role="tabpanel">
+          {cur.groups.map((g, gi) => (<Fragment key={g.label}>
+            {cur.id === "home" && homeExtra && gi === 1 && <div className="nb-rgroup nb-rgroup-fmt"><div className="nb-ritems nb-fmt-wrap">{homeExtra}</div><div className="nb-rgl">Format</div></div>}
+            <div className="nb-rgroup"><div className={`nb-ritems ${g.items.filter((x) => !x.big).length >= 5 ? "nb-two" : ""}`}>{g.items.map((it) => <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} />)}</div><div className="nb-rgl">{g.label}</div></div>
+          </Fragment>))}
+        </div>
+      )}
+      {formReq && <FormDialog spec={formReq.spec} dark={darkMode} onDone={(v) => { formReq.resolve(v); setFormReq(null); }} />}
+      <Dialogs dialog={dialog} ctx={ctx} dark={darkMode} onClose={() => setDialog(null)} />
+      {toast && createPortal(<div className="nb-toast" role="status">{toast}</div>, document.body)}
+    </div>
+  );
+}
+export { activeRows };
