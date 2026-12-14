@@ -1258,22 +1258,14 @@ const Notebook = () => {
 
         const isCode = isExecutableCode(rawContent || cleanHtml);
         setCodeExecutable(isCode);
-        if (isCode) {
-          setEditorMode("monaco");
-        } else {
-          setEditorMode("richtext");
-          setIsCodePreserved(false);
-        }
+        setEditorMode("richtext");
+        if (!isCode) setIsCodePreserved(false);
         updateStats();
       } else {
         const isCode = isExecutableCode(rawContent || html);
         setCodeExecutable(isCode);
-        if (isCode) {
-          setEditorMode("monaco");
-        } else {
-          setEditorMode("richtext");
-          setIsCodePreserved(false);
-        }
+        setEditorMode("richtext");
+        if (!isCode) setIsCodePreserved(false);
         setText(html);
         setSelectedImage(null);
         isInitialLoadRef.current = false;
@@ -2360,18 +2352,10 @@ const Notebook = () => {
         return;
       }
     }
-    // 0. Auto-switch to Stiknex Editor if user pastes genuine executable code
+    // 0. Mark executable code on paste without auto-hijacking into Monaco editor
     const rawPasted = e.clipboardData?.getData("text/plain") || "";
     if (rawPasted && isExecutableCode(rawPasted)) {
-      e.preventDefault();
-      setText(rawPasted);
-      if (editorRef.current) {
-        editorRef.current.innerText = rawPasted;
-      }
-      persistContent(rawPasted);
       setCodeExecutable(true);
-      setEditorMode("monaco");
-      return;
     }
 
     // 1. Try rich clipboard paste first (preserves Excel tables, Word docs, Google Docs, TSV, HTML)
