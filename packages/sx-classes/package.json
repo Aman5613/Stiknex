@@ -1,5 +1,5 @@
 {
-  "name": "sx-classes",
+  "name": "stiknex-classes",
   "version": "1.0.0",
   "description": "Stiknex CSS Classes - utility classes with plain names (flex, p-4, bg-teal-500, md:hover:w-1/2, w-[13px]). 150k+ classes, CDN script, Vite plugin, any language.",
   "keywords": ["css", "utility-first", "classes", "tailwind-alternative", "jit", "cdn", "vite", "stiknex"],

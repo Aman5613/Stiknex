@@ -1,7 +1,7 @@
 {
-  "name": "sx-fonts",
+  "name": "stiknex-fonts",
   "version": "1.0.0",
-  "description": "Stiknex Fonts - open-licence fonts as simple classes. @import \"sx-fonts\" then <p class=\"sx-inter-700\">, or CDN, any language.",
+  "description": "Stiknex Fonts - open-licence fonts as simple classes. @import \"stiknex-fonts\" then <p class=\"sx-inter-700\">, or CDN, any language.",
   "keywords": ["fonts", "google-fonts-alternative", "woff2", "cdn", "css", "classes", "ofl", "react", "vite", "stiknex"],
   "license": "MIT",
   "homepage": "https://stiknex.site/fonts",
