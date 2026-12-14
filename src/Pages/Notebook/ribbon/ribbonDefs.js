@@ -136,7 +136,7 @@ export const TABS = [
       ] },
       { label: "Page Background", items: [
         mn("watermark", "Watermark", "fa-solid fa-droplet-slash", "Faint text behind the page, e.g. DRAFT or CONFIDENTIAL.", m(["wm:DRAFT", "DRAFT"], ["wm:CONFIDENTIAL", "CONFIDENTIAL"], ["wm:SAMPLE", "SAMPLE"], ["wm:DO NOT COPY", "DO NOT COPY"], ["wm:custom", "Custom text…"], ["wm:none", "Remove watermark"]), { big: true }),
-        mn("pageColor", "Page Color", "fa-solid fa-fill", "Change the colour of the page.", [{ picker: "colors", action: "pagecolor" }], { big: true, wide: true }),
+        mn("pageColor", "Page Style & Color", "fa-solid fa-fill", "Choose a paper style (Dotted, Ruled, Grid) or a solid page colour.", [{ picker: "pageBg", action: "pagecolor" }], { big: true, wide: true }),
         mn("pageBorders", "Page Borders", "fa-regular fa-square-full", "Draw a border around the page.", m(["pb:none", "None"], ["pb:box", "Box"], ["pb:shadow", "Shadow"], ["pb:double", "Double"], ["pb:dashed", "Dashed"], ["pb:color", "Border color…"]), { big: true }),
       ] },
     ],

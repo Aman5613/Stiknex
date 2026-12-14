@@ -7,7 +7,19 @@ import { runAction, applyLayout, applyDesign } from "./ribbonActions";
 import { getState, setState, rememberSelection } from "./ribbonCore";
 import { renderPreview, setTracking, activeRows } from "./ribbonDocTools";
 import { SHAPES, shapeSvg, EMOJI, SYMBOLS } from "./ribbonGraphics";
+import { PAPER_STYLES } from "../paperStyles";
 import "./ribbon.css";
+
+const PAGE_BG_STYLES = [
+  { id: "dotted", label: "Dotted Grid", icon: "fa-solid fa-braille" },
+  { id: "ruled", label: "Ruled Lines", icon: "fa-solid fa-bars" },
+  { id: "grid", label: "Square Grid", icon: "fa-solid fa-border-all" },
+  { id: "graph", label: "Graph Paper", icon: "fa-solid fa-table-cells" },
+  { id: "blank", label: "Plain / Blank", icon: "fa-regular fa-square" },
+  { id: "sepia", label: "Vintage Sepia", icon: "fa-solid fa-scroll" },
+  { id: "dark", label: "Dark Paper", icon: "fa-solid fa-moon" },
+  ...PAPER_STYLES,
+];
 
 const OPEN_KEY = "stiknex_nb_ribbon_tab";
 
@@ -15,6 +27,7 @@ function Picker({ def, ctx, close, run }) {
   const st = getState();
   if (def.picker === "tableGrid") return <TableGrid onPick={(r, c) => { run("tableGrid", `${r}x${c}`); close(); }} />;
   if (def.picker === "colors") return <ColorPicker action={def.action} run={run} close={close} />;
+  if (def.picker === "pageBg") return <PageBgPicker ctx={ctx} run={run} close={close} />;
   if (def.picker === "fontsApi") return <FontsApi run={run} close={close} />;
   if (def.picker === "shapes") return <div className="nb-shapes">{SHAPES.map(([id, l]) => <button key={id} title={l} onClick={() => { run("shape", id); close(); }} dangerouslySetInnerHTML={{ __html: shapeSvg(id, st.accent, "#334155").replace(/width="\d+" height="\d+"/, 'width="34" height="34"') }} />)}</div>;
   if (def.picker === "emoji" || def.picker === "symbols") return <Chars data={def.picker === "emoji" ? EMOJI : SYMBOLS} onPick={(c) => run("emoji", c)} />;
@@ -50,6 +63,29 @@ function ColorPicker({ action, run, close }) {
         <button className="nb-menu-item" style={{ width: "auto" }} disabled={!ok} onClick={() => apply(hex)}>Apply</button>
         {"EyeDropper" in window && <button className="nb-menu-item" style={{ width: "auto" }} title="Pick from screen" onClick={async () => { try { const r = await new window.EyeDropper().open(); apply(r.sRGBHex); } catch { /* cancelled */ } }}><i className="fa-solid fa-eye-dropper" /></button>}
       </div>
+    </div>
+  );
+}
+function PageBgPicker({ ctx, run, close }) {
+  const [tab, setTab] = useState(() => (getState().layout.pageColor ? "solid" : "paper"));
+  const curPaper = ctx.hooks.paperType || "dotted";
+  return (
+    <div style={{ minWidth: 300 }}>
+      <div className="nb-tabs" style={{ marginBottom: 6 }}>
+        <button type="button" className={tab === "paper" ? "on" : ""} onClick={() => setTab("paper")}>Paper Style</button>
+        <button type="button" className={tab === "solid" ? "on" : ""} onClick={() => setTab("solid")}>Solid Color</button>
+      </div>
+      {tab === "paper" ? (
+        <div style={{ maxHeight: 290, overflow: "auto" }}>
+          {PAGE_BG_STYLES.map((opt) => (
+            <button key={opt.id} type="button" className={`nb-menu-item ${curPaper === opt.id && !getState().layout.pageColor ? "on" : ""}`} onClick={() => { run("pagecolor", ""); ctx.hooks.setPaperType?.(opt.id); close(); }}>
+              <i className={opt.icon} /><span>{opt.label}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <ColorPicker action="pagecolor" run={run} close={close} />
+      )}
     </div>
   );
 }
@@ -253,7 +289,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
               </Fragment>
             );
           })}
-          {cur.id === "home" && homeExtra && <div className="nb-rgroup nb-rgroup-draw"><div id="nb-ribbon-home-draw" className="nb-ritems" /><div className="nb-rgl">Draw & Paper</div></div>}
+          {cur.id === "home" && homeExtra && <div className="nb-rgroup nb-rgroup-draw"><div id="nb-ribbon-home-draw" className="nb-ritems" /><div className="nb-rgl">Draw</div></div>}
         </div>
       )}
       {formReq && <FormDialog spec={formReq.spec} dark={darkMode} onDone={(v) => { formReq.resolve(v); setFormReq(null); }} />}

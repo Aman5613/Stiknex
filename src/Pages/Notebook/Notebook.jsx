@@ -2716,6 +2716,8 @@ const Notebook = () => {
             onOpenShortcuts: () => setShortcutsModalOpen(true),
             onTogglePen: () => setIsPenMode((v) => !v),
             toggleRead: () => setReadMode((v) => !v),
+            paperType: settings.paperType || "dotted",
+            setPaperType: (t) => updateSetting("paperType", t),
             readMode,
             commentsCount: comments.filter((c) => !c.resolved).length,
             getSelectedImage: () => selectedImage,

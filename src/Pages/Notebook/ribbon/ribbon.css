@@ -199,8 +199,8 @@ ins.nb-ins{color:#15803d;text-decoration:underline;background:rgba(34,197,94,.12
 }
 .nb-swatches.nb-fine{grid-template-columns:repeat(15,18px);gap:2px}.nb-swatches.nb-fine .nb-sw{width:18px;height:18px;border-radius:3px}
 
-/* page colour: paints the whole page area in every layout, keeps paper lines on top */
-[data-nb-pagebg="1"]{background-color:var(--nb-page-bg)!important}
+/* page colour: paints the whole page area in every layout, removes pattern when solid color is chosen */
+[data-nb-pagebg="1"]{background-color:var(--nb-page-bg)!important;background-image:none!important}
 [data-nb-bg-tone="dark"] [contenteditable]{color:#f1f5f9!important;caret-color:#fff}
 [data-nb-bg-tone="dark"] [contenteditable] a{color:#93c5fd}
 [data-nb-bg-tone="light"] [contenteditable]{color:#1e293b!important;caret-color:#111}

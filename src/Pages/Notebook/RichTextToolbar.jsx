@@ -46,19 +46,6 @@ const BLOCK_OPTIONS = [
   { label: "Heading 3", value: "h3" },
 ];
 
-import { PAPER_STYLES } from "./paperStyles";
-
-const TOOLBAR_PAPER_OPTIONS = [
-  { id: "dotted", label: "Dotted Grid", icon: "fa-solid fa-braille" },
-  { id: "ruled", label: "Ruled Lines", icon: "fa-solid fa-bars" },
-  { id: "grid", label: "Square Grid", icon: "fa-solid fa-border-all" },
-  { id: "graph", label: "Graph Paper", icon: "fa-solid fa-table-cells" },
-  { id: "blank", label: "Plain / Blank", icon: "fa-regular fa-square" },
-  { id: "sepia", label: "Vintage Sepia", icon: "fa-solid fa-scroll" },
-  { id: "dark", label: "Dark Paper", icon: "fa-solid fa-moon" },
-  ...PAPER_STYLES,
-];
-
 const RichTextToolbar = ({
   darkMode,
   editorRef,
@@ -658,7 +645,6 @@ const RichTextToolbar = ({
               onSetPenTool?.("eraser");
             }
             break;
-          case "f": togglePaperPicker(); break;
           case "o": if (onRunCode && isCodeExecutable) onRunCode(); else handleToggleBulletList(); break;
           case "v": if (onFormatCode && isCodeExecutable) onFormatCode(); else handleToggleMultilevelList(); break;
           case "c": if (isCodeExecutable && onToggleMonacoMode) onToggleMonacoMode(); else onOpenComments?.(); break;
@@ -1336,68 +1322,6 @@ const RichTextToolbar = ({
               </span>
               {altKeyActive && <span className={Style.keytipBadge}>G</span>}
             </button>
-
-            {onSelectPaperType && (
-              <div className={Style.popoverWrapper} ref={paperWrapRef}>
-                <button
-                  type="button"
-                  className={`${Style.toolBtn} ${Style.paperBtn} ${paperPickerOpen ? Style.activeToolBtn : ""}`}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    togglePaperPicker();
-                  }}
-                  title="Paper Style Background"
-                  aria-label="Paper Style"
-                >
-                  <i className="fa-solid fa-file-lines"></i>
-                  <span className={Style.btnLabel}>
-                    {TOOLBAR_PAPER_OPTIONS.find((p) => p.id === paperType)?.label.split(" ")[0] || "Paper"}
-                  </span>
-                  <i className="fa-solid fa-chevron-down" style={{ fontSize: "9px", marginLeft: "3px", opacity: 0.7 }}></i>
-                  {altKeyActive && <span className={Style.keytipBadge}>F</span>}
-                </button>
-
-                {paperPickerOpen &&
-                  paperRect &&
-                  createPortal(
-                    <div
-                      ref={paperPortalRef}
-                      className={`${Style.paperMenu} ${darkMode ? Style.darkPaperMenu : ""}`}
-                      style={{
-                        position: "fixed",
-                        top: paperRect.bottom + 6,
-                        left: Math.max(8, Math.min(paperRect.left, (window.innerWidth || 360) - 185)),
-                        zIndex: 99999,
-                        maxHeight: "min(70vh, 520px)",
-                        overflowY: "auto",
-                      }}
-                      onMouseDown={(e) => e.stopPropagation()}
-                    >
-                      <div className={Style.paperMenuTitle}>
-                        Paper Style
-                      </div>
-                      {TOOLBAR_PAPER_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          className={`${Style.paperMenuItem} ${paperType === opt.id ? Style.activePaperMenuItem : ""}`}
-                          onClick={() => {
-                            onSelectPaperType(opt.id);
-                            setPaperPickerOpen(false);
-                          }}
-                        >
-                          <i className={opt.icon} style={{ width: "16px", textAlign: "center", marginRight: "8px" }}></i>
-                          <span>{opt.label}</span>
-                          {paperType === opt.id && (
-                            <i className="fa-solid fa-check" style={{ marginLeft: "auto", color: "#6366f1" }}></i>
-                          )}
-                        </button>
-                      ))}
-                    </div>,
-                    document.body
-                  )}
-              </div>
-            )}
           </div>
         );
         return drawSlot ? createPortal(drawTools, drawSlot) : drawTools;
