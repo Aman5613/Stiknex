@@ -1,7 +1,7 @@
 {
-  "name": "sx-icon",
+  "name": "stiknex-icon",
   "version": "1.1.0",
-  "description": "Stiknex Icons - free open-source SVG icons, logos and animated icons. @import \"sx-icon\" then use <i class=\"sx sx-home\"></i>, or CDN, React, Vue, any language.",
+  "description": "Stiknex Icons - free open-source SVG icons, logos and animated icons. @import \"stiknex-icon\" then use <i class=\"sx sx-home\"></i>, or CDN, React, Vue, any language.",
   "keywords": [
     "cdn",
     "class",
