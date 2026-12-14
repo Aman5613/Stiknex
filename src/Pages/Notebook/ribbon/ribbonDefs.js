@@ -34,7 +34,7 @@ export const TABS = [
         mn("paste", "Paste", "fa-solid fa-paste", "Paste from the clipboard. The arrow lets you paste as plain text.", m(["paste", "Paste", null, "fa-solid fa-paste"], ["pastePlain", "Paste as plain text", null, "fa-solid fa-font"], ["pasteHtml", "Paste HTML code as text", null, "fa-solid fa-code"]), { big: true }),
         it("cut", "Cut", "fa-solid fa-scissors", "Remove the selected text and keep it on the clipboard (Ctrl+X)."),
         it("copy", "Copy", "fa-regular fa-copy", "Copy the selected text (Ctrl+C)."),
-        tg("formatPainter", "Format Painter", "fa-solid fa-paintbrush", "Click it with formatted text selected, then select other text to copy the same formatting onto it."),
+        tg("formatPainter", "Format Painter", "fa-solid fa-paintbrush", "Click it with formatted text selected, then select other text to copy the same formatting onto it.", { desktopOnly: true }),
       ] },
       { label: "Font", items: [
         mn("fontSize", "Font Size", "fa-solid fa-text-height", "Change the size of the selected text.", m(...[8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72, 96].map((n) => [`size:${n}`, `${n}`, n]), "-", ["sizeCustom", "Custom size…", null, "fa-solid fa-pen"]), { label2: "Size" }),
@@ -43,16 +43,16 @@ export const TABS = [
         mn("changeCase", "Change Case", "fa-solid fa-a", "Change the capital/small letters of the selection.", m(["case:sentence", "Sentence case."], ["case:lower", "lowercase"], ["case:upper", "UPPERCASE"], ["case:title", "Capitalize Each Word"], ["case:toggle", "tOGGLE cASE"])),
         it("clearAll", "Clear All Formatting", "fa-solid fa-eraser", "Remove every format from the selection and leave plain text."),
         mn("underlineStyle", "Underline Styles", "fa-solid fa-underline", "Choose a different underline: double, dotted, dashed or wavy.", m(["ul:solid", "Single"], ["ul:double", "Double"], ["ul:dotted", "Dotted"], ["ul:dashed", "Dashed"], ["ul:wavy", "Wavy"], ["ul:none", "No underline"])),
-        it("doubleStrike", "Double Strikethrough", "fa-solid fa-strikethrough", "Put two lines through the selected text."),
+        it("doubleStrike", "Double Strikethrough", "fa-solid fa-strikethrough", "Put two lines through the selected text.", { desktopOnly: true }),
         mn("textEffects", "Text Effects", "fa-solid fa-wand-magic-sparkles", "Add shadow, glow, outline or emboss to the text.", m(["fx:shadow", "Shadow"], ["fx:glow", "Glow"], ["fx:outline", "Outline"], ["fx:emboss", "Emboss"], ["fx:gradient", "Gradient text"], ["fx:none", "Remove effects"])),
-        mn("smallCaps", "Caps & Spacing", "fa-solid fa-text-width", "Small caps, all caps and letter spacing.", m(["caps:small", "Small Caps"], ["caps:all", "ALL CAPS"], ["caps:none", "Normal caps"], "-", ["spacing:-1", "Letter spacing: tight"], ["spacing:0", "Letter spacing: normal"], ["spacing:1", "Letter spacing: wide"], ["spacing:3", "Letter spacing: very wide"])),
+        mn("smallCaps", "Caps & Spacing", "fa-solid fa-text-width", "Small caps, all caps and letter spacing.", m(["caps:small", "Small Caps"], ["caps:all", "ALL CAPS"], ["caps:none", "Normal caps"], "-", ["spacing:-1", "Letter spacing: tight"], ["spacing:0", "Letter spacing: normal"], ["spacing:1", "Letter spacing: wide"], ["spacing:3", "Letter spacing: very wide"]), { desktopOnly: true }),
       ] },
       { label: "Paragraph", items: [
         mn("bullets", "Bullets", "fa-solid fa-list-ul", "Start a bulleted list and pick the bullet shape.", m("Bullet Library", ["bullet:none", "None"], ["bullet:disc", "● Disc"], ["bullet:circle", "○ Circle"], ["bullet:square", "■ Square"], ["bullet:check", "✔ Check mark"], ["bullet:arrow", "➤ Arrow"], ["bullet:diamond", "❖ Diamond"], ["bullet:star", "★ Star"], "-", ["bullet:custom", "Define new bullet…"])),
         mn("numbering", "Numbering", "fa-solid fa-list-ol", "Start a numbered list and pick the number style.", m("Numbering Library", ["num:decimal", "1. 2. 3."], ["num:decimal-paren", "1) 2) 3)"], ["num:upper-roman", "I. II. III."], ["num:upper-alpha", "A. B. C."], ["num:lower-alpha", "a) b) c)"], ["num:lower-alpha-dot", "a. b. c."], ["num:lower-roman", "i. ii. iii."], ["num:none", "None"], "-", ["num:start", "Set numbering value…"])),
         mn("multilevel", "Multilevel List", "fa-solid fa-bars-staggered", "Numbered outline with sub-levels (1, 1.1, 1.1.1 …).", m("List Library", ["ml:decimal", "1. / 1.1. / 1.1.1."], ["ml:legal", "1) a) i)"], ["ml:article", "Article I / Section 1.01"], ["ml:symbols", "❖ ➤ ▪"], ["ml:heading", "1 Heading / 1.1 Heading"], "-", ["ml:level", "Change list level (indent)"])),
         mn("sort", "Sort", "fa-solid fa-arrow-down-a-z", "Sort the selected lines or list items alphabetically or numerically.", m(["sort:az", "A → Z"], ["sort:za", "Z → A"], ["sort:num", "Numbers low → high"], ["sort:numdesc", "Numbers high → low"], ["sort:shuffle", "Shuffle"], ["sort:unique", "Remove duplicate lines"])),
-        tg("showMarks", "Show / Hide ¶", "fa-solid fa-paragraph", "Show paragraph marks and spaces so you can see hidden formatting."),
+        tg("showMarks", "Show / Hide ¶", "fa-solid fa-paragraph", "Show paragraph marks and spaces so you can see hidden formatting.", { desktopOnly: true }),
         mn("lineSpacing", "Line Spacing", "fa-solid fa-arrows-up-down", "Space between lines. Also add or remove space around paragraphs.", m(["ls:1", "1.0"], ["ls:1.15", "1.15"], ["ls:1.5", "1.5"], ["ls:2", "2.0"], ["ls:2.5", "2.5"], ["ls:3", "3.0"], "-", ["ls:custom", "Line Spacing Options…"], ["ps:before", "Add space before paragraph"], ["ps:after", "Add space after paragraph"], ["ps:remove", "Remove space around paragraph"])),
         mn("shading", "Shading", "fa-solid fa-fill-drip", "Fill the background behind the selected paragraph(s).", [{ picker: "colors", action: "shade" }], { wide: true }),
         mn("borders", "Borders", "fa-regular fa-square", "Add or remove borders around the paragraph, selection or table cell.", m(["bd:bottom", "Bottom border"], ["bd:top", "Top border"], ["bd:left", "Left border"], ["bd:right", "Right border"], ["bd:box", "Outside borders"], ["bd:all", "All borders"], ["bd:dashed", "Dashed box"], ["bd:double", "Double box"], ["bd:round", "Rounded box"], ["bd:none", "No border"], "-", ["bd:color", "Border color…"])),
@@ -64,8 +64,8 @@ export const TABS = [
       { label: "Editing", items: [
         it("find", "Find", "fa-solid fa-magnifying-glass", "Search the note. All matches are highlighted and you can jump between them (Ctrl+F)."),
         it("replace", "Replace", "fa-solid fa-right-left", "Find text and replace one match or all matches (Ctrl+H)."),
-        mn("select", "Select", "fa-solid fa-arrow-pointer", "Select everything, one paragraph, or all text with the same formatting.", m(["sel:all", "Select All"], ["sel:para", "Select paragraph"], ["sel:line", "Select line"], ["sel:similar", "Select text with similar formatting"], ["sel:images", "Select all images"])),
-        it("goto", "Go To", "fa-solid fa-arrow-right-to-bracket", "Jump to a line number, heading, image or table."),
+        mn("select", "Select", "fa-solid fa-arrow-pointer", "Select everything, one paragraph, or all text with the same formatting.", m(["sel:all", "Select All"], ["sel:para", "Select paragraph"], ["sel:line", "Select line"], ["sel:similar", "Select text with similar formatting"], ["sel:images", "Select all images"]), { desktopOnly: true }),
+        it("goto", "Go To", "fa-solid fa-arrow-right-to-bracket", "Jump to a line number, heading, image or table.", { desktopOnly: true }),
       ] },
     ],
   },
@@ -192,25 +192,25 @@ export const TABS = [
         mn("citeStyle", "Style", "fa-solid fa-graduation-cap", "Citation style used for citations and the bibliography.", m(["cs:APA", "APA"], ["cs:MLA", "MLA"], ["cs:Chicago", "Chicago"], ["cs:Harvard", "Harvard"], ["cs:IEEE", "IEEE"])),
         mn("bibliography", "Bibliography", "fa-solid fa-book-open", "Insert a formatted list of all your sources.", m(["bib:Bibliography", "Bibliography"], ["bib:Works Cited", "Works Cited"], ["bib:References", "References"])),
       ] },
-      { label: "Captions", items: [
+      { label: "Captions", desktopOnly: true, items: [
         it("caption", "Insert Caption", "fa-solid fa-closed-captioning", "Add 'Figure 1' / 'Table 1' style captions with automatic numbers."),
         it("tableOfFigures", "Table of Figures", "fa-solid fa-images", "List every caption of one label (e.g. all Figures)."),
         it("updateFigures", "Update Table", "fa-solid fa-rotate", "Refresh the table of figures."),
         it("crossRef2", "Cross-reference", "fa-solid fa-arrow-turn-up", "Link to a heading, bookmark or caption."),
       ] },
-      { label: "Index", items: [
+      { label: "Index", desktopOnly: true, items: [
         it("markEntry", "Mark Entry", "fa-solid fa-tag", "Mark the selected word so it appears in the index."),
         it("insertIndex", "Insert Index", "fa-solid fa-arrow-down-1-9", "Build an alphabetical index of marked words."),
         it("updateIndex", "Update Index", "fa-solid fa-rotate", "Refresh the index."),
       ] },
-      { label: "Table of Authorities", items: [
+      { label: "Table of Authorities", desktopOnly: true, items: [
         it("markCitation", "Mark Citation", "fa-solid fa-scale-balanced", "Mark the selected legal citation (case, law)."),
         it("insertToa", "Insert Table of Authorities", "fa-solid fa-gavel", "List all marked legal citations."),
       ] },
     ],
   },
   {
-    id: "mailings", label: "Mailings", groups: [
+    id: "mailings", label: "Mailings", desktopOnly: true, groups: [
       { label: "Create", items: [
         it("envelopes", "Envelopes", "fa-regular fa-envelope", "Print an envelope with sender and recipient addresses."),
         it("labels", "Labels", "fa-solid fa-tags", "Print a sheet of address labels."),
@@ -298,13 +298,13 @@ export const TABS = [
       { label: "Immersive", items: [
         mn("learning", "Learning Tools", "fa-solid fa-glasses", "Make reading easier: focus on one line, wider text spacing, narrow columns.", m(["lt:focus", "Line focus"], ["lt:spacing", "Text spacing"], ["lt:narrow", "Narrow column"], ["lt:dyslexic", "Easy-read font"], ["lt:off", "Turn all off"]), { big: true }),
       ] },
-      { label: "Page Movement", items: [
+      { label: "Page Movement", desktopOnly: true, items: [
         tg("pmVertical", "Vertical", "fa-solid fa-arrows-up-down", "Scroll pages up and down."),
         tg("pmSide", "Side to Side", "fa-solid fa-arrows-left-right", "Scroll pages left and right like a book."),
       ] },
       { label: "Show", items: [
-        tg("ruler", "Ruler", "fa-solid fa-ruler-horizontal", "Show a ruler above the page."),
-        tg("gridlines", "Gridlines", "fa-solid fa-border-all", "Show a grid over the page to align things."),
+        tg("ruler", "Ruler", "fa-solid fa-ruler-horizontal", "Show a ruler above the page.", { desktopOnly: true }),
+        tg("gridlines", "Gridlines", "fa-solid fa-border-all", "Show a grid over the page to align things.", { desktopOnly: true }),
         tg("navPane", "Navigation Pane", "fa-solid fa-sitemap", "Side panel with all headings; click one to jump to it."),
       ] },
       { label: "Zoom", items: [
@@ -314,13 +314,13 @@ export const TABS = [
         it("zoomMulti", "Multiple Pages", "fa-regular fa-copy", "Zoom out to see several pages."),
         it("zoomWidth", "Page Width", "fa-solid fa-left-right", "Fit the page to the width of the window."),
       ] },
-      { label: "Window", items: [
+      { label: "Window", desktopOnly: true, items: [
         it("newWindow", "New Window", "fa-regular fa-window-restore", "Open this note in another browser window."),
         it("arrangeAll", "Arrange All", "fa-solid fa-table-cells-large", "Open a side-by-side read-only copy of this note."),
         tg("splitView", "Split", "fa-solid fa-columns", "Split the screen: a second pane shows the same note."),
         mn("switchWindows", "Switch Windows", "fa-solid fa-window-restore", "Jump to another notebook you have open.", [{ picker: "notebooks" }]),
       ] },
-      { label: "Macros", items: [
+      { label: "Macros", desktopOnly: true, items: [
         mn("macros", "Macros", "fa-solid fa-circle-dot", "Record the ribbon actions you do and replay them with one click.", m(["mac:rec", "Record macro"], ["mac:stop", "Stop recording"], ["mac:run", "Run last macro"], ["mac:list", "View macros…"], ["mac:clear", "Delete macros"])),
         it("properties2", "Properties", "fa-solid fa-sliders", "Information about this note."),
       ] },

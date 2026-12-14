@@ -105,6 +105,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
   const [formReq, setFormReq] = useState(null);
   const [toast, setToast] = useState("");
   const [tick, setTick] = useState(0);
+  const [winW, setWinW] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 1280));
   const [rec, setRec] = useState(false);
   const recSteps = useRef([]); const recOn = useRef(false); const toastT = useRef(0); const stateBag = useRef({});
   const hooksRef = useRef(hooks); hooksRef.current = hooks;
@@ -136,7 +137,7 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
     if (!s.merge.preview) renderPreview(ed);
     const col = ed.parentElement?.parentElement; if (col) col.setAttribute("data-nb-mhl", s.merge.highlight ? "1" : "0");
   }, [tick, editorRef, darkMode]);
-  useEffect(() => { let raf = 0; const r = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setTick((n) => n + 1)); }; window.addEventListener("resize", r); return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", r); }; }, []);
+  useEffect(() => { let raf = 0; const r = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { setWinW(window.innerWidth); setTick((n) => n + 1); }); }; window.addEventListener("resize", r); return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", r); }; }, []);
   // internal links (TOC, cross-reference, footnotes, bookmarks)
   useEffect(() => {
     const ed = editorRef.current; if (!ed) return undefined;
@@ -146,25 +147,33 @@ export default function RibbonPanel({ darkMode, editorRef, paperAreaRef, hooks, 
   // Ctrl+H = replace, Ctrl+Shift+Alt shortcuts could go here
   useEffect(() => { const k = (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "h" && editorRef.current?.contains(document.activeElement)) { e.preventDefault(); ctx.find(true); } }; document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [ctx, editorRef]);
 
+  const isMobile = winW < 640;
+  const visibleTabs = useMemo(() => TABS.filter((t) => !isMobile || !t.desktopOnly), [isMobile]);
   const L = getState().layout, M = getState().merge;
   const isOn = (id) => ({ ruler: L.ruler, gridlines: L.grid, viewPrint: L.view === "print", viewWeb: L.view === "web", viewOutline: L.view === "outline", viewDraft: L.view === "draft", pmVertical: !L.sideScroll, pmSide: L.sideScroll, highlightFields: M.highlight, previewMerge: M.preview, viewRead: hooks.readMode, splitView: dialog?.name === "mirror", navPane: dialog?.name === "nav" }[id] ?? !!toggles[id]);
-  const cur = TABS.find((t) => t.id === tab);
+  const cur = visibleTabs.find((t) => t.id === tab) || (tab ? visibleTabs.find((t) => t.id === "home") : null);
   const pick = (id) => { setOpenId(null); const n = tab === id ? "" : id; setTab(n); try { localStorage.setItem(OPEN_KEY, n); } catch { /* ignore */ } };
 
   return (
     <div className={`nb-ribbon ${darkMode ? "nb-ribbon-dark" : ""}`} data-nb-ribbon>
-      <div className="nb-rtabs" role="tablist" onKeyDown={(e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = TABS.findIndex((t) => t.id === (tab || TABS[0].id)); const n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length]; e.preventDefault(); pick(n.id === tab ? "" : n.id); setTab(n.id); try { localStorage.setItem(OPEN_KEY, n.id); } catch { /* ignore */ } requestAnimationFrame(() => document.querySelector(".nb-rtab.on")?.focus()); }}>
-        {TABS.map((t) => <button key={t.id} role="tab" tabIndex={tab === t.id || (!tab && t === TABS[0]) ? 0 : -1} aria-selected={tab === t.id} className={`nb-rtab ${tab === t.id ? "on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t.id)}>{t.label}</button>)}
+      <div className="nb-rtabs" role="tablist" onKeyDown={(e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = visibleTabs.findIndex((t) => t.id === (tab || visibleTabs[0].id)); const n = visibleTabs[(i + (e.key === "ArrowRight" ? 1 : visibleTabs.length - 1)) % visibleTabs.length]; e.preventDefault(); pick(n.id === tab ? "" : n.id); setTab(n.id); try { localStorage.setItem(OPEN_KEY, n.id); } catch { /* ignore */ } requestAnimationFrame(() => document.querySelector(".nb-rtab.on")?.focus()); }}>
+        {visibleTabs.map((t) => <button key={t.id} role="tab" tabIndex={cur?.id === t.id || (!tab && t === visibleTabs[0]) ? 0 : -1} aria-selected={cur?.id === t.id} className={`nb-rtab ${cur?.id === t.id ? "on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(t.id)}>{t.label}</button>)}
         {rec && <span className="nb-rec" title="Recording a macro. View → Macros → Stop recording">● REC</span>}
         <span className="nb-rtab-spacer" />
         <button className="nb-rtab nb-rtab-q" title="Help||Open the complete guide to every tool." onMouseDown={(e) => e.preventDefault()} onClick={() => ctx.openDialog("help", { tab: "guide" })}><i className="fa-solid fa-circle-question" /> Help</button>
       </div>
       {cur && (
         <div className="nb-rbody" role="tabpanel">
-          {cur.groups.map((g, gi) => (<Fragment key={g.label}>
-            {cur.id === "home" && homeExtra && gi === 1 && <div className="nb-rgroup nb-rgroup-fmt"><div className="nb-ritems nb-fmt-wrap">{homeExtra}</div><div className="nb-rgl">Format</div></div>}
-            <div className="nb-rgroup"><div className={`nb-ritems ${g.items.filter((x) => !x.big).length >= 5 ? "nb-two" : ""}`}>{g.items.map((it) => <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} />)}</div><div className="nb-rgl">{g.label}</div></div>
-          </Fragment>))}
+          {cur.groups.filter((g) => !isMobile || !g.desktopOnly).map((g, gi) => {
+            const items = g.items.filter((it) => !isMobile || !it.desktopOnly);
+            if (!items.length) return null;
+            return (
+              <Fragment key={g.label}>
+                {cur.id === "home" && homeExtra && gi === 1 && <div className="nb-rgroup nb-rgroup-fmt"><div className="nb-ritems nb-fmt-wrap">{homeExtra}</div><div className="nb-rgl">Format</div></div>}
+                <div className="nb-rgroup"><div className={`nb-ritems ${items.filter((x) => !x.big).length >= 2 ? "nb-two" : ""}`}>{items.map((it) => <Item key={it.id} item={it} ctx={ctx} dark={darkMode} on={isOn(it.id)} openId={openId} setOpenId={setOpenId} run={run} />)}</div><div className="nb-rgl">{g.label}</div></div>
+              </Fragment>
+            );
+          })}
         </div>
       )}
       {formReq && <FormDialog spec={formReq.spec} dark={darkMode} onDone={(v) => { formReq.resolve(v); setFormReq(null); }} />}
