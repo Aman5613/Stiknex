@@ -35,9 +35,9 @@ export default function Docs() {
       </Section>
 
       <Section title="4. npm package">
-        <CodeBlock lang="bash" code={`npm i sx-icon`} />
-        <CodeBlock lang="jsx" code={`import { Icon } from 'sx-icon/react';\n\n<Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.5} />`} />
-        <CodeBlock lang="js" code={`import Stiknex from 'sx-icon';\n\nStiknex.configure({ cdn: '${CDN}' });\nconst svg = await Stiknex.getSvg('line:home', { size: 24 });\nconst { items } = await Stiknex.search('arrow left', { set: 'line' });`} />
+        <CodeBlock lang="bash" code={`npm i stiknex-icon`} />
+        <CodeBlock lang="jsx" code={`import { Icon } from 'stiknex-icon/react';\n\n<Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.5} />`} />
+        <CodeBlock lang="js" code={`import Stiknex from 'stiknex-icon';\n\nStiknex.configure({ cdn: '${CDN}' });\nconst svg = await Stiknex.getSvg('line:home', { size: 24 });\nconst { items } = await Stiknex.search('arrow left', { set: 'line' });`} />
       </Section>
 
       <Section title="5. CLI — copy icons into your project">

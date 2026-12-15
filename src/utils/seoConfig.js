@@ -39,7 +39,7 @@ export const seoConfig = {
   "/fonts": {
   "path": "/fonts",
   "canonical": "https://stiknex.site/fonts",
-  "title": "Stiknex Fonts (sx-fonts) \u2013 Free Open-Licence Fonts, CDN and npm Classes",
+  "title": "Stiknex Fonts (stiknex-fonts) \u2013 Free Open-Licence Fonts, CDN and npm Classes",
   "h1": "Stiknex Fonts: open-licence fonts as simple sx- classes",
   "description": "Use open-licence fonts (OFL, Apache, MIT) with classes like sx-inter-700. npm, CDN and any language.",
   "primaryIntent": "free fonts",
@@ -64,7 +64,7 @@ export const seoConfig = {
   "/classes": {
   "path": "/classes",
   "canonical": "https://stiknex.site/classes",
-  "title": "Stiknex CSS Classes (sx-classes) \u2013 Utility-first CSS Library, npm and CDN",
+  "title": "Stiknex CSS Classes (stiknex-classes) \u2013 Utility-first CSS Library, npm and CDN",
   "h1": "Stiknex CSS Classes: utility-first sx- classes for any language",
   "description": "Utility CSS classes with the sx- prefix such as sx-flex, sx-p-4 and sx-rounded-lg. Use with npm or CDN.",
   "primaryIntent": "css utility classes",
@@ -111,7 +111,7 @@ export const seoConfig = {
     },
     {
       "q": "How do I use it in my project?",
-      "a": "Run npm i sx-icon, or add the CDN link, then use classes like sx sx-home."
+      "a": "Run npm i stiknex-icon, or add the CDN link, then use classes like sx sx-home."
     }
   ]
 },
@@ -140,7 +140,7 @@ export const seoConfig = {
     },
     {
       "q": "How do I use it in my project?",
-      "a": "Run npm i sx-icon, or add the CDN link, then use classes like sx sx-home."
+      "a": "Run npm i stiknex-icon, or add the CDN link, then use classes like sx sx-home."
     }
   ]
 },
@@ -169,7 +169,7 @@ export const seoConfig = {
     },
     {
       "q": "How do I use it in my project?",
-      "a": "Run npm i sx-icon, or add the CDN link, then use classes like sx sx-home."
+      "a": "Run npm i stiknex-icon, or add the CDN link, then use classes like sx sx-home."
     }
   ]
 },
@@ -198,7 +198,7 @@ export const seoConfig = {
     },
     {
       "q": "How do I use it in my project?",
-      "a": "Run npm i sx-icon, or add the CDN link, then use classes like sx sx-home."
+      "a": "Run npm i stiknex-icon, or add the CDN link, then use classes like sx sx-home."
     }
   ]
 },

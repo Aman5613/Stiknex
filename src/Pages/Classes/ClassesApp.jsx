@@ -33,7 +33,7 @@ function Intro() {
   const E = useEngine();
   const st = E ? E.stats() : { base: 158172, variants: 82, colors: 247 };
   return (
-    <Page eyebrow="sx-classes" title="Stiknex CSS Classes" lead="The complete guide to a dependency-free utility-class engine. Plain class names, only the CSS you use, in the browser, in Vite and on the command line. Version 1.0.0.">
+    <Page eyebrow="stiknex-classes" title="Stiknex CSS Classes" lead="The complete guide to a dependency-free utility-class engine. Plain class names, only the CSS you use, in the browser, in Vite and on the command line. Version 1.0.0.">
       <div className="grid grid-cols-3 gap-3 max-w-xl">
         {[['Base classes', st.base], ['Variants', st.variants], ['Colours', st.colors]].map(([k, v]) => (
           <div key={k} className="rounded-2xl p-4 border border-[#EADFD5] dark:border-[#1E293B] bg-white/60 dark:bg-white/[0.03]">
@@ -43,8 +43,8 @@ function Intro() {
         ))}
       </div>
 
-      <H2>1. What is sx-classes?</H2>
-      <P>sx-classes turns short class names such as <C>flex</C>, <C>p-4</C> or <C>md:hover:bg-red-500</C> into CSS, on demand. You write the class in your HTML; sx-classes produces the CSS for exactly the classes you used, nothing more.</P>
+      <H2>1. What is stiknex-classes?</H2>
+      <P>stiknex-classes turns short class names such as <C>flex</C>, <C>p-4</C> or <C>md:hover:bg-red-500</C> into CSS, on demand. You write the class in your HTML; stiknex-classes produces the CSS for exactly the classes you used, nothing more.</P>
       <UL>
         <li><b>No prefix.</b> Classes are plain names (<C>flex</C>, <C>p-4</C>, <C>w-1/2</C>), not <C>sx-flex</C>.</li>
         <li><b>Big vocabulary.</b> About 158,000 base classes, 82 variants (hover, md, dark, group-hover and more) and 247 colours.</li>
@@ -67,8 +67,8 @@ function Intro() {
       <Code lang="html" code={`<script src="${CDN}/sx-classes.full.js"></script>`} />
       <H3>2.3 Vite plugin (recommended for apps)</H3>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import sx from "sx-classes/vite";\n\nexport default { plugins: [sx()] };` },
-        { label: 'main.css', lang: 'css', code: `@import "sx-classes";` },
+        { label: 'vite.config.js', lang: 'js', code: `import sx from "stiknex-classes/vite";\n\nexport default { plugins: [sx()] };` },
+        { label: 'main.css', lang: 'css', code: `@import "stiknex-classes";` },
       ]} />
       <P>The plugin scans your source files, builds CSS for the classes it finds and supports hot reload in the dev server. Options: <C>include</C> (extra class names to always keep), <C>dirs</C> (extra folders to scan) and <C>preflight</C> (set to false to skip the base reset).</P>
       <H3>2.4 Command line</H3>
@@ -168,7 +168,7 @@ npx sx-classes stats                         # engine size`} />
 <label class="peer-focus:text-indigo-600 peer-placeholder-shown:opacity-60">Name</label>`} />
 
       <H2>9. JavaScript API</H2>
-      <Code lang="js" code={`import { generate, generateFromText, parse, resolve, stats } from "sx-classes";
+      <Code lang="js" code={`import { generate, generateFromText, parse, resolve, stats } from "stiknex-classes";
 
 generate(["flex", "p-4", "md:hover:bg-red-500"]); // CSS string
 generateFromText(htmlOrJsxText);                  // scans text for classes
@@ -211,7 +211,7 @@ stats();                                          // { base, variants, total, co
 
 function Install() {
   return (
-    <Page eyebrow="Getting started" title="Installation" lead="Five ways to install sx-classes, from one script tag to a build-time plugin. Pick one method, follow its steps, then run the checklist at the end.">
+    <Page eyebrow="Getting started" title="Installation" lead="Five ways to install stiknex-classes, from one script tag to a build-time plugin. Pick one method, follow its steps, then run the checklist at the end.">
       <H2>1. Before you start</H2>
       <Table head={['Method', 'You need']} rows={[
         ['CDN script', 'Nothing to install. Any HTML page, and an internet connection on the first visit.'],
@@ -219,7 +219,7 @@ function Install() {
         ['Command line', 'Node.js 18 or newer. Works with any bundler, or none.'],
       ]} />
       <Code lang="bash" code={`node -v    # must print v18.0.0 or higher`} />
-      <Callout kind="warn" title="Use one utility library per page">sx-classes uses plain names such as <C>flex</C> and <C>p-4</C>. If the same page also loads Tailwind or Bootstrap, the two will fight over the same names. Pick one.</Callout>
+      <Callout kind="warn" title="Use one utility library per page">stiknex-classes uses plain names such as <C>flex</C> and <C>p-4</C>. If the same page also loads Tailwind or Bootstrap, the two will fight over the same names. Pick one.</Callout>
 
       <H2>2. Choose a method</H2>
       <Table head={['Method', 'Best for', 'Build step', 'Offline']} rows={[
@@ -259,8 +259,8 @@ function Install() {
       <P>The whole engine (about 31 KB) runs in the browser, so no network request is made after the script has loaded.</P>
       <Code lang="html" code={`<script src="${CDN}/sx-classes.full.js"></script>`} />
       <P>To serve it from your own domain, install the package and copy the file:</P>
-      <Code lang="bash" code={`npm i sx-classes
-cp node_modules/sx-classes/sx-classes.full.js public/vendor/sx-classes.full.js
+      <Code lang="bash" code={`npm i stiknex-classes
+cp node_modules/stiknex-classes/sx-classes.full.js public/vendor/sx-classes.full.js
 # then:  <script src="/vendor/sx-classes.full.js"></script>`} />
 
       <H2>5. Method C: static CSS link (no JavaScript)</H2>
@@ -272,20 +272,20 @@ cp node_modules/sx-classes/sx-classes.full.js public/vendor/sx-classes.full.js
       <OL>
         <li>Install the package.</li>
         <li>Add the plugin to <C>vite.config.js</C>.</li>
-        <li>Put <C>{'@import "sx-classes";'}</C> in your main CSS file. The plugin replaces this line with the CSS for the classes it finds.</li>
+        <li>Put <C>{'@import "stiknex-classes";'}</C> in your main CSS file. The plugin replaces this line with the CSS for the classes it finds.</li>
         <li>Make sure that CSS file is imported by your app entry (for example <C>{"import './index.css'"}</C> in <C>main.jsx</C>).</li>
         <li>Write classes in your components and run <C>npm run dev</C>. New classes appear without a restart (hot reload).</li>
         <li>Run <C>npm run build</C> for production. Only the classes you used are in the final CSS.</li>
       </OL>
       <Code tabs={[
-        { label: 'npm', lang: 'bash', code: 'npm i sx-classes' },
-        { label: 'pnpm', lang: 'bash', code: 'pnpm add sx-classes' },
-        { label: 'yarn', lang: 'bash', code: 'yarn add sx-classes' },
-        { label: 'bun', lang: 'bash', code: 'bun add sx-classes' },
+        { label: 'npm', lang: 'bash', code: 'npm i stiknex-classes' },
+        { label: 'pnpm', lang: 'bash', code: 'pnpm add stiknex-classes' },
+        { label: 'yarn', lang: 'bash', code: 'yarn add stiknex-classes' },
+        { label: 'bun', lang: 'bash', code: 'bun add stiknex-classes' },
       ]} />
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport sx from 'sx-classes/vite';\n\nexport default defineConfig({ plugins: [sx()] });` },
-        { label: 'src/index.css', lang: 'css', code: `@import "sx-classes";` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport sx from 'stiknex-classes/vite';\n\nexport default defineConfig({ plugins: [sx()] });` },
+        { label: 'src/index.css', lang: 'css', code: `@import "stiknex-classes";` },
         { label: 'src/main.jsx', lang: 'jsx', code: `import './index.css';` },
       ]} />
       <H3>Plugin options</H3>
@@ -304,18 +304,18 @@ cp node_modules/sx-classes/sx-classes.full.js public/vendor/sx-classes.full.js
         <li>Link or import the generated file.</li>
         <li>Add npm scripts so the file is rebuilt before every dev run and build.</li>
       </OL>
-      <Code lang="bash" code={`npm i -D sx-classes
+      <Code lang="bash" code={`npm i -D stiknex-classes
 npx sx-classes build ./src -o public/sx.css
 # 128 classes -> public/sx.css (9.4 KB)`} />
       <Code tabs={[
         { label: 'HTML', lang: 'html', code: `<link rel="stylesheet" href="/sx.css">` },
-        { label: 'package.json', lang: 'json', code: `{\n  "scripts": {\n    "sx": "sx-classes build ./src -o public/sx.css",\n    "dev": "npm run sx && your-dev-command",\n    "build": "npm run sx && your-build-command"\n  }\n}` },
+        { label: 'package.json', lang: 'json', code: `{\n  "scripts": {\n    "sx": "stiknex-classes build ./src -o public/sx.css",\n    "dev": "npm run sx && your-dev-command",\n    "build": "npm run sx && your-build-command"\n  }\n}` },
       ]} />
       <Table head={['Command', 'What it does']} rows={[
-        ['sx-classes build <dir> -o <file>', 'Scans <dir> and writes CSS for every valid class it finds.'],
-        ['sx-classes info <class…>', 'Prints the CSS of one or more classes, or says it is not a valid class.'],
-        ['sx-classes search <text>', 'Lists class names that contain the text (first 40).'],
-        ['sx-classes stats', 'Prints how many base classes, variants and colours the engine has.'],
+        ['stiknex-classes build <dir> -o <file>', 'Scans <dir> and writes CSS for every valid class it finds.'],
+        ['stiknex-classes info <class…>', 'Prints the CSS of one or more classes, or says it is not a valid class.'],
+        ['stiknex-classes search <text>', 'Lists class names that contain the text (first 40).'],
+        ['stiknex-classes stats', 'Prints how many base classes, variants and colours the engine has.'],
       ]} />
       <Callout>The CLI does not watch files. Re-run it after you add new classes, or wrap it with a watcher such as <C>{'nodemon --watch src -e js,jsx,tsx,html --exec "npm run sx"'}</C>.</Callout>
 
@@ -324,63 +324,63 @@ npx sx-classes build ./src -o public/sx.css
 
       <H3>React (Vite)</H3>
       <Code tabs={[
-        { label: 'Create', lang: 'bash', code: `npm create vite@latest my-app -- --template react\ncd my-app\nnpm i\nnpm i sx-classes` },
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sx from 'sx-classes/vite';\n\nexport default defineConfig({ plugins: [react(), sx()] });` },
-        { label: 'src/index.css', lang: 'css', code: `@import "sx-classes";` },
+        { label: 'Create', lang: 'bash', code: `npm create vite@latest my-app -- --template react\ncd my-app\nnpm i\nnpm i stiknex-classes` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sx from 'stiknex-classes/vite';\n\nexport default defineConfig({ plugins: [react(), sx()] });` },
+        { label: 'src/index.css', lang: 'css', code: `@import "stiknex-classes";` },
         { label: 'src/App.jsx', lang: 'jsx', code: `export default function App() {\n  return <div className="flex items-center gap-4 p-6 bg-teal-500 text-white">Hello</div>;\n}` },
       ]} />
 
       <H3>Vue 3 (Vite)</H3>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport vue from '@vitejs/plugin-vue';\nimport sx from 'sx-classes/vite';\n\nexport default defineConfig({ plugins: [vue(), sx()] });` },
-        { label: 'src/style.css', lang: 'css', code: `@import "sx-classes";` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport vue from '@vitejs/plugin-vue';\nimport sx from 'stiknex-classes/vite';\n\nexport default defineConfig({ plugins: [vue(), sx()] });` },
+        { label: 'src/style.css', lang: 'css', code: `@import "stiknex-classes";` },
         { label: 'App.vue', lang: 'html', code: `<template>\n  <div class="flex gap-4 p-6 rounded-xl bg-indigo-600 text-white">Hello</div>\n</template>` },
       ]} />
 
       <H3>SvelteKit</H3>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { sveltekit } from '@sveltejs/kit/vite';\nimport sx from 'sx-classes/vite';\n\nexport default { plugins: [sveltekit(), sx()] };` },
-        { label: 'src/app.css', lang: 'css', code: `@import "sx-classes";` },
+        { label: 'vite.config.js', lang: 'js', code: `import { sveltekit } from '@sveltejs/kit/vite';\nimport sx from 'stiknex-classes/vite';\n\nexport default { plugins: [sveltekit(), sx()] };` },
+        { label: 'src/app.css', lang: 'css', code: `@import "stiknex-classes";` },
         { label: '+layout.svelte', lang: 'html', code: `<script>\n  import '../app.css';\n</script>\n\n<slot />` },
       ]} />
 
       <H3>Astro</H3>
       <Code tabs={[
-        { label: 'astro.config.mjs', lang: 'js', code: `import { defineConfig } from 'astro/config';\nimport sx from 'sx-classes/vite';\n\nexport default defineConfig({ vite: { plugins: [sx()] } });` },
-        { label: 'src/styles/global.css', lang: 'css', code: `@import "sx-classes";` },
+        { label: 'astro.config.mjs', lang: 'js', code: `import { defineConfig } from 'astro/config';\nimport sx from 'stiknex-classes/vite';\n\nexport default defineConfig({ vite: { plugins: [sx()] } });` },
+        { label: 'src/styles/global.css', lang: 'css', code: `@import "stiknex-classes";` },
         { label: 'Layout.astro', lang: 'html', code: `---\nimport '../styles/global.css';\n---\n<slot />` },
       ]} />
 
       <H3>Nuxt 3</H3>
       <Code tabs={[
-        { label: 'nuxt.config.ts', lang: 'ts', code: `import sx from 'sx-classes/vite';\n\nexport default defineNuxtConfig({\n  css: ['~/assets/css/main.css'],\n  vite: { plugins: [sx()] },\n});` },
-        { label: 'assets/css/main.css', lang: 'css', code: `@import "sx-classes";` },
+        { label: 'nuxt.config.ts', lang: 'ts', code: `import sx from 'stiknex-classes/vite';\n\nexport default defineNuxtConfig({\n  css: ['~/assets/css/main.css'],\n  vite: { plugins: [sx()] },\n});` },
+        { label: 'assets/css/main.css', lang: 'css', code: `@import "stiknex-classes";` },
       ]} />
 
       <H3>Laravel (Vite)</H3>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport laravel from 'laravel-vite-plugin';\nimport sx from 'sx-classes/vite';\n\nexport default defineConfig({\n  plugins: [laravel({ input: ['resources/css/app.css', 'resources/js/app.js'], refresh: true }), sx()],\n});` },
-        { label: 'resources/css/app.css', lang: 'css', code: `@import "sx-classes";` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport laravel from 'laravel-vite-plugin';\nimport sx from 'stiknex-classes/vite';\n\nexport default defineConfig({\n  plugins: [laravel({ input: ['resources/css/app.css', 'resources/js/app.js'], refresh: true }), sx()],\n});` },
+        { label: 'resources/css/app.css', lang: 'css', code: `@import "stiknex-classes";` },
         { label: 'layout.blade.php', lang: 'php', code: `@vite(['resources/css/app.css', 'resources/js/app.js'])\n\n<div class="flex gap-4 p-6">{{ $title }}</div>` },
       ]} />
 
       <H3>Next.js (command line)</H3>
       <Code tabs={[
-        { label: 'package.json', lang: 'json', code: `{\n  "scripts": {\n    "sx": "sx-classes build . -o app/sx.css",\n    "dev": "npm run sx && next dev",\n    "build": "npm run sx && next build"\n  }\n}` },
+        { label: 'package.json', lang: 'json', code: `{\n  "scripts": {\n    "sx": "stiknex-classes build . -o app/sx.css",\n    "dev": "npm run sx && next dev",\n    "build": "npm run sx && next build"\n  }\n}` },
         { label: 'app/layout.jsx', lang: 'jsx', code: `import './sx.css';\n\nexport default function RootLayout({ children }) {\n  return <html lang="en"><body>{children}</body></html>;\n}` },
       ]} />
       <P>The CLI scans one folder, so run it on the project root (<C>.</C>) when components live in several places; node_modules and .next are skipped automatically.</P>
 
       <H3>Angular (command line)</H3>
       <Code tabs={[
-        { label: 'package.json', lang: 'json', code: `{\n  "scripts": {\n    "sx": "sx-classes build ./src -o src/sx.css",\n    "prestart": "npm run sx",\n    "prebuild": "npm run sx"\n  }\n}` },
+        { label: 'package.json', lang: 'json', code: `{\n  "scripts": {\n    "sx": "stiknex-classes build ./src -o src/sx.css",\n    "prestart": "npm run sx",\n    "prebuild": "npm run sx"\n  }\n}` },
         { label: 'angular.json', lang: 'json', code: `"styles": ["src/sx.css", "src/styles.css"]` },
       ]} />
 
       <H3>Plain HTML, WordPress, Blogger, Shopify</H3>
       <Code tabs={[
         { label: 'HTML', lang: 'html', code: `<script src="${CDN}/sx-classes.js"></script>` },
-        { label: 'WordPress functions.php', lang: 'php', code: `add_action('wp_enqueue_scripts', function () {\n  wp_enqueue_script('sx-classes', '${CDN}/sx-classes.js', [], null, false);\n});` },
+        { label: 'WordPress functions.php', lang: 'php', code: `add_action('wp_enqueue_scripts', function () {\n  wp_enqueue_script('stiknex-classes', '${CDN}/sx-classes.js', [], null, false);\n});` },
       ]} />
       <P>Other server languages (PHP, Java, Python, C#, Ruby, Go) only need the script line in the base layout; see <Link to="/classes/languages" className="underline">Any language</Link>.</P>
 
@@ -389,12 +389,12 @@ npx sx-classes build ./src -o public/sx.css
         <li>Add <C>{'<div class="p-6 bg-teal-500 text-white rounded-xl">Works</div>'}</C> to a page.</li>
         <li>You should see a teal box with white text and rounded corners.</li>
         <li>Terminal check: <C>npx sx-classes info p-6</C> prints the CSS for that class.</li>
-        <li>CDN check: in browser DevTools open Elements and look for a <C>{'<style data-sx-classes>'}</C> tag in <C>{'<head>'}</C>.</li>
+        <li>CDN check: in browser DevTools open Elements and look for a <C>{'<style data-stiknex-classes>'}</C> tag in <C>{'<head>'}</C>.</li>
       </OL>
 
       <H2>10. Update and uninstall</H2>
-      <Code lang="bash" code={`npm i sx-classes@latest     # update
-npm rm sx-classes           # remove, then delete the plugin line and the @import line`} />
+      <Code lang="bash" code={`npm i stiknex-classes@latest     # update
+npm rm stiknex-classes           # remove, then delete the plugin line and the @import line`} />
       <P>With the CDN there is nothing to update: you always get the current engine.</P>
 
       <H2>11. Security policy (CSP)</H2>
@@ -403,7 +403,7 @@ npm rm sx-classes           # remove, then delete the plugin line and the @impor
       <H2>12. Troubleshooting</H2>
       <Table head={['Problem', 'Fix']} rows={[
         ['Nothing is styled (CDN)', 'Open DevTools → Network: sx-classes.js must load (200). Then look for the /class-api/css request. Blocked? Check your CSP and ad blockers.'],
-        ['Nothing is styled (Vite)', 'Check that @import "sx-classes" is in a CSS file that your app really imports, and that sx() is listed in plugins.'],
+        ['Nothing is styled (Vite)', 'Check that @import "stiknex-classes" is in a CSS file that your app really imports, and that sx() is listed in plugins.'],
         ['One class does nothing', 'Run npx sx-classes info <class>. “not a valid class” means a typo or an unsupported name.'],
         ['A class built in code is missing', 'Write the full name in source, or add it to the plugin option include.'],
         ['calc() or grid-cols-[…] is ignored', 'Use underscores instead of spaces: h-[calc(100vh_-_4rem)].'],
@@ -439,8 +439,8 @@ function Frameworks() {
   return (
     <Page eyebrow="Guides" title="Frameworks">
       <H2>React / Next.js / Vue / Svelte / Angular</H2>
-      <Code tabs={[{ label: 'index.css', lang: 'css', code: '@import "sx-classes";' }, { label: 'JSX', lang: 'jsx', code: '<div className="flex gap-4 p-6" />' }, { label: 'Vue', lang: 'html', code: '<div class="flex gap-4 p-6"></div>' }]} />
-      <Callout>Class names are plain (flex, p-4). If the page already loads Tailwind or Bootstrap, use only one of them per page, or put sx-classes inside its own container.</Callout>
+      <Code tabs={[{ label: 'index.css', lang: 'css', code: '@import "stiknex-classes";' }, { label: 'JSX', lang: 'jsx', code: '<div className="flex gap-4 p-6" />' }, { label: 'Vue', lang: 'html', code: '<div class="flex gap-4 p-6"></div>' }]} />
+      <Callout>Class names are plain (flex, p-4). If the page already loads Tailwind or Bootstrap, use only one of them per page, or put stiknex-classes inside its own container.</Callout>
     </Page>
   );
 }
@@ -458,13 +458,13 @@ function Languages() {
 
 function Licensing() {
   return (
-    <Page eyebrow="Reference" title="Licensing" lead="Stiknex writes and owns the sx-classes code, naming scheme and generator.">
+    <Page eyebrow="Reference" title="Licensing" lead="Stiknex writes and owns the stiknex-classes code, naming scheme and generator.">
       <UL>
         <li>The CSS is generated by Stiknex’s own engine; no third-party stylesheet is copied.</li>
         <li>Property/value pairs such as <C>display: flex</C> are the CSS language itself — nobody owns them, and similar utility names exist in other libraries.</li>
         <li>The Stiknex code is released under the licence in the package (MIT by default) so users can use it freely.</li>
       </UL>
-      <Callout kind="warn" title="Honest note">No licence can stop other people from writing similar class names. What you do own: the code, the docs, the package and the sx-classes name.</Callout>
+      <Callout kind="warn" title="Honest note">No licence can stop other people from writing similar class names. What you do own: the code, the docs, the package and the stiknex-classes name.</Callout>
     </Page>
   );
 }
@@ -513,7 +513,7 @@ export default function ClassesApp() {
   const { pathname } = useLocation();
   const key = pathname.replace(/\/$/, '') || '/classes';
   useEffect(() => {
-    document.title = 'Stiknex CSS Classes (sx-classes) – Utility-first CSS Library, npm & CDN';
+    document.title = 'Stiknex CSS Classes (stiknex-classes) – Utility-first CSS Library, npm & CDN';
     const d = 'Utility CSS classes with plain names like flex, p-4, rounded-lg. Use with npm or CDN in any language.';
     let m = document.head.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); } m.content = d;
     let c = document.head.querySelector('link[rel="canonical"]'); if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); } c.href = `https://stiknex.site${key}`;

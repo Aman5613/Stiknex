@@ -1132,9 +1132,9 @@ export default function LandingPage() {
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {[
-              { to: '/icon', name: 'Icons', pkg: 'sx-icon', code: '<i class="sx sx-home"></i>', text: 'Thousands of SVG icons, brand logos and animated icons.' },
-              { to: '/fonts', name: 'Fonts', pkg: 'sx-fonts', code: '<p class="sx-inter-700">', text: 'Open-licence fonts as classes. Fast, cached, legal.' },
-              { to: '/classes', name: 'CSS Classes', pkg: 'sx-classes', code: '<div class="sx-flex sx-p-4">', text: 'Utility-first CSS with the sx- prefix, like Tailwind.' },
+              { to: '/icon', name: 'Icons', pkg: 'stiknex-icon', code: '<i class="sx sx-home"></i>', text: 'Thousands of SVG icons, brand logos and animated icons.' },
+              { to: '/fonts', name: 'Fonts', pkg: 'stiknex-fonts', code: '<p class="sx-inter-700">', text: 'Open-licence fonts as classes. Fast, cached, legal.' },
+              { to: '/classes', name: 'CSS Classes', pkg: 'stiknex-classes', code: '<div class="sx-flex sx-p-4">', text: 'Utility-first CSS with the sx- prefix, like Tailwind.' },
             ].map((c) => (
               <Link key={c.to} to={c.to} className={`group rounded-3xl p-7 border transition-all hover:-translate-y-1 hover:shadow-xl ${darkMode ? "bg-white/[0.03] border-[#1E293B] hover:border-[#FFA07A]" : "bg-white/70 border-[#EADFD5] hover:border-[#FFA07A]"}`}>
                 <p className="text-xs font-mono text-[#1D6A7D] dark:text-teal-400">npm i {c.pkg}</p>

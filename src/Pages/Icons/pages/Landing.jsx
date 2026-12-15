@@ -24,8 +24,8 @@ const FEATURES = [
 
 const USAGE = {
   CDN: `<link rel="stylesheet" href="${CDN}/stiknex.css">\n<script src="${CDN}/stiknex.js" defer></script>\n\n<i class="sx sx-home"></i>\n<i class="sx sx-github"></i>\n<i class="sx sx-react"></i>\n<sx-icon name="stroke:heart" size="32" color="crimson"></sx-icon>`,
-  npm: `npm i sx-icon\n\nnpx sx-icon add line:home stroke:heart --out src/icons --format tsx\nnpx sx-icon search "arrow left"`,
-  React: `import { Icon } from 'sx-icon/react';\n\nexport default () => (\n  <Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.5} />\n);`,
+  npm: `npm i stiknex-icon\n\nnpx sx-icon add line:home stroke:heart --out src/icons --format tsx\nnpx sx-icon search "arrow left"`,
+  React: `import { Icon } from 'stiknex-icon/react';\n\nexport default () => (\n  <Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.5} />\n);`,
   Image: `<img src="${CDN}/svg/line/home.svg?size=32&color=%23134E5E">\n<img src="${CDN}/png/brand/github.png?size=256">`,
 };
 

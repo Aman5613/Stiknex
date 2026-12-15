@@ -9,12 +9,12 @@ import { api } from './lib/api.js';
 import './icons.css';
 
 const META = {
-  '/icon': ['Stiknex Icons (sx-icon) – Free Icon & Logo CDN, npm Package and CSS Classes', 'Free open-source SVG icons, brand logos and animated icons. Use sx- CSS classes, npm or CDN in any language.'],
+  '/icon': ['Stiknex Icons (stiknex-icon) – Free Icon & Logo CDN, npm Package and CSS Classes', 'Free open-source SVG icons, brand logos and animated icons. Use sx- CSS classes, npm or CDN in any language.'],
   '/icon/icons': ['Search Free SVG Icons, Logos & Lottie Animations – Stiknex Icons', 'Find line, solid, 3D, brand and animated icons. Copy SVG, React, Vue, CSS or CDN code in one click.'],
   '/icon/collections': ['Icon Collections – Stiknex Icons', 'Browse icon collections with author and licence details.'],
-  '/icon/install': ['Install sx-icon – CDN, npm and Vite | Stiknex Icons', 'Install Stiknex Icons with a CDN link, npm i sx-icon or a Vite @import.'],
+  '/icon/install': ['Install stiknex-icon – CDN, npm and Vite | Stiknex Icons', 'Install Stiknex Icons with a CDN link, npm i stiknex-icon or a Vite @import.'],
   '/icon/usage': ['Using Icons – sx- classes, size, colour | Stiknex Icons', 'Use icons as simple CSS classes, web components or image URLs.'],
-  '/icon/frameworks': ['Icons for React, Vue, Angular, Svelte, Tailwind | Stiknex Icons', 'Framework guides for the sx-icon library.'],
+  '/icon/frameworks': ['Icons for React, Vue, Angular, Svelte, Tailwind | Stiknex Icons', 'Framework guides for the stiknex-icon library.'],
   '/icon/languages': ['Icons for PHP, Java, Python, C#, Ruby, Go, Solidity | Stiknex Icons', 'Use Stiknex Icons from any server-side language through CDN classes.'],
   '/icon/docs': ['Stiknex Icons Docs', 'Documentation for the Stiknex Icons library.'],
 };

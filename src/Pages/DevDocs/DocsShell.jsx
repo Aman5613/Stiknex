@@ -5,9 +5,9 @@ import { ArrowLeft, ArrowRight, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { useAppContext } from '../../context/AppContext.jsx';
 
 export const PRODUCTS = [
-  { id: 'icon', label: 'Icons', base: '/icon', pkg: 'sx-icon' },
-  { id: 'fonts', label: 'Fonts', base: '/fonts', pkg: 'sx-fonts' },
-  { id: 'classes', label: 'CSS Classes', base: '/classes', pkg: 'sx-classes' },
+  { id: 'icon', label: 'Icons', base: '/icon', pkg: 'stiknex-icon' },
+  { id: 'fonts', label: 'Fonts', base: '/fonts', pkg: 'stiknex-fonts' },
+  { id: 'classes', label: 'CSS Classes', base: '/classes', pkg: 'stiknex-classes' },
 ];
 
 function useToc(deps) {

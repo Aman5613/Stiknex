@@ -35,7 +35,7 @@ export function Intro() {
   const [stats, setStats] = useState(null);
   useEffect(() => { api.stats().then(setStats).catch(() => {}); }, []);
   return (
-    <Page eyebrow="sx-icon" title="Stiknex Icons"
+    <Page eyebrow="stiknex-icon" title="Stiknex Icons"
       lead="The complete guide to free, open-source SVG icons, brand logos and animated icons. Type a class like sx-home in any HTML, import one CSS line in Vite, or link the CDN: no build step needed, any language. Updated for version 1.1.0.">
       <form onSubmit={(e) => { e.preventDefault(); nav(`/icon/icons${q ? `?q=${encodeURIComponent(q)}` : ''}`); }} className="relative max-w-xl">
         <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -71,15 +71,15 @@ export function Intro() {
 <i class="sx sx-github" style="font-size:32px;color:#134E5E"></i>`} />
       <H3>2.2 npm package</H3>
       <Code tabs={[
-        { label: 'Install', lang: 'bash', code: 'npm i sx-icon' },
-        { label: 'main.js', lang: 'js', code: `import "sx-icon"; // auto-loads the icons used on the page and caches them locally` },
-        { label: 'index.css', lang: 'css', code: `@import "sx-icon";` },
+        { label: 'Install', lang: 'bash', code: 'npm i stiknex-icon' },
+        { label: 'main.js', lang: 'js', code: `import "stiknex-icon"; // auto-loads the icons used on the page and caches them locally` },
+        { label: 'index.css', lang: 'css', code: `@import "stiknex-icon";` },
         { label: 'Use', lang: 'jsx', code: `<i className="sx sx-home sx-lg"></i>` },
       ]} />
       <H3>2.3 Vite plugin: zero runtime, fully offline</H3>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import stiknexIcons from "sx-icon/vite";\n\nexport default { plugins: [stiknexIcons()] };` },
-        { label: 'index.css', lang: 'css', code: `@import "sx-icon";` },
+        { label: 'vite.config.js', lang: 'js', code: `import stiknexIcons from "stiknex-icon/vite";\n\nexport default { plugins: [stiknexIcons()] };` },
+        { label: 'index.css', lang: 'css', code: `@import "stiknex-icon";` },
       ]} />
       <P>At build time the plugin finds every <C>sx-*</C> class in your source and inlines only those icons into your CSS. The result is cached in <C>node_modules</C>, so later builds work offline.</P>
       <H3>2.4 CLI: copy icons into your project</H3>
@@ -121,7 +121,7 @@ npx sx-icon add line:home stroke:heart brand:github --out src/icons --format tsx
       <Code lang="html" code={`<link rel="stylesheet" href="${CDN}/css/bundle.css?icons=home,heart,github">`} />
 
       <H2>6. JavaScript API</H2>
-      <Code lang="js" code={`import Stiknex from "sx-icon";
+      <Code lang="js" code={`import Stiknex from "stiknex-icon";
 
 const svg = await Stiknex.getSvg("line:home", { size: 48, color: "#e11d48" });
 document.body.insertAdjacentHTML("beforeend", svg);
@@ -145,7 +145,7 @@ console.log(items.map((i) => i.id));`} />
       <Code lang="html" code={`<button class="btn"><i class="sx sx-download"></i> Download</button>`} />
       <H3>Animated like button</H3>
       <Code lang="html" code={`<button aria-label="Like"><i class="sx sx-heart sx-anim-beat" style="color:#e11d48"></i></button>`} />
-      <H3>With Tailwind or sx-classes</H3>
+      <H3>With Tailwind or stiknex-classes</H3>
       <Code lang="html" code={`<i class="sx sx-home text-2xl text-indigo-600 hover:text-indigo-500"></i>`} />
       <H3>Add an icon inside JavaScript</H3>
       <Code lang="js" code={`const i = document.createElement("i");
@@ -236,34 +236,34 @@ export function Install() {
       <H2>5. Method C: npm runtime</H2>
       <OL>
         <li>Install the package.</li>
-        <li>Add <C>{'@import "sx-icon";'}</C> to your main CSS file (the base <C>.sx</C> styles).</li>
-        <li>Add <C>{'import "sx-icon";'}</C> to your main JavaScript file (the runtime that loads the icons).</li>
+        <li>Add <C>{'@import "stiknex-icon";'}</C> to your main CSS file (the base <C>.sx</C> styles).</li>
+        <li>Add <C>{'import "stiknex-icon";'}</C> to your main JavaScript file (the runtime that loads the icons).</li>
         <li>Use the classes in any component.</li>
       </OL>
       <Code tabs={[
-        { label: 'npm', lang: 'bash', code: 'npm i sx-icon' },
-        { label: 'pnpm', lang: 'bash', code: 'pnpm add sx-icon' },
-        { label: 'yarn', lang: 'bash', code: 'yarn add sx-icon' },
-        { label: 'bun', lang: 'bash', code: 'bun add sx-icon' },
+        { label: 'npm', lang: 'bash', code: 'npm i stiknex-icon' },
+        { label: 'pnpm', lang: 'bash', code: 'pnpm add stiknex-icon' },
+        { label: 'yarn', lang: 'bash', code: 'yarn add stiknex-icon' },
+        { label: 'bun', lang: 'bash', code: 'bun add stiknex-icon' },
       ]} />
       <Code tabs={[
-        { label: 'src/index.css', lang: 'css', code: `@import "sx-icon";` },
-        { label: 'src/main.jsx', lang: 'jsx', code: `import 'sx-icon';\nimport './index.css';` },
+        { label: 'src/index.css', lang: 'css', code: `@import "stiknex-icon";` },
+        { label: 'src/main.jsx', lang: 'jsx', code: `import 'stiknex-icon';\nimport './index.css';` },
         { label: 'Component', lang: 'jsx', code: `export default () => <i className="sx sx-home sx-lg" />;` },
       ]} />
-      <Callout>Your bundler does not understand <C>{'@import "sx-icon"'}</C>? Import the file directly: <C>{"import 'sx-icon/stiknex.css';"}</C>.</Callout>
+      <Callout>Your bundler does not understand <C>{'@import "stiknex-icon"'}</C>? Import the file directly: <C>{"import 'stiknex-icon/stiknex.css';"}</C>.</Callout>
 
       <H2>6. Method D: Vite plugin (zero runtime)</H2>
       <OL>
         <li>Install the package (Method C, step 1).</li>
         <li>Add the plugin to <C>vite.config.js</C>.</li>
-        <li>Put <C>{'@import "sx-icon";'}</C> in your main CSS file and make sure your app imports it.</li>
-        <li>Use <C>sx-*</C> classes in your components. You do not need <C>{'import "sx-icon"'}</C> any more.</li>
+        <li>Put <C>{'@import "stiknex-icon";'}</C> in your main CSS file and make sure your app imports it.</li>
+        <li>Use <C>sx-*</C> classes in your components. You do not need <C>{'import "stiknex-icon"'}</C> any more.</li>
         <li>Run <C>npm run build</C>. The plugin scans your source and puts only the icons you used into the CSS.</li>
       </OL>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport sxIcon from 'sx-icon/vite';\n\nexport default defineConfig({ plugins: [sxIcon()] });` },
-        { label: 'src/index.css', lang: 'css', code: `@import "sx-icon";` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport sxIcon from 'stiknex-icon/vite';\n\nexport default defineConfig({ plugins: [sxIcon()] });` },
+        { label: 'src/index.css', lang: 'css', code: `@import "stiknex-icon";` },
       ]} />
       <Table head={['Option', 'Meaning']} rows={[
         ['include', 'Icon names to always include, for example icons whose class is built at run time: include: ["home", "heart"].'],
@@ -300,63 +300,63 @@ npx sx-icon add line:home stroke:heart brand:github --out src/icons --format tsx
       <H2>9. Framework walkthroughs</H2>
       <H3>React (Vite)</H3>
       <Code tabs={[
-        { label: 'Create', lang: 'bash', code: `npm create vite@latest my-app -- --template react\ncd my-app\nnpm i\nnpm i sx-icon` },
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sxIcon from 'sx-icon/vite';\n\nexport default defineConfig({ plugins: [react(), sxIcon()] });` },
-        { label: 'src/index.css', lang: 'css', code: `@import "sx-icon";` },
+        { label: 'Create', lang: 'bash', code: `npm create vite@latest my-app -- --template react\ncd my-app\nnpm i\nnpm i stiknex-icon` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sxIcon from 'stiknex-icon/vite';\n\nexport default defineConfig({ plugins: [react(), sxIcon()] });` },
+        { label: 'src/index.css', lang: 'css', code: `@import "stiknex-icon";` },
         { label: 'src/App.jsx', lang: 'jsx', code: `export default function App() {\n  return <button><i className="sx sx-home" /> Home</button>;\n}` },
-        { label: 'React component', lang: 'jsx', code: `import { Icon } from 'sx-icon/react';\n\n<Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.5} />` },
+        { label: 'React component', lang: 'jsx', code: `import { Icon } from 'stiknex-icon/react';\n\n<Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.5} />` },
       ]} />
       <H3>Next.js (App Router)</H3>
       <Code tabs={[
-        { label: 'Install', lang: 'bash', code: 'npm i sx-icon' },
-        { label: 'app/sx-icon-loader.jsx', lang: 'jsx', code: `'use client';\nimport 'sx-icon';\n\nexport default function SxIconLoader() {\n  return null;\n}` },
-        { label: 'app/layout.jsx', lang: 'jsx', code: `import 'sx-icon/stiknex.css';\nimport SxIconLoader from './sx-icon-loader';\n\nexport default function RootLayout({ children }) {\n  return (\n    <html lang="en">\n      <body><SxIconLoader />{children}</body>\n    </html>\n  );\n}` },
+        { label: 'Install', lang: 'bash', code: 'npm i stiknex-icon' },
+        { label: 'app/sx-icon-loader.jsx', lang: 'jsx', code: `'use client';\nimport 'stiknex-icon';\n\nexport default function SxIconLoader() {\n  return null;\n}` },
+        { label: 'app/layout.jsx', lang: 'jsx', code: `import 'stiknex-icon/stiknex.css';\nimport SxIconLoader from './sx-icon-loader';\n\nexport default function RootLayout({ children }) {\n  return (\n    <html lang="en">\n      <body><SxIconLoader />{children}</body>\n    </html>\n  );\n}` },
       ]} />
       <H3>Next.js (Pages Router)</H3>
       <Code lang="jsx" code={`// pages/_app.js
-import 'sx-icon/stiknex.css';
-import 'sx-icon';
+import 'stiknex-icon/stiknex.css';
+import 'stiknex-icon';
 
 export default function App({ Component, pageProps }) {
   return <Component {...pageProps} />;
 }`} />
       <H3>Vue 3 (Vite)</H3>
       <Code tabs={[
-        { label: 'src/main.js', lang: 'js', code: `import { createApp } from 'vue';\nimport App from './App.vue';\nimport 'sx-icon';\nimport 'sx-icon/stiknex.css';\n\ncreateApp(App).mount('#app');` },
+        { label: 'src/main.js', lang: 'js', code: `import { createApp } from 'vue';\nimport App from './App.vue';\nimport 'stiknex-icon';\nimport 'stiknex-icon/stiknex.css';\n\ncreateApp(App).mount('#app');` },
         { label: 'App.vue', lang: 'html', code: `<template><i class="sx sx-github sx-2x"></i></template>` },
       ]} />
       <H3>Nuxt 3</H3>
       <Code tabs={[
-        { label: 'nuxt.config.ts', lang: 'ts', code: `export default defineNuxtConfig({\n  css: ['sx-icon/stiknex.css'],\n});` },
-        { label: 'plugins/sx-icon.client.js', lang: 'js', code: `import 'sx-icon';\n\nexport default defineNuxtPlugin(() => {});` },
+        { label: 'nuxt.config.ts', lang: 'ts', code: `export default defineNuxtConfig({\n  css: ['stiknex-icon/stiknex.css'],\n});` },
+        { label: 'plugins/sx-icon.client.js', lang: 'js', code: `import 'stiknex-icon';\n\nexport default defineNuxtPlugin(() => {});` },
       ]} />
       <H3>Angular</H3>
       <Code tabs={[
-        { label: 'Install', lang: 'bash', code: 'npm i sx-icon' },
-        { label: 'angular.json', lang: 'json', code: `"styles": ["node_modules/sx-icon/stiknex.css", "src/styles.css"]` },
-        { label: 'src/main.ts', lang: 'ts', code: `import 'sx-icon';` },
+        { label: 'Install', lang: 'bash', code: 'npm i stiknex-icon' },
+        { label: 'angular.json', lang: 'json', code: `"styles": ["node_modules/stiknex-icon/stiknex.css", "src/styles.css"]` },
+        { label: 'src/main.ts', lang: 'ts', code: `import 'stiknex-icon';` },
         { label: 'Template', lang: 'html', code: `<i class="sx sx-home"></i>` },
       ]} />
       <H3>SvelteKit</H3>
       <Code lang="html" code={`<!-- src/routes/+layout.svelte -->
 <script>
-  import 'sx-icon';
-  import 'sx-icon/stiknex.css';
+  import 'stiknex-icon';
+  import 'stiknex-icon/stiknex.css';
 </script>
 
 <slot />`} />
       <H3>Astro</H3>
       <Code lang="html" code={`---
 // src/layouts/Layout.astro
-import 'sx-icon/stiknex.css';
+import 'stiknex-icon/stiknex.css';
 ---
 <slot />
 <script>
-  import 'sx-icon';
+  import 'stiknex-icon';
 </script>`} />
       <H3>Tailwind CSS v4</H3>
       <Code tabs={[
-        { label: 'index.css', lang: 'css', code: `@import "tailwindcss";\n@import "sx-icon";` },
+        { label: 'index.css', lang: 'css', code: `@import "tailwindcss";\n@import "stiknex-icon";` },
         { label: 'HTML', lang: 'html', code: `<i class="sx sx-home text-2xl text-indigo-600"></i>` },
       ]} />
       <H3>Laravel, WordPress and other server-rendered sites</H3>
@@ -371,8 +371,8 @@ import 'sx-icon/stiknex.css';
       </OL>
 
       <H2>11. Update and uninstall</H2>
-      <Code lang="bash" code={`npm i sx-icon@latest     # update
-npm rm sx-icon           # remove, then delete the plugin line, import "sx-icon" and the @import line`} />
+      <Code lang="bash" code={`npm i stiknex-icon@latest     # update
+npm rm stiknex-icon           # remove, then delete the plugin line, import "stiknex-icon" and the @import line`} />
       <P>With the CDN there is nothing to update. Files created with the CLI (Method E) stay in your project until you delete them.</P>
 
       <H2>12. Security policy (CSP)</H2>
@@ -384,7 +384,7 @@ npm rm sx-icon           # remove, then delete the plugin line, import "sx-icon"
         ['Wrong icon appears', 'Use the long form sx-<set>-<name>, shown in the drawer on the icon page.'],
         ['Icon missing only in production (Vite)', 'The plugin cannot see class names built in code. Write the full name in source or use the include option.'],
         ['Icon added by JavaScript is empty', 'It is detected automatically. If it is inside a shadow root, call Stiknex.scan(root).'],
-        ['Next.js: icons do not appear', 'Import sx-icon inside a client component (use client) and import stiknex.css in the layout, as shown above.'],
+        ['Next.js: icons do not appear', 'Import stiknex-icon inside a client component (use client) and import stiknex.css in the layout, as shown above.'],
         ['Blocked by CSP', 'Allow https://stiknex.site and data: images (see section 12).'],
         ['Build fails offline (Vite plugin)', 'The first build needs internet. After that, icons come from the cache in node_modules.'],
       ]} />
@@ -426,20 +426,20 @@ export function Frameworks() {
     <Page eyebrow="Guides" title="Frameworks" lead="Every framework uses the same class. Pick yours for the exact wiring.">
       <H2>React / Next.js</H2>
       <Code tabs={[
-        { label: 'Class', lang: 'jsx', code: `// app/globals.css  ->  @import "sx-icon";\nexport default () => <i className="sx sx-home" />;` },
-        { label: 'Component', lang: 'jsx', code: `import { Icon } from 'sx-icon/react';\n<Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.5} />` },
+        { label: 'Class', lang: 'jsx', code: `// app/globals.css  ->  @import "stiknex-icon";\nexport default () => <i className="sx sx-home" />;` },
+        { label: 'Component', lang: 'jsx', code: `import { Icon } from 'stiknex-icon/react';\n<Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.5} />` },
       ]} />
       <H2>Vue / Nuxt</H2>
-      <Code lang="vue" code={`<template><i class="sx sx-home" /></template>\n<!-- main.css -> @import "sx-icon"; -->`} />
+      <Code lang="vue" code={`<template><i class="sx sx-home" /></template>\n<!-- main.css -> @import "stiknex-icon"; -->`} />
       <H2>Angular</H2>
       <Code tabs={[
-        { label: 'styles.css', lang: 'css', code: `@import "sx-icon/stiknex.css";` },
+        { label: 'styles.css', lang: 'css', code: `@import "stiknex-icon/stiknex.css";` },
         { label: 'component', lang: 'html', code: `<i class="sx sx-home"></i>` },
       ]} />
       <H2>Svelte / SvelteKit / Astro</H2>
       <Code lang="html" code={`<i class="sx sx-home"></i>`} />
       <H2>Tailwind CSS</H2>
-      <P>Use them together: Tailwind utilities style the icon, <C>sx-icon</C> draws it.</P>
+      <P>Use them together: Tailwind utilities style the icon, <C>stiknex-icon</C> draws it.</P>
       <Code lang="html" code={`<i class="sx sx-heart text-2xl text-rose-600 hover:text-rose-500"></i>`} />
     </Page>
   );
@@ -460,7 +460,7 @@ export function Languages() {
         ['Node / Express (EJS, Pug)', 'html', `<%- include('head') %>\n<i class="sx sx-home"></i>`],
         ['Solidity — on-chain SVG / dApp front-end', 'solidity', `// dApp front-end is plain HTML + ethers.js — use the CDN lines above.\n// For on-chain SVG, fetch the SVG once and store the string:\n//   ${CDN}/svg/line/home.svg\nstring constant ICON = '<svg xmlns="http://www.w3.org/2000/svg" ...>...</svg>';`],
       ].map(([t, lang, code]) => (<div key={t}><H2>{t}</H2><Code lang={lang} code={code} /></div>))}
-      <Callout title="Full guide">Download the per-language DOCX guide from the package: <C>node_modules/sx-icon/Stiknex-Icons-Guide.docx</C>.</Callout>
+      <Callout title="Full guide">Download the per-language DOCX guide from the package: <C>node_modules/stiknex-icon/Stiknex-Icons-Guide.docx</C>.</Callout>
     </Page>
   );
 }
@@ -473,7 +473,7 @@ export function ApiRef() {
       <H2>CLI</H2>
       <Code lang="bash" code={`npx sx-icon add line:home brand:github --out src/icons --format tsx\nnpx sx-icon search "arrow left" --set line\nnpx sx-icon sets`} />
       <H2>JavaScript</H2>
-      <Code lang="js" code={`import Stiknex from 'sx-icon';\nStiknex.configure({ cdn: '${CDN}' });\nconst svg = await Stiknex.getSvg('line:home', { size: 24 });\nconst { items } = await Stiknex.search('arrow left', { set: 'line' });`} />
+      <Code lang="js" code={`import Stiknex from 'stiknex-icon';\nStiknex.configure({ cdn: '${CDN}' });\nconst svg = await Stiknex.getSvg('line:home', { size: 24 });\nconst { items } = await Stiknex.search('arrow left', { set: 'line' });`} />
     </Page>
   );
 }

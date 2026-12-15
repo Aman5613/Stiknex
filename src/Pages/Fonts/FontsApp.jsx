@@ -26,9 +26,9 @@ const OL = ({ children }) => <ol className="list-decimal pl-6 space-y-1.5 text-[
 
 function Intro() {
   return (
-    <Page eyebrow="sx-fonts" title="Stiknex Fonts" lead="The complete guide to free open-licence fonts as simple classes. Write sx-inter-700 and the font loads, from npm, from the CDN or from your own server. Version 1.0.0.">
-      <H2>1. What is sx-fonts?</H2>
-      <P>sx-fonts is a free font library made of open-licence fonts (SIL OFL 1.1, Apache 2.0, MIT, CC0). You do not write <C>@font-face</C> rules: you put a class on an element and the font is loaded for you.</P>
+    <Page eyebrow="stiknex-fonts" title="Stiknex Fonts" lead="The complete guide to free open-licence fonts as simple classes. Write sx-inter-700 and the font loads, from npm, from the CDN or from your own server. Version 1.0.0.">
+      <H2>1. What is stiknex-fonts?</H2>
+      <P>stiknex-fonts is a free font library made of open-licence fonts (SIL OFL 1.1, Apache 2.0, MIT, CC0). You do not write <C>@font-face</C> rules: you put a class on an element and the font is loaded for you.</P>
       <UL>
         <li><b>One class format:</b> <C>{'sx-<family>-<weight>[-italic]'}</C>. Examples: <C>sx-inter-700</C>, <C>sx-playfair-display-400</C>, <C>sx-roboto-400-italic</C>. Multi-word names use hyphens.</li>
         <li><b>Only what you use is downloaded.</b> Fonts are WOFF2 with <C>font-display: swap</C>.</li>
@@ -50,14 +50,14 @@ function Intro() {
 <p class="sx-inter-400">Hello</p>`} />
       <H3>2.3 npm package</H3>
       <Code tabs={[
-        { label: 'Install', lang: 'bash', code: 'npm i sx-fonts' },
-        { label: 'index.css', lang: 'css', code: `@import "sx-fonts";` },
-        { label: 'main.js', lang: 'js', code: `import { start } from 'sx-fonts';\nstart(); // loads fonts for the sx- classes found on the page, also ones added later` },
+        { label: 'Install', lang: 'bash', code: 'npm i stiknex-fonts' },
+        { label: 'index.css', lang: 'css', code: `@import "stiknex-fonts";` },
+        { label: 'main.js', lang: 'js', code: `import { start } from 'stiknex-fonts';\nstart(); // loads fonts for the sx- classes found on the page, also ones added later` },
       ]} />
       <H3>2.4 Vite plugin (recommended for apps)</H3>
       <P>Puts only the fonts you use into your CSS. With <C>selfHost: true</C> it also copies the WOFF2 files into your own project, so no third-party host is needed.</P>
       <Code lang="js" code={`// vite.config.js
-import sxFonts from 'sx-fonts/vite';
+import sxFonts from 'stiknex-fonts/vite';
 
 export default { plugins: [sxFonts({ selfHost: true })] };`} />
       <H3>2.5 CLI: download the files into your project</H3>
@@ -86,7 +86,7 @@ npx sx-fonts add inter poppins --weights 400,700 --italic --out public/fonts --p
 <p class="sx-inter-400">Paragraph</p>
 <em class="sx-roboto-400-italic">Italic</em>
 <code class="sx-jetbrains-mono-500">code()</code>`} />
-      <P>It combines freely with other CSS, including Tailwind or <Link to="/classes" className="underline">sx-classes</Link>:</P>
+      <P>It combines freely with other CSS, including Tailwind or <Link to="/classes" className="underline">stiknex-classes</Link>:</P>
       <Code lang="html" code={`<p class="sx-inter-500 text-lg text-slate-700">Mix with any CSS framework</p>`} />
       <P>In your own stylesheet you can use the family name once the font has loaded:</P>
       <Code lang="css" code={`h1 { font-family: "Playfair Display", serif; font-weight: 700; }`} />
@@ -107,7 +107,7 @@ npx sx-fonts add inter poppins --weights 400,700 --italic --out public/fonts --p
 
       <H2>8. Licences and legal</H2>
       <UL>
-        <li>The code of sx-fonts (runtime, plugin, CLI) is MIT, by Stiknex.</li>
+        <li>The code of stiknex-fonts (runtime, plugin, CLI) is MIT, by Stiknex.</li>
         <li>Font files keep their original open licence and copyright holders (list on the <Link to="/fonts/licenses" className="underline">Licences</Link> page and in <C>FONT-LICENSES.txt</C>).</li>
         <li>Fonts are not renamed, so OFL Reserved Font Names are respected.</li>
         <li>Only fonts whose licence allows redistribution are hosted. “Free for commercial use” fonts that do not allow redistribution are never re-hosted.</li>
@@ -137,7 +137,7 @@ npx sx-fonts add inter poppins --weights 400,700 --italic --out public/fonts --p
 
 function Install() {
   return (
-    <Page eyebrow="Getting started" title="Installation" lead="Six ways to install sx-fonts, from two lines of HTML to fully self-hosted files. Pick one method, follow its steps, then run the checklist at the end.">
+    <Page eyebrow="Getting started" title="Installation" lead="Six ways to install stiknex-fonts, from two lines of HTML to fully self-hosted files. Pick one method, follow its steps, then run the checklist at the end.">
       <H2>1. Before you start</H2>
       <Table head={['Method', 'You need']} rows={[
         ['CDN', 'Nothing to install. Any HTML page and an internet connection on the first visit.'],
@@ -186,34 +186,34 @@ function Install() {
       <H2>5. Method C: npm runtime</H2>
       <OL>
         <li>Install the package.</li>
-        <li>Add <C>{'@import "sx-fonts";'}</C> to your main CSS file (small base styles).</li>
+        <li>Add <C>{'@import "stiknex-fonts";'}</C> to your main CSS file (small base styles).</li>
         <li>In your main JavaScript file call <C>start()</C>. It loads the fonts for the classes found on the page, also ones added later. On the server it does nothing, so it is safe in Next.js and Nuxt.</li>
         <li>Use the classes.</li>
       </OL>
       <Code tabs={[
-        { label: 'npm', lang: 'bash', code: 'npm i sx-fonts' },
-        { label: 'pnpm', lang: 'bash', code: 'pnpm add sx-fonts' },
-        { label: 'yarn', lang: 'bash', code: 'yarn add sx-fonts' },
-        { label: 'bun', lang: 'bash', code: 'bun add sx-fonts' },
+        { label: 'npm', lang: 'bash', code: 'npm i stiknex-fonts' },
+        { label: 'pnpm', lang: 'bash', code: 'pnpm add stiknex-fonts' },
+        { label: 'yarn', lang: 'bash', code: 'yarn add stiknex-fonts' },
+        { label: 'bun', lang: 'bash', code: 'bun add stiknex-fonts' },
       ]} />
       <Code tabs={[
-        { label: 'src/index.css', lang: 'css', code: `@import "sx-fonts";` },
-        { label: 'src/main.js', lang: 'js', code: `import { start } from 'sx-fonts';\n\nstart();` },
+        { label: 'src/index.css', lang: 'css', code: `@import "stiknex-fonts";` },
+        { label: 'src/main.js', lang: 'js', code: `import { start } from 'stiknex-fonts';\n\nstart();` },
         { label: 'Component', lang: 'jsx', code: `<h1 className="sx-poppins-700">Hello</h1>` },
       ]} />
-      <Callout kind="warn" title="CSS import alone loads no fonts">Without the Vite plugin, <C>{'@import "sx-fonts"'}</C> only adds small base styles. The font files come from <C>start()</C> (this method), the Vite plugin (D, E) or the CLI (F).</Callout>
+      <Callout kind="warn" title="CSS import alone loads no fonts">Without the Vite plugin, <C>{'@import "stiknex-fonts"'}</C> only adds small base styles. The font files come from <C>start()</C> (this method), the Vite plugin (D, E) or the CLI (F).</Callout>
 
       <H2>6. Method D: Vite plugin</H2>
       <OL>
         <li>Install the package (Method C, step 1).</li>
         <li>Add the plugin to <C>vite.config.js</C>.</li>
-        <li>Put <C>{'@import "sx-fonts";'}</C> in your main CSS file and make sure your app imports that file.</li>
+        <li>Put <C>{'@import "stiknex-fonts";'}</C> in your main CSS file and make sure your app imports that file.</li>
         <li>Use font classes in your components and run <C>npm run dev</C>.</li>
         <li>Run <C>npm run build</C>. The plugin finds every font class in your source and writes only those <C>@font-face</C> rules into your CSS.</li>
       </OL>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport sxFonts from 'sx-fonts/vite';\n\nexport default defineConfig({ plugins: [sxFonts()] });` },
-        { label: 'src/index.css', lang: 'css', code: `@import "sx-fonts";` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport sxFonts from 'stiknex-fonts/vite';\n\nexport default defineConfig({ plugins: [sxFonts()] });` },
+        { label: 'src/index.css', lang: 'css', code: `@import "stiknex-fonts";` },
       ]} />
       <Table head={['Option', 'Default', 'Meaning']} rows={[
         ['selfHost', 'false', 'true copies the WOFF2 files into your project and points the CSS at them (Method E).'],
@@ -234,7 +234,7 @@ function Install() {
       </OL>
       <Code lang="js" code={`// vite.config.js
 import { defineConfig } from 'vite';
-import sxFonts from 'sx-fonts/vite';
+import sxFonts from 'stiknex-fonts/vite';
 
 export default defineConfig({
   plugins: [sxFonts({ selfHost: true, outDir: 'public/fonts/sx-fonts', publicPath: '/fonts/sx-fonts' })],
@@ -265,14 +265,14 @@ npx sx-fonts add inter poppins --weights 400,700 --italic --out public/fonts --p
       <H2>9. Framework walkthroughs</H2>
       <H3>React (Vite)</H3>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sxFonts from 'sx-fonts/vite';\n\nexport default defineConfig({ plugins: [react(), sxFonts({ selfHost: true })] });` },
-        { label: 'src/index.css', lang: 'css', code: `@import "sx-fonts";` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sxFonts from 'stiknex-fonts/vite';\n\nexport default defineConfig({ plugins: [react(), sxFonts({ selfHost: true })] });` },
+        { label: 'src/index.css', lang: 'css', code: `@import "stiknex-fonts";` },
         { label: 'src/App.jsx', lang: 'jsx', code: `export default function App() {\n  return <h1 className="sx-poppins-700">Hello</h1>;\n}` },
       ]} />
       <H3>Vue 3 (Vite)</H3>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport vue from '@vitejs/plugin-vue';\nimport sxFonts from 'sx-fonts/vite';\n\nexport default defineConfig({ plugins: [vue(), sxFonts()] });` },
-        { label: 'src/style.css', lang: 'css', code: `@import "sx-fonts";` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport vue from '@vitejs/plugin-vue';\nimport sxFonts from 'stiknex-fonts/vite';\n\nexport default defineConfig({ plugins: [vue(), sxFonts()] });` },
+        { label: 'src/style.css', lang: 'css', code: `@import "stiknex-fonts";` },
         { label: 'App.vue', lang: 'html', code: `<template><p class="sx-inter-400">Hello</p></template>` },
       ]} />
       <H3>Next.js</H3>
@@ -283,13 +283,13 @@ npx sx-fonts add inter poppins --weights 400,700 --italic --out public/fonts --p
       ]} />
       <P>Prefer the CDN runtime? Create a small client component and render it once in the layout:</P>
       <Code tabs={[
-        { label: 'app/sx-fonts-loader.jsx', lang: 'jsx', code: `'use client';\nimport 'sx-fonts/stiknex-fonts.css';\nimport { start } from 'sx-fonts';\n\nstart();\n\nexport default function SxFontsLoader() {\n  return null;\n}` },
+        { label: 'app/sx-fonts-loader.jsx', lang: 'jsx', code: `'use client';\nimport 'stiknex-fonts/stiknex-fonts.css';\nimport { start } from 'stiknex-fonts';\n\nstart();\n\nexport default function SxFontsLoader() {\n  return null;\n}` },
         { label: 'app/layout.jsx', lang: 'jsx', code: `import SxFontsLoader from './sx-fonts-loader';\n\nexport default function RootLayout({ children }) {\n  return <html lang="en"><body><SxFontsLoader />{children}</body></html>;\n}` },
       ]} />
       <H3>Nuxt 3</H3>
       <Code tabs={[
-        { label: 'nuxt.config.ts', lang: 'ts', code: `import sxFonts from 'sx-fonts/vite';\n\nexport default defineNuxtConfig({\n  css: ['~/assets/css/main.css'],\n  vite: { plugins: [sxFonts({ selfHost: true })] },\n});` },
-        { label: 'assets/css/main.css', lang: 'css', code: `@import "sx-fonts";` },
+        { label: 'nuxt.config.ts', lang: 'ts', code: `import sxFonts from 'stiknex-fonts/vite';\n\nexport default defineNuxtConfig({\n  css: ['~/assets/css/main.css'],\n  vite: { plugins: [sxFonts({ selfHost: true })] },\n});` },
+        { label: 'assets/css/main.css', lang: 'css', code: `@import "stiknex-fonts";` },
       ]} />
       <H3>Angular</H3>
       <Code tabs={[
@@ -300,16 +300,16 @@ npx sx-fonts add inter poppins --weights 400,700 --italic --out public/fonts --p
       <P>On Angular older than 18 use <C>--out src/assets/fonts --public /assets/fonts</C> and link <C>assets/fonts/fonts.css</C>.</P>
       <H3>SvelteKit and Astro</H3>
       <Code tabs={[
-        { label: 'SvelteKit', lang: 'js', code: `// vite.config.js\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport sxFonts from 'sx-fonts/vite';\n\nexport default { plugins: [sveltekit(), sxFonts({ selfHost: true })] };\n// src/app.css -> @import "sx-fonts";  (import it in +layout.svelte)` },
-        { label: 'Astro', lang: 'js', code: `// astro.config.mjs\nimport { defineConfig } from 'astro/config';\nimport sxFonts from 'sx-fonts/vite';\n\nexport default defineConfig({ vite: { plugins: [sxFonts({ selfHost: true })] } });\n// src/styles/global.css -> @import "sx-fonts";  (import it in your layout)` },
+        { label: 'SvelteKit', lang: 'js', code: `// vite.config.js\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport sxFonts from 'stiknex-fonts/vite';\n\nexport default { plugins: [sveltekit(), sxFonts({ selfHost: true })] };\n// src/app.css -> @import "stiknex-fonts";  (import it in +layout.svelte)` },
+        { label: 'Astro', lang: 'js', code: `// astro.config.mjs\nimport { defineConfig } from 'astro/config';\nimport sxFonts from 'stiknex-fonts/vite';\n\nexport default defineConfig({ vite: { plugins: [sxFonts({ selfHost: true })] } });\n// src/styles/global.css -> @import "stiknex-fonts";  (import it in your layout)` },
       ]} />
       <H3>Tailwind CSS</H3>
       <Code lang="html" code={`<p class="sx-inter-500 text-lg text-slate-700">Mix freely with Tailwind utilities</p>`} />
       <H3>WordPress</H3>
       <Code lang="php" code={`// functions.php
 add_action('wp_enqueue_scripts', function () {
-  wp_enqueue_style('sx-fonts', '${CDN}/stiknex-fonts.css');
-  wp_enqueue_script('sx-fonts', '${CDN}/stiknex-fonts.js', [], null, ['strategy' => 'defer']);
+  wp_enqueue_style('stiknex-fonts', '${CDN}/stiknex-fonts.css');
+  wp_enqueue_script('stiknex-fonts', '${CDN}/stiknex-fonts.js', [], null, ['strategy' => 'defer']);
 });`} />
       <H3>Mobile apps (Flutter, React Native, Swift)</H3>
       <P>Download the files with the CLI, then register them in the app. Convert to .ttf if your platform needs it.</P>
@@ -326,8 +326,8 @@ add_action('wp_enqueue_scripts', function () {
       </OL>
 
       <H2>11. Update and uninstall</H2>
-      <Code lang="bash" code={`npm i sx-fonts@latest     # update
-npm rm sx-fonts           # remove, then delete the plugin line, start() call and @import line`} />
+      <Code lang="bash" code={`npm i stiknex-fonts@latest     # update
+npm rm stiknex-fonts           # remove, then delete the plugin line, start() call and @import line`} />
       <P>Self-hosted files (Method E, F) are copies: delete the folder when you stop using them, or run the command again to refresh.</P>
 
       <H2>12. Security policy (CSP)</H2>
@@ -339,7 +339,7 @@ npm rm sx-fonts           # remove, then delete the plugin line, start() call an
       <H2>14. Troubleshooting</H2>
       <Table head={['Problem', 'Fix']} rows={[
         ['Font does not change', 'Use the exact class: sx-inter-700, not sx-inter-bold. Check the family exists with npx sx-fonts search inter.'],
-        ['npm import shows no font', 'Call start() from sx-fonts in your main JS file, or use the Vite plugin. The CSS import alone loads no fonts.'],
+        ['npm import shows no font', 'Call start() from stiknex-fonts in your main JS file, or use the Vite plugin. The CSS import alone loads no fonts.'],
         ['Works in dev, not in production', 'Check that your CSP allows stiknex.site, or switch to self-hosting.'],
         ['Flash of fallback font', 'Expected with font-display: swap. Self-host and add <link rel="preload" as="font" type="font/woff2" crossorigin> for your main font to reduce it.'],
         ['Self-hosted fonts give 404', 'Make sure publicPath / --public matches the folder you serve (public/fonts is served at /fonts).'],
@@ -370,7 +370,7 @@ function Frameworks() {
   return (
     <Page eyebrow="Guides" title="Frameworks">
       <H2>React / Next.js</H2>
-      <Code lang="jsx" code={`// index.css: @import "sx-fonts";\nexport default () => <h1 className="sx-poppins-700">Hello</h1>;`} />
+      <Code lang="jsx" code={`// index.css: @import "stiknex-fonts";\nexport default () => <h1 className="sx-poppins-700">Hello</h1>;`} />
       <H2>Vue / Nuxt / Angular / Svelte</H2>
       <Code lang="html" code={`<h1 class="sx-poppins-700">Hello</h1>`} />
       <H2>Tailwind CSS</H2>
@@ -530,7 +530,7 @@ function Browse() {
             <Code tabs={[
               { label: 'Class', lang: 'html', code: `<p class="sx-${sel.slug}-${sel.weights.includes(400) ? 400 : sel.weights[0]}">Hello</p>` },
               { label: 'CDN', lang: 'html', code: `<link rel="stylesheet" href="${CDN}/css?c=${sel.weights.map((w) => `sx-${sel.slug}-${w}`).join(',')}">` },
-              { label: 'npm', lang: 'bash', code: `npm i sx-fonts\n# index.css\n@import "sx-fonts";\n# html\n<p class="sx-${sel.slug}-400">Hello</p>` },
+              { label: 'npm', lang: 'bash', code: `npm i stiknex-fonts\n# index.css\n@import "stiknex-fonts";\n# html\n<p class="sx-${sel.slug}-400">Hello</p>` },
             ]} />
             <p className="text-xs text-slate-500">Licence: <a className="underline" href={`${API}/licenses`}>{sel.license}</a>. Credit stays with the original author.</p>
           </div>
@@ -544,7 +544,7 @@ export default function FontsApp() {
   const { pathname } = useLocation();
   const key = pathname.replace(/\/$/, '') || '/fonts';
   useEffect(() => {
-    document.title = key === '/fonts/browse' ? 'Browse Free Open-Licence Fonts – Stiknex Fonts (sx-fonts)' : 'Stiknex Fonts (sx-fonts) – Free Font CDN, npm Package and CSS Classes';
+    document.title = key === '/fonts/browse' ? 'Browse Free Open-Licence Fonts – Stiknex Fonts (stiknex-fonts)' : 'Stiknex Fonts (stiknex-fonts) – Free Font CDN, npm Package and CSS Classes';
     const d = 'Open-licence fonts (OFL, Apache, MIT) as simple classes like sx-inter-700. Use with npm, CDN or any language.';
     let m = document.head.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); } m.content = d;
     let c = document.head.querySelector('link[rel="canonical"]'); if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); } c.href = `https://stiknex.site${key}`;
