@@ -57,7 +57,11 @@ function loadCollections() {
   try {
     locate = createRequire(import.meta.url)('@iconify/json').locate;
   } catch {
-    locate = createRequire(new URL('../../../../../scripts/icons/package.json', import.meta.url))('@iconify/json').locate;
+    try {
+      locate = createRequire(new URL('../../../../../scripts/icons/package.json', import.meta.url))('@iconify/json').locate;
+    } catch {
+      return (collections = {});
+    }
   }
   const root = path.dirname(path.dirname(locate('lucide')));
   collections = JSON.parse(fs.readFileSync(path.join(root, 'collections.json'), 'utf8'));
