@@ -96,7 +96,7 @@ export default function DocsShell({ product, nav, status, wide = false, children
       <header className="sticky top-0 z-50 border-b backdrop-blur-md bg-[#FAF7F2]/90 border-[#EADFD5]/70 dark:bg-[#0B0F17]/90 dark:border-[#1E293B]/70">
         <div className="max-w-[90rem] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <button type="button" className="lg:hidden p-2 -ml-2 rounded-full text-slate-700 dark:text-slate-200" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="w-5 h-5" /></button>
+            <button type="button" className={`${wide ? '' : 'lg:hidden '}p-2 -ml-2 rounded-full text-slate-700 dark:text-slate-200`} aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="w-5 h-5" /></button>
             <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="Stiknex home">
               <img src="/logo.png" alt="Stiknex" width="32" height="32" className="w-8 h-8 object-contain" />
               <span className="text-xl font-black tracking-tight text-[#0F3944] dark:text-white">Stiknex</span>
@@ -137,8 +137,8 @@ export default function DocsShell({ product, nav, status, wide = false, children
       )}
 
       <div className="max-w-[90rem] mx-auto flex">
-        <aside className="hidden lg:block w-72 shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto py-8 pl-6 pr-4" aria-label="Documentation">{sidebar}</aside>
-        <main className="flex-1 min-w-0 px-4 sm:px-8 xl:px-12 py-8 lg:py-10">
+        {!wide && <aside className="hidden lg:block w-72 shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto py-8 pl-6 pr-4" aria-label="Documentation">{sidebar}</aside>}
+        <main className={`flex-1 min-w-0 px-4 sm:px-6 ${wide ? 'lg:px-8 py-6' : 'xl:px-12 py-8 lg:py-10'}`}>
           {status && (
             <div className="mb-6 rounded-2xl border border-[#FFA07A]/50 bg-[#FFA07A]/10 px-4 py-3 text-[13px] text-[#9a3412] dark:text-[#FFA07A]">{status}</div>
           )}

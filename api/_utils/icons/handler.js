@@ -17,10 +17,19 @@ export function restoreIconsUrl(req) {
 }
 
 export default async function iconsHandler(req, res) {
-  restoreIconsUrl(req);
-  const { app, ready } = await load();
-  await ready();
-  return app(req, res);
+  try {
+    restoreIconsUrl(req);
+    const { app, ready } = await load();
+    await ready();
+    await new Promise((resolve) => {
+      res.once('finish', resolve);
+      res.once('close', resolve);
+      app(req, res);
+    });
+  } catch (e) {
+    console.error('[iconsHandler]', e);
+    if (!res.headersSent) res.status(500).json({ ok: false, error: e?.message || 'Icons server error' });
+  }
 }
 
 export const isIconsRequest = (req) => {
