@@ -2642,7 +2642,7 @@ const Notebook = () => {
           onToggleZenMode={toggleZenMode}
           wordCount={wordCount}
           charCount={charCount}
-          saveState={effectiveSyncStatus === "offline" ? "offline" : effectiveSyncStatus === "syncing" ? "saving" : saveState}
+          saveState={effectiveSyncStatus === "offline" && saveState !== "saved" ? "offline" : saveState}
           text={text}
           setText={setText}
           textareaRef={editorRef}
@@ -3113,7 +3113,7 @@ const Notebook = () => {
           wordCount={wordCount}
           charCount={charCount}
           readingTime={readingTime}
-          saveState={effectiveSyncStatus === "offline" ? "offline" : effectiveSyncStatus === "syncing" ? "saving" : saveState}
+          saveState={effectiveSyncStatus === "offline" && saveState !== "saved" ? "offline" : saveState}
           editorRef={editorRef}
           text={text}
           setText={setText}

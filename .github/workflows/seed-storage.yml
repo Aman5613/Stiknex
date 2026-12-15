@@ -1,0 +1,30 @@
+name: Auto-Seed Storage Pool
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: stiknex-seed-storage
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run storage seeder
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: npm run seed

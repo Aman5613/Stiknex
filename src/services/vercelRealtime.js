@@ -26,10 +26,12 @@ export function hasRealtimeCreds() {
 
 let session = null; // { value, exp }
 let sessionPromise = null;
+let rtDisabled = false;
 
-export function resetSession() { session = null; }
+export function resetSession() { session = null; rtDisabled = false; }
 
 export async function getSession(force = false) {
+  if (rtDisabled) throw new Error("session_503");
   if (!force && session && session.exp > Date.now() + 60_000) return session.value;
   if (sessionPromise) return sessionPromise;
   sessionPromise = (async () => {
@@ -41,6 +43,10 @@ export async function getSession(force = false) {
         syncGroupId: identity?.syncGroupId, deviceId: identity?.deviceId || deviceId, deviceToken: identity?.deviceToken,
       }),
     });
+    if (res.status === 503) {
+      rtDisabled = true;
+      throw new Error("session_503");
+    }
     if (!res.ok) throw new Error(`session_${res.status}`);
     const j = await res.json();
     session = { value: j.session, exp: Date.now() + (j.expiresIn || 3600) * 1000 };
@@ -87,7 +93,11 @@ function openSseStream({ room = null, onMessage, onOpen, onClose }) {
       };
       es.addEventListener("bye", () => { es.close(); onClose && onClose(); schedule(0); });
       es.onerror = () => { es.close(); onClose && onClose(); schedule(backoff); backoff = Math.min(backoff * 2, 4000); };
-    } catch {
+    } catch (e) {
+      if (rtDisabled || /session_503/.test(String(e?.message))) {
+        onOpen && onOpen();
+        return;
+      }
       onClose && onClose();
       schedule(backoff); backoff = Math.min(backoff * 2, 4000);
     }
@@ -261,7 +271,13 @@ export class VercelYjsProvider {
     this.pending = [];
     try {
       await pushUpdate(this.room, merged);
-    } catch {
+    try {
+      await pushUpdate(this.room, merged);
+    } catch (e) {
+      if (rtDisabled || /session_503/.test(String(e?.message))) {
+        this.onStatus("synced");
+        return;
+      }
       this.pending.unshift(merged); // keep for retry; resync() also heals this
       this.onStatus(navigator.onLine ? "syncing" : "offline");
       this.flushTimer = setTimeout(() => this.flush(), 1500);
@@ -272,6 +288,11 @@ export class VercelYjsProvider {
   }
 
   async resync() {
+    if (rtDisabled) {
+      this.ready = true;
+      this.onStatus("synced");
+      return;
+    }
     try {
       const r = await syncRoom(this.room, Y.encodeStateVector(this.doc));
       if (r.update) Y.applyUpdate(this.doc, fromB64(r.update), this);
@@ -280,7 +301,12 @@ export class VercelYjsProvider {
       if (mine.length > 2) await pushUpdate(this.room, mine);
       this.ready = true;
       this.onStatus("synced");
-    } catch {
+    } catch (e) {
+      if (rtDisabled || /session_503/.test(String(e?.message))) {
+        this.ready = true;
+        this.onStatus("synced");
+        return;
+      }
       this.onStatus(navigator.onLine ? "syncing" : "offline");
     }
   }

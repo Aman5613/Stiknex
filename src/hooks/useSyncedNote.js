@@ -4,15 +4,19 @@ import { WebsocketProvider } from "y-websocket";
 import { IndexeddbPersistence } from "y-indexeddb";
 import { VercelYjsProvider, hasRealtimeCreds } from "../services/vercelRealtime";
 
+function isVercelHostUrl(u) {
+  return /\.vercel\.app(?:\/|$|:)/i.test(String(u || ""));
+}
+
 function deriveWsUrl() {
   const explicit = import.meta.env.VITE_WS_URL;
-  if (explicit) return explicit;
+  if (explicit && !isVercelHostUrl(explicit)) return explicit;
   if (typeof window === "undefined") return "";
   const host = window.location.hostname;
   if (host === "localhost" || host === "127.0.0.1") return "ws://localhost:5000/yjs";
-  // Same realtime server as socket.io: https://x -> wss://x/yjs
+  // Same realtime server as socket.io: https://x -> wss://x/yjs (skip Vercel hosts which don't support WebSockets)
   const sock = import.meta.env.VITE_SOCKET_URL;
-  if (sock && /^https?:\/\//i.test(sock) && !/localhost|127\.0\.0\.1/i.test(sock)) {
+  if (sock && /^https?:\/\//i.test(sock) && !/localhost|127\.0\.0\.1/i.test(sock) && !isVercelHostUrl(sock)) {
     return sock.replace(/^http/i, "ws").replace(/\/+$/, "") + "/yjs";
   }
   return "";

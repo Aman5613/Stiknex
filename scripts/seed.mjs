@@ -3,11 +3,12 @@
  *   npm run seed            run once now and exit
  *   (npm run dev starts this in the background automatically - set SEED=0 to disable)
  *
- * For every purpose that has a writable MongoDB node in Admin -> Storage and no data yet:
+ * For every purpose that has a writable MongoDB node in Admin -> Storage and is not yet complete:
  *   classes -> publishes the generated class catalogue (seconds, offline)
  *   icons   -> ingests the allowed Iconify sets, then rebuilds the search snapshot   (first run needs internet, installs scripts/icons deps)
  *   fonts   -> downloads the open-licence font catalogue, then uploads it            (first run needs internet, installs scripts/fonts deps)
- * Everything is resumable: if a database fills up it stops with a clear message; add a database in Admin -> Storage and run again.
+ * Everything is resumable: if a database fills up it stops with a clear message;
+ * as soon as a new database or more space is added in Admin -> Storage, seedWatch auto-resumes.
  */
 import 'dotenv/config';
 import fs from 'node:fs';
@@ -15,37 +16,85 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as pool from '../api/_utils/storage/pool.js';
+import { StorageJob } from '../api/_models/Storage.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const log = (m) => console.log(`[seed] ${m}`);
 const run = (cmd, args, cwd = root) => new Promise((res) => { const p = spawn(cmd, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' }); p.on('exit', (c) => res(c === 0)); p.on('error', () => res(false)); });
-const hasMongo = async (purpose) => (await pool.nodesFor(purpose, 'mongo')).some((n) => n.status === 'active' && !n.readOnly);
-const state = { running: false, failed: new Set() };
+const writableNodes = async (purpose) => (await pool.nodesFor(purpose, 'mongo')).filter((n) => n.status === 'active' && !n.readOnly && (!n.limitMB || (n.usedMB || 0) < n.limitMB));
+const hasMongo = async (purpose) => (await writableNodes(purpose)).length > 0;
+const state = { running: false, failed: new Set(), lastSig: '' };
+
+async function poolSignature() {
+  const all = await Promise.all(['classes', 'icons', 'fonts'].map((p) => writableNodes(p)));
+  return all.flat().map((n) => `${n._id}:${n.limitMB || 0}:${n.readOnly ? 1 : 0}:${n.status}`).sort().join('|');
+}
+
+async function isJobDone(id) {
+  try {
+    const job = await StorageJob.findById(id).lean();
+    return job?.state === 'done';
+  } catch { return false; }
+}
+
+async function markJob(id, jobState, message = '') {
+  try {
+    await StorageJob.findByIdAndUpdate(
+      id,
+      { $set: { state: jobState, progress: jobState === 'done' ? 100 : 0, message, updatedAt: new Date() } },
+      { upsert: true }
+    );
+  } catch { /* non-fatal */ }
+}
 
 export async function seedOnce() {
-  if (state.running) return; state.running = true;
+  if (state.running) return;
+  state.running = true;
   try {
     pool.invalidate();
+    const sig = await poolSignature();
+    if (sig && sig !== state.lastSig) {
+      if (state.lastSig && state.failed.size > 0) log('storage pool updated with new space - resuming seeding...');
+      state.failed.clear();
+      state.lastSig = sig;
+    }
+
     if (await hasMongo('classes') && !(await pool.locate('classes', 'catalog:b00')) && !state.failed.has('classes')) {
       try { const { publishCatalog } = await import('./classes/publish.mjs'); await publishCatalog(log); } catch (e) { state.failed.add('classes'); log(`classes: ${e.message}`); }
     }
-    if (await hasMongo('icons') && !(await pool.units('icons')).length && !state.failed.has('icons')) {
-      log('icons: first fill - installing ingest tools (one time) and importing sets...');
-      const ok = (fs.existsSync(path.join(root, 'scripts/icons/node_modules')) || await run('npm', ['i', '--no-audit', '--no-fund'], path.join(root, 'scripts/icons'))) && await run(process.execPath, ['scripts/icons/ingest.js']) && await run(process.execPath, ['scripts/icons/build-catalog.js']);
-      if (!ok) { state.failed.add('icons'); log('icons: stopped (see messages above). Fix and run "npm run seed" again.'); }
+
+    if (await hasMongo('icons') && !(await isJobDone('seed:icons')) && !state.failed.has('icons')) {
+      log('icons: installing ingest tools (if needed) and importing sets...');
+      await markJob('seed:icons', 'running', 'Seeding icons');
+      const ok = (fs.existsSync(path.join(root, 'scripts/icons/node_modules')) || await run('npm', ['i', '--no-audit', '--no-fund'], path.join(root, 'scripts/icons')))
+        && await run(process.execPath, ['scripts/icons/ingest.js'])
+        && await run(process.execPath, ['scripts/icons/build-catalog.js']);
+      if (ok) await markJob('seed:icons', 'done', 'All icon sets seeded');
+      else {
+        state.failed.add('icons');
+        await markJob('seed:icons', 'paused', 'Stopped (storage full or error); will auto-resume when new DB/space is added');
+        log('icons: paused (will auto-resume when a new DB or space is added, or run "npm run seed").');
+      }
     }
-    if (await hasMongo('fonts') && !state.failed.has('fonts')) {
-      const snap = path.join(root, 'api/_utils/fonts/data/fonts.json.gz'); const have = (await pool.units('fonts')).length;
-      if (!have) {
-        log('fonts: first fill - downloading the open-licence catalogue (one time, large)...');
-        const ok = (fs.existsSync(path.join(root, 'scripts/fonts/node_modules')) || await run('npm', ['i', '--no-audit', '--no-fund'], path.join(root, 'scripts/fonts'))) && await run(process.execPath, ['scripts/fonts/fetch.mjs', '--all']) && await run(process.execPath, ['scripts/fonts/publish.mjs']);
-        if (!ok) { state.failed.add('fonts'); log(`fonts: stopped. ${fs.existsSync(snap) ? '' : 'No snapshot yet. '}Run "npm run seed" again after fixing.`); }
+
+    if (await hasMongo('fonts') && !(await isJobDone('seed:fonts')) && !state.failed.has('fonts')) {
+      const snap = path.join(root, 'api/_utils/fonts/data/fonts.json.gz');
+      log('fonts: downloading/uploading open-licence catalogue...');
+      await markJob('seed:fonts', 'running', 'Seeding fonts');
+      const ok = (fs.existsSync(path.join(root, 'scripts/fonts/node_modules')) || await run('npm', ['i', '--no-audit', '--no-fund'], path.join(root, 'scripts/fonts')))
+        && await run(process.execPath, ['scripts/fonts/fetch.mjs', '--all'])
+        && await run(process.execPath, ['scripts/fonts/publish.mjs']);
+      if (ok) await markJob('seed:fonts', 'done', 'All font families seeded');
+      else {
+        state.failed.add('fonts');
+        await markJob('seed:fonts', 'paused', 'Stopped (storage full or error); will auto-resume when new DB/space is added');
+        log(`fonts: paused. ${fs.existsSync(snap) ? '' : 'No snapshot yet. '}Will auto-resume when a new DB or space is added.`);
       }
     }
   } finally { state.running = false; }
 }
 
-/** background loop for `npm run dev`: picks up databases the admin adds later */
+/** background loop for `npm run dev`: picks up databases/space the admin adds later */
 export function seedWatch(everyMs = 30_000) {
   const tick = () => seedOnce().catch((e) => log(e.message)).finally(() => setTimeout(tick, everyMs).unref?.());
   setTimeout(tick, 8000).unref?.();

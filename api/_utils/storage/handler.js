@@ -6,6 +6,31 @@ import { verifyAdminToken } from '../auth.js';
 import { rateLimit } from '../limits.js';
 import * as pool from './pool.js';
 
+async function triggerAutoSeed(purpose) {
+  const token = process.env.GITHUB_SEED_TOKEN;
+  if (!token) return false;
+  const repo = process.env.GITHUB_REPO || 'vishalmall8419/stiknex';
+  const ref = process.env.GITHUB_SEED_REF || 'main';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/seed-storage.yml/dispatches`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ ref }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!r.ok) console.warn('[storage] auto-seed dispatch failed:', purpose, r.status);
+    return r.ok;
+  } catch (e) {
+    console.warn('[storage] auto-seed dispatch error:', e.message);
+    return false;
+  }
+}
+
 const body = (req) => { try { return typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {}; } catch { return {}; } };
 const ip = (req) => String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
 const fail = (res, status, message, extra = {}) => res.status(status).json({ success: false, message, ...extra });
@@ -65,13 +90,17 @@ export default async function handleStorage(action, req, res) {
     if (action === 'storage-add') {
       const n = await pool.addNode({ name: String(b.name || '').trim().toLowerCase(), kind: b.kind, purpose: b.purpose, secret: b.secret, limitMB: b.limitMB ?? 0, createdBy: admin });
       await pool.audit({ admin, action, node: n.name, ok: true, note: `${n.kind}/${n.purpose} limit ${n.limitMB}MB`, ip: ip(req) });
-      return res.status(200).json({ success: true, node: n, ...(await pool.overview()) });
+      const seedTriggered = n.kind === 'mongo' ? await triggerAutoSeed(n.purpose) : false;
+      return res.status(200).json({ success: true, node: n, seedTriggered, ...(await pool.overview()) });
     }
     const node = await pool.nodeById(String(b.id || ''));
     if (!node) return fail(res, 404, 'Node not found.');
+    let seedTriggered = false;
     if (action === 'storage-update') {
       await pool.updateNode(node._id, { limitMB: b.limitMB, readOnly: b.readOnly, name: b.name });
       await pool.audit({ admin, action, node: node.name, ok: true, note: JSON.stringify({ limitMB: b.limitMB, readOnly: b.readOnly, name: b.name }), ip: ip(req) });
+      const expanded = (b.limitMB != null && Number(b.limitMB) > Number(node.limitMB || 0)) || b.readOnly === false;
+      if (node.kind === 'mongo' && expanded) seedTriggered = await triggerAutoSeed(node.purpose);
     } else if (action === 'storage-drain') {
       const r = await pool.drain(node._id);
       await pool.audit({ admin, action, node: node.name, ok: true, note: `moved ${r.moved}`, ip: ip(req) });
@@ -80,7 +109,7 @@ export default async function handleStorage(action, req, res) {
       await pool.removeNode(node._id);
       await pool.audit({ admin, action, node: node.name, ok: true, note: 'removed from pool (data in the remote DB is untouched)', ip: ip(req) });
     }
-    return res.status(200).json({ success: true, ...(await pool.overview()) });
+    return res.status(200).json({ success: true, seedTriggered, ...(await pool.overview()) });
   } catch (e) {
     const status = e.status || (e.code === 'STORAGE_FULL' ? 409 : 500);
     if (status === 500) console.error('[storage]', e.message);
