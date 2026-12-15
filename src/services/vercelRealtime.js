@@ -271,8 +271,6 @@ export class VercelYjsProvider {
     this.pending = [];
     try {
       await pushUpdate(this.room, merged);
-    try {
-      await pushUpdate(this.room, merged);
     } catch (e) {
       if (rtDisabled || /session_503/.test(String(e?.message))) {
         this.onStatus("synced");

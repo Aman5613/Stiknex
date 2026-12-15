@@ -39,3 +39,8 @@ stiknex-analytics-*.json
 
 # Secrets / exports (added in Phase 0)
 credentials.csv
+
+# Temporary local seed caches (uploaded to MongoDB storage pool)
+fonts-data/
+api/_utils/icons/data/
+scripts/*/package-lock.json

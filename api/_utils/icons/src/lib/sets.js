@@ -53,8 +53,12 @@ export const detectDim = (prefix, info = {}) => (/3d|isometric/i.test(`${prefix}
 let collections = null;
 function loadCollections() {
   if (collections) return collections;
-  const require = createRequire(import.meta.url);
-  const { locate } = require('@iconify/json');
+  let locate;
+  try {
+    locate = createRequire(import.meta.url)('@iconify/json').locate;
+  } catch {
+    locate = createRequire(new URL('../../../../../scripts/icons/package.json', import.meta.url))('@iconify/json').locate;
+  }
   const root = path.dirname(path.dirname(locate('lucide')));
   collections = JSON.parse(fs.readFileSync(path.join(root, 'collections.json'), 'utf8'));
   return collections;

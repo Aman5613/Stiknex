@@ -11,16 +11,23 @@
  * as soon as a new database or more space is added in Admin -> Storage, seedWatch auto-resumes.
  */
 import 'dotenv/config';
+import dns from 'node:dns';
+if (process.platform === 'win32') { try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch { /* ignore */ } }
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as pool from '../api/_utils/storage/pool.js';
 import { StorageJob } from '../api/_models/Storage.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const log = (m) => console.log(`[seed] ${m}`);
-const run = (cmd, args, cwd = root) => new Promise((res) => { const p = spawn(cmd, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' }); p.on('exit', (c) => res(c === 0)); p.on('error', () => res(false)); });
+const run = (cmd, args, cwd = root) => new Promise((res) => {
+  const isWinNpm = process.platform === 'win32' && cmd === 'npm';
+  const p = spawn(isWinNpm ? 'npm.cmd' : cmd, args, { cwd, stdio: 'inherit', shell: isWinNpm });
+  p.on('exit', (c) => res(c === 0));
+  p.on('error', () => res(false));
+});
 const writableNodes = async (purpose) => (await pool.nodesFor(purpose, 'mongo')).filter((n) => n.status === 'active' && !n.readOnly && (!n.limitMB || (n.usedMB || 0) < n.limitMB));
 const hasMongo = async (purpose) => (await writableNodes(purpose)).length > 0;
 const state = { running: false, failed: new Set(), lastSig: '' };
@@ -100,7 +107,7 @@ export function seedWatch(everyMs = 30_000) {
   setTimeout(tick, 8000).unref?.();
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.env.MONGODB_URI) { console.error('MONGODB_URI is not set in .env'); process.exit(1); }
   await seedOnce(); log('done'); process.exit(0);
 }

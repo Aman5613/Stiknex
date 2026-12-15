@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import sharp from 'sharp';
 import { db } from '../db/mongo.js';
 import { cache } from '../db/redis.js';
 import { SET_RE } from '../config.js';
@@ -57,6 +56,7 @@ r.get('/png/:set/:file', rateLimit({ name: 'png', limit: 240 }), wrap(async (req
 
   let b64 = await cache.get(key);
   if (!b64) {
+    const { default: sharp } = await import('sharp');
     const svg = buildSvg(doc, { size, color });
     let img = sharp(Buffer.from(svg), { density: 96 });
     if (bg) img = img.flatten({ background: bg });

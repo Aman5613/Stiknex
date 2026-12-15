@@ -1,4 +1,6 @@
 // MongoDB node driver: one mongoose connection per node, usage from db.stats().
+import dns from 'node:dns';
+if (process.platform === 'win32') { try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch { /* ignore */ } }
 export const MODELS_NOTE = 'collections are created lazily by the purpose adapters';
 
 export async function connect(secret) {
