@@ -9,7 +9,7 @@ import { ANIMS, components, cssRule, parseSvg, svgOut, svgToPng, transformSvg, u
 
 const GROUPS = [
   { title: 'SVG and CSS', tabs: [['svg', 'SVG'], ['svgcss', 'SVG + CSS'], ['css', 'CSS']] },
-  { title: 'Components', tabs: [['vue', 'Vue'], ['svelte', 'Svelte'], ['react', 'React'], ['solid', 'Solid'], ['astro', 'Astro']] },
+  { title: 'Components', tabs: [['react', 'React'], ['jsx', 'JSX'], ['vue', 'Vue'], ['svelte', 'Svelte'], ['solid', 'Solid'], ['astro', 'Astro']] },
   { title: 'Other', tabs: [['png', 'PNG'], ['data', 'Icon data'], ['unicode', 'Unicode / HTML']] },
 ];
 const PRESETS = ['#134E5E', '#0F172A', '#E8805F', '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#FFFFFF'];
@@ -84,7 +84,18 @@ export default function IconDrawer({ item, setInfo, onClose }) {
       case 'svgcss':
         return `<link rel="stylesheet" href="${CDN}/stiknex.css">\n<script src="${CDN}/stiknex.js" defer></script>\n\n<i class="sx ${item.class}${animCls ? ` ${animCls}` : ''}"${inl ? ` style="${inl}"` : ''}></i>\n\n<!-- zero-JS: load only this icon as CSS -->\n<link rel="stylesheet" href="${CDN}/css/bundle.css?icons=${id}">\n\n<!-- if "${item.class}" exists in two collections, use the long form: ${item.classFull} -->`;
       case 'css': return `${cssRule(custom, item.class, mono)}${animCls ? `\n\n/* animation: add class "${animCls}" (from ${CDN}/stiknex.css) */` : ''}`;
-      case 'react': return `${comps.react}\n\n// or with the Stiknex package (loads the icon from the CDN)\n// npm i stiknex-icon\nimport { Icon } from 'stiknex-icon/react';\n<Icon name="${item.name}" size={${size}}${mono && color ? ` color="${color}"` : ''}${strokeable && stroke ? ` strokeWidth={${stroke}}` : ''} />`;
+      case 'react': {
+        const cls = `sx ${item.class}${animCls ? ` ${animCls}` : ''}`;
+        const styleParts = [size !== 48 ? `fontSize: ${size}` : '', mono && color ? `color: '${color}'` : ''].filter(Boolean);
+        const styleAttr = styleParts.length ? ` style={{ ${styleParts.join(', ')} }}` : '';
+        return `// 1. Using CSS class (@import "stiknex-icon" or CDN)\n<i className="${cls}"${styleAttr} />\n\n// 2. Using React component (npm i stiknex-icon)\nimport { Icon } from 'stiknex-icon/react';\n\nexport default function ${item.name.replace(/[^a-zA-Z0-9]+/g, ' ').trim().replace(/(?:^|\s)\S/g, (m) => m.trim().toUpperCase()) || 'Icon'}() {\n  return <Icon name="${id}" size={${size}}${mono && color ? ` color="${color}"` : ''}${strokeable && stroke ? ` strokeWidth={${stroke}}` : ''} />;\n}`;
+      }
+      case 'jsx': {
+        const cls = `sx ${item.class}${animCls ? ` ${animCls}` : ''}`;
+        const styleParts = [size !== 48 ? `fontSize: ${size}` : '', mono && color ? `color: '${color}'` : ''].filter(Boolean);
+        const styleAttr = styleParts.length ? ` style={{ ${styleParts.join(', ')} }}` : '';
+        return `<i className="${cls}"${styleAttr} aria-hidden="true" />\n\n// With long form (if "${item.class}" exists in multiple sets)\n<i className="sx ${item.classFull}${animCls ? ` ${animCls}` : ''}"${styleAttr} aria-hidden="true" />`;
+      }
       case 'vue': case 'svelte': case 'solid': case 'astro': return comps[tab];
       case 'png': return `<img src="${CDN}/png/${item.set}/${item.name}.png?size=${pngPx}${mono && color ? `&color=${encodeURIComponent(color)}` : ''}${pngBg ? `&bg=${encodeURIComponent(pngBg)}` : ''}" alt="${item.name}" width="${Math.min(pngPx, 128)}" height="${Math.min(pngPx, 128)}">\n\n<!-- or the SVG file -->\n<img src="${CDN}/svg/${item.set}/${item.name}.svg" alt="${item.name}" width="${size}" height="${size}">`;
       case 'data': { const p = parseSvg(custom); return JSON.stringify({ id, name: item.name, collection: item.set, body: p.body, viewBox: p.viewBox, width: p.width, height: p.height, monochrome: mono, tags: item.tags }, null, 2); }
@@ -198,7 +209,7 @@ export default function IconDrawer({ item, setInfo, onClose }) {
                     ))}
                   </div>
 
-                  {['svg', 'vue', 'svelte', 'react', 'solid', 'astro'].includes(tab) && (
+                  {['svg', 'vue', 'svelte', 'solid', 'astro'].includes(tab) && (
                     <div className="space-y-2.5 rounded-2xl border p-4 bg-white border-[#EADFD5] dark:bg-[#131A26] dark:border-[#1E293B]">
                       <Row label="Size">
                         {['auto', 'px', 'em', 'none'].map((u) => <label key={u} className="inline-flex items-center gap-1.5 cursor-pointer"><input type="radio" name="unit" checked={unit === u} onChange={() => setUnit(u)} className="accent-[#134E5E]" />{u}</label>)}
@@ -237,7 +248,7 @@ export default function IconDrawer({ item, setInfo, onClose }) {
                       <p className="rounded-2xl p-4 text-xs leading-relaxed bg-white border border-[#EADFD5] text-slate-600 dark:bg-[#131A26] dark:border-[#1E293B] dark:text-slate-300">This is a vector icon, not a Unicode character, so it has no HTML entity like <code>&amp;#128522;</code>. Emoji collections (look for the “Emoji” style) show their codes here. For this icon use the SVG, CSS class or component tabs.</p>
                     )
                   ) : (
-                    <CodeBlock key={tab} lang={tab === "svg" ? "svg" : tab === "css" ? "css" : tab === "data" ? "json" : ["react", "solid"].includes(tab) ? "jsx" : "html"} code={code} />
+                    <CodeBlock key={tab} lang={tab === "svg" ? "svg" : tab === "css" ? "css" : tab === "data" ? "json" : ["react", "jsx", "solid"].includes(tab) ? "jsx" : "html"} code={code} />
                   )}
 
                   {item.tags?.length > 0 && (
