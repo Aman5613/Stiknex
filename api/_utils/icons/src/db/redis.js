@@ -28,7 +28,10 @@ export const cache = {
   },
   async set(k, v, ttl = 60) {
     memSet(k, v, Math.min(ttl, 600));
-    redisFor(k).then((r) => r?.set(NS + k, v, { ex: ttl })).catch(() => {});
+    try {
+      const r = await redisFor(k);
+      if (r) await r.set(NS + k, v, { ex: ttl });
+    } catch {}
   },
   async del(...keys) {
     for (const k of keys) mem.delete(k);
