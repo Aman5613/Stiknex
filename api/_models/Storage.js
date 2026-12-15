@@ -5,7 +5,7 @@ const nodeSchema = new mongoose.Schema({
   _id: String,
   name: { type: String, required: true, unique: true },
   kind: { type: String, enum: ['mongo', 'vector', 'redis'], required: true },
-  purpose: { type: String, enum: ['classes', 'icons', 'fonts'], required: true },
+  purpose: { type: String, enum: ['classes', 'icons', 'fonts', 'realtime'], required: true },
   secret: { type: String, required: true }, // AES-GCM sealed JSON, never returned by the API
   hint: String,
   limitBytes: { type: Number, default: 0 }, // manual capacity chosen by the admin (0 = no limit)
