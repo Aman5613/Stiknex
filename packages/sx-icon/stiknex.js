@@ -130,7 +130,11 @@
         el.style.setProperty('-webkit-mask', 'none');
         el.style.setProperty('mask', 'none');
       }
-    }).catch(function () {});
+    }).catch(function (err) {
+      if (typeof console !== 'undefined' && console.warn) {
+        console.warn('[stiknex-icon] Could not load icon "' + id + '":', err && err.message ? err.message : err);
+      }
+    });
   }
 
   function scan(node) {

@@ -1,8 +1,8 @@
 // Vite plugin: zero-runtime icons. Finds every `sx-<name>` class used in your source and inlines only those icons
 // into your CSS at build time (fetched once from the CDN, then cached in node_modules/.cache => works offline afterwards).
 //
-//   vite.config.js:  import stiknexIcons from 'sx-icon/vite';  plugins: [stiknexIcons()]
-//   index.css:       @import "sx-icon";
+//   vite.config.js:  import stiknexIcons from 'stiknex-icon/vite';  plugins: [react(), stiknexIcons()]
+//   index.css:       @import "stiknex-icon";
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -77,7 +77,7 @@ export default function stiknexIcons(opts = {}) {
     async transform(code, id) {
       if (!/\.(css|scss|sass|less|styl|pcss)(\?|$)/.test(id) || !IMPORT_RE.test(code)) return null;
       const css = await build((m) => this.warn(m));
-      return { code: `${code.replace(IMPORT_RE, '@import "sx-icon/stiknex.css";')}\n${css}`, map: null };
+      return { code: `${code.replace(IMPORT_RE, '@import "stiknex-icon/stiknex.css";')}\n${css}`, map: null };
     },
   };
 }

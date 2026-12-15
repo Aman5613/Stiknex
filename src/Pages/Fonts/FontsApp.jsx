@@ -170,7 +170,18 @@ npx sx-fonts add inter poppins --weights 400,700 --italic --out public/fonts --p
 
 function Install() {
   return (
-    <Page eyebrow="Getting started" title="Installation" lead="Six ways to install stiknex-fonts, from two lines of HTML to fully self-hosted files. Pick one method, follow its steps, then run the checklist at the end.">
+    <Page eyebrow="Getting started" title="Installation" lead="Pick your stack in Quick Start below for a 3-step setup, or browse all 6 installation methods.">
+      <H2>Quick Start (Pick Your Stack)</H2>
+      <Code tabs={[
+        { label: 'React (Vite)', lang: 'js', code: `// 1. Terminal:  npm i stiknex-fonts\n// 2. vite.config.js\nimport { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sxFonts from 'stiknex-fonts/vite';\nexport default defineConfig({ plugins: [react(), sxFonts()] });\n\n// 3. src/index.css -> @import "stiknex-fonts";\n// 4. Component  -> <h1 className="sx-playfair-display-700">Hello</h1>` },
+        { label: 'HTML (CDN)', lang: 'html', code: `<link rel="stylesheet" href="${CDN}/stiknex-fonts.css">\n<script src="${CDN}/stiknex-fonts.js" defer></script>\n\n<h1 class="sx-playfair-display-700">Hello</h1>` },
+        { label: 'Next.js', lang: 'jsx', code: `// 1. npm i stiknex-fonts\n// 2. app/sx-fonts-loader.jsx\n'use client';\nimport 'stiknex-fonts/stiknex-fonts.css';\nimport { start } from 'stiknex-fonts';\nstart();\nexport default function SxFontsLoader() { return null; }` },
+        { label: 'Vue (Vite)', lang: 'js', code: `// vite.config.js: plugins: [vue(), sxFonts()]\n// src/style.css:  @import "stiknex-fonts";\n// Template:       <h1 class="sx-inter-700">Hello</h1>` },
+      ]} />
+      <Callout kind="warn" title="Font not changing?">
+        <C>{'@import "stiknex-fonts"'}</C> alone adds no <C>@font-face</C> rules — you must either call <C>start()</C> from <C>stiknex-fonts</C> in <C>main.jsx</C> (Method C) <b>or</b> add <C>sxFonts()</C> in <C>vite.config.js</C> (Method D). Always include your existing plugins like <C>react()</C>.
+      </Callout>
+
       <H2>1. Before you start</H2>
       <Table head={['Method', 'You need']} rows={[
         ['CDN', 'Nothing to install. Any HTML page and an internet connection on the first visit.'],
@@ -352,10 +363,9 @@ add_action('wp_enqueue_scripts', function () {
 
       <H2>10. Check that it works</H2>
       <OL>
-        <li>Add <C>{'<p class="sx-playfair-display-700">Fonts work</p>'}</C> to a page.</li>
-        <li>The text should show in Playfair Display Bold, not your default font.</li>
-        <li>In browser DevTools open Network → Font. You should see a .woff2 file (from stiknex.site, or from your own domain when self-hosted).</li>
-        <li>In Elements → Computed, <C>font-family</C> should name the font.</li>
+        <li>Add <C>{'<p class="sx-playfair-display-700">Fonts work</p>'}</C> (or <C>className</C> in React) to a page.</li>
+        <li><b>CDN / npm runtime users:</b> Open DevTools → Network → Font and verify a <C>.woff2</C> file loads (<C>200</C>).</li>
+        <li><b>Vite plugin users:</b> Inspect the element → Computed → <C>font-family</C> should show <C>"Playfair Display"</C>.</li>
       </OL>
 
       <H2>11. Update and uninstall</H2>

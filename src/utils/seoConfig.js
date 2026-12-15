@@ -1939,7 +1939,7 @@ export const isKnownRoute = (path) => {
   if (STATIC_KNOWN_ROUTES.has(clean) || seoConfig[clean] || seoAliases[clean]) {
     return true;
   }
-  if (clean.startsWith("/blog/") || clean.startsWith("/about/tool-details/") || clean.startsWith("/url-shortener/analytics/")) {
+  if (clean.startsWith("/blog/") || clean.startsWith("/about/tool-details/") || clean.startsWith("/url-shortener/analytics/") || clean === "/icon" || clean.startsWith("/icon/") || clean === "/fonts" || clean.startsWith("/fonts/") || clean === "/classes" || clean.startsWith("/classes/")) {
     return true;
   }
   const toolSlug = clean.startsWith("/tools/") ? clean.slice(7) : clean.slice(1);

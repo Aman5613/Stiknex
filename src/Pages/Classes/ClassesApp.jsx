@@ -226,7 +226,15 @@ stats();                                          // { base, variants, total, co
 
 function Install() {
   return (
-    <Page eyebrow="Getting started" title="Installation" lead="Five ways to install stiknex-classes, from one script tag to a build-time plugin. Pick one method, follow its steps, then run the checklist at the end.">
+    <Page eyebrow="Getting started" title="Installation" lead="Pick your stack in Quick Start below for a 3-step setup, or browse all 5 installation methods.">
+      <H2>Quick Start (Pick Your Stack)</H2>
+      <Code tabs={[
+        { label: 'React (Vite)', lang: 'js', code: `// 1. Terminal:  npm i stiknex-classes\n// 2. vite.config.js\nimport { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sxClasses from 'stiknex-classes/vite';\nexport default defineConfig({ plugins: [react(), sxClasses()] });\n\n// 3. src/index.css -> @import "stiknex-classes";\n// 4. Component  -> <div className="p-6 bg-teal-500 text-white rounded-xl">Works</div>` },
+        { label: 'HTML (CDN)', lang: 'html', code: `<script src="${CDN}/sx-classes.js"></script>\n\n<div class="p-6 bg-teal-500 text-white rounded-xl">Works</div>` },
+        { label: 'Next.js', lang: 'bash', code: `# Terminal:\nnpm i -D stiknex-classes\nnpx sx-classes build . -o app/sx.css\n# Then import './sx.css' in app/layout.jsx` },
+        { label: 'Vue (Vite)', lang: 'js', code: `// vite.config.js: plugins: [vue(), sxClasses()]\n// src/style.css:  @import "stiknex-classes";\n// Template:       <div class="flex gap-4 p-6">Works</div>` },
+      ]} />
+
       <H2>1. Before you start</H2>
       <Table head={['Method', 'You need']} rows={[
         ['CDN script', 'Nothing to install. Any HTML page, and an internet connection on the first visit.'],
@@ -299,7 +307,7 @@ cp node_modules/stiknex-classes/sx-classes.full.js public/vendor/sx-classes.full
         { label: 'bun', lang: 'bash', code: 'bun add stiknex-classes' },
       ]} />
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport sx from 'stiknex-classes/vite';\n\nexport default defineConfig({ plugins: [sx()] });` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport sx from 'stiknex-classes/vite';\n\nexport default defineConfig({\n  plugins: [react(), sx()], // keep your existing plugins like react()\n});` },
         { label: 'src/index.css', lang: 'css', code: `@import "stiknex-classes";` },
         { label: 'src/main.jsx', lang: 'jsx', code: `import './index.css';` },
       ]} />
@@ -401,10 +409,10 @@ npx sx-classes build ./src -o public/sx.css
 
       <H2>9. Check that it works</H2>
       <OL>
-        <li>Add <C>{'<div class="p-6 bg-teal-500 text-white rounded-xl">Works</div>'}</C> to a page.</li>
-        <li>You should see a teal box with white text and rounded corners.</li>
-        <li>Terminal check: <C>npx sx-classes info p-6</C> prints the CSS for that class.</li>
-        <li>CDN check: in browser DevTools open Elements and look for a <C>{'<style data-stiknex-classes>'}</C> tag in <C>{'<head>'}</C>.</li>
+        <li>Add <C>{'<div class="p-6 bg-teal-500 text-white rounded-xl">Works</div>'}</C> (or <C>className</C> in React) to a page.</li>
+        <li><b>CDN users:</b> Open DevTools → Elements and look for <C>{'<style data-stiknex-classes>'}</C> in <C>{'<head>'}</C>.</li>
+        <li><b>Vite plugin users:</b> There is no extra network script; inspect the element and verify <C>padding</C> and <C>background-color</C> are applied in Styles.</li>
+        <li><b>VS Code autocomplete:</b> Run <C>npx sx-classes build ./src -o src/sx.css</C> or install the <i>HTML CSS Support</i> extension to get class suggestions.</li>
       </OL>
 
       <H2>10. Update and uninstall</H2>

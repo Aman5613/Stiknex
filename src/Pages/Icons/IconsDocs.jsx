@@ -198,7 +198,21 @@ document.body.appendChild(i); // detected automatically; call Stiknex.scan() if 
 
 export function Install() {
   return (
-    <Page eyebrow="Getting started" title="Installation" lead="Six ways to install Stiknex Icons, from two lines of HTML to icons copied straight into your project. Pick one method, follow its steps, then run the checklist at the end.">
+    <Page eyebrow="Getting started" title="Installation" lead="Pick your stack in Quick Start below for a 3-step setup, or browse all 6 installation methods.">
+      <H2>Quick Start (Pick Your Stack)</H2>
+      <Code tabs={[
+        { label: 'React (Vite)', lang: 'js', code: `// 1. Terminal:  npm i stiknex-icon\n// 2. vite.config.js\nimport { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport stiknexIcons from 'stiknex-icon/vite';\nexport default defineConfig({ plugins: [react(), stiknexIcons()] });\n\n// 3. src/index.css -> @import "stiknex-icon";\n// 4. Component  -> <i className="sx sx-home sx-2x" />` },
+        { label: 'HTML (CDN)', lang: 'html', code: `<!-- Add to <head> — no npm needed -->\n<link rel="stylesheet" href="${CDN}/stiknex.css">\n<script src="${CDN}/stiknex.js" defer></script>\n\n<i class="sx sx-home sx-2x"></i>` },
+        { label: 'Next.js', lang: 'jsx', code: `// 1. npm i stiknex-icon\n// 2. app/sx-icon-loader.jsx\n'use client';\nimport 'stiknex-icon';\nexport default function SxIconLoader() { return null; }\n\n// 3. app/layout.jsx: import 'stiknex-icon/stiknex.css'; and render <SxIconLoader />` },
+        { label: 'Vue (Vite)', lang: 'js', code: `// 1. npm i stiknex-icon\n// 2. src/main.js\nimport 'stiknex-icon';\nimport 'stiknex-icon/stiknex.css';\n// 3. Template -> <i class="sx sx-home sx-2x"></i>` },
+      ]} />
+      <Callout kind="warn" title="Seeing a blank box?">
+        <C>{'@import "stiknex-icon"'}</C> alone only loads base layout CSS — icons will be empty unless you either add <C>{"import 'stiknex-icon';"}</C> in <C>main.jsx</C> (Method C) <b>or</b> add <C>stiknexIcons()</C> in <C>vite.config.js</C> (Method D). In React JSX, always use <C>className="sx sx-home"</C> instead of <C>class="..."</C>.
+      </Callout>
+      <Callout title="React: <i className> vs <Icon />">
+        <b>Recommended:</b> Use <C>{'<i className="sx sx-home" />'}</C> with the Vite plugin (zero runtime). If you prefer a standalone component without editing CSS, use <C>{'<Icon name="line:home" />'}</C> from <C>stiknex-icon/react</C> — it works on its own without <C>@import "stiknex-icon"</C> and gives TypeScript autocomplete in VS Code.
+      </Callout>
+
       <H2>1. Before you start</H2>
       <Table head={['Method', 'You need']} rows={[
         ['CDN', 'Nothing to install. Any HTML page and an internet connection on the first visit.'],
@@ -276,7 +290,7 @@ export function Install() {
         <li>Run <C>npm run build</C>. The plugin scans your source and puts only the icons you used into the CSS.</li>
       </OL>
       <Code tabs={[
-        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport sxIcon from 'stiknex-icon/vite';\n\nexport default defineConfig({ plugins: [sxIcon()] });` },
+        { label: 'vite.config.js', lang: 'js', code: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport stiknexIcons from 'stiknex-icon/vite';\n\nexport default defineConfig({\n  plugins: [react(), stiknexIcons()], // keep your existing plugins like react()\n});` },
         { label: 'src/index.css', lang: 'css', code: `@import "stiknex-icon";` },
       ]} />
       <Table head={['Option', 'Meaning']} rows={[
@@ -378,10 +392,11 @@ import 'stiknex-icon/stiknex.css';
 
       <H2>10. Check that it works</H2>
       <OL>
-        <li>Add <C>{'<i class="sx sx-home sx-2x"></i>'}</C> to a page.</li>
-        <li>A home icon should appear at twice the size of the surrounding text, in the same colour as that text.</li>
-        <li>Nothing shows? Open DevTools → Network and check that <C>stiknex.css</C> and <C>stiknex.js</C> loaded (200), or that your build output contains <C>.sx-home</C>.</li>
-        <li>Reload with the network turned off: the icon should still appear (local-first cache).</li>
+        <li>Add <C>{'<i class="sx sx-home sx-2x"></i>'}</C> (HTML) or <C>{'<i className="sx sx-home sx-2x" />'}</C> (React) to a page.</li>
+        <li><b>CDN users:</b> Open DevTools → Network and verify <C>stiknex.css</C> and <C>stiknex.js</C> return <C>200</C>.</li>
+        <li><b>npm runtime users:</b> Open DevTools → Network and look for <C>/icon-api/svg/_/home.svg</C> (<C>200</C>).</li>
+        <li><b>Vite plugin users:</b> There is no <C>stiknex.js</C> network request (it is bundled!). Right-click → Inspect and verify <C>.sx-home</C> has <C>--sx: url(...)</C> in Styles.</li>
+        <li><b>VS Code autocomplete:</b> Install the <i>HTML CSS Support</i> extension for CSS class suggestions, or use <C>{'<Icon name="..." />'}</C> from <C>stiknex-icon/react</C> for built-in TypeScript icon suggestions.</li>
       </OL>
 
       <H2>11. Update and uninstall</H2>

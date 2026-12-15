@@ -1,7 +1,7 @@
-// Vite plugin for sx-fonts: finds every font class (sx-inter-700 ...) in your source and puts only those @font-face rules in your CSS.
-//   vite.config.js:  import sxFonts from 'sx-fonts/vite';  plugins: [sxFonts()]            // fonts load from the CDN
-//                    plugins: [sxFonts({ selfHost: true })]                                 // woff2 files are copied into your own project
-//   index.css:       @import "sx-fonts";
+// Vite plugin for stiknex-fonts: finds every font class (sx-inter-700 ...) in your source and puts only those @font-face rules in your CSS.
+//   vite.config.js:  import sxFonts from 'stiknex-fonts/vite';  plugins: [react(), sxFonts()]            // fonts load from the CDN
+//                    plugins: [react(), sxFonts({ selfHost: true })]                                 // woff2 files are copied into your own project
+//   index.css:       @import "stiknex-fonts";
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -96,7 +96,7 @@ export default function sxFonts(opts = {}) {
     async transform(code, id) {
       if (!/\.(css|scss|sass|less|styl|pcss)(\?|$)/.test(id) || !IMPORT_RE.test(code)) return null;
       const css = await build((m) => this.warn(m));
-      return { code: `${code.replace(IMPORT_RE, '@import "sx-fonts/stiknex-fonts.css";')}\n${css}`, map: null };
+      return { code: `${code.replace(IMPORT_RE, '@import "stiknex-fonts/stiknex-fonts.css";')}\n${css}`, map: null };
     },
   };
 }
