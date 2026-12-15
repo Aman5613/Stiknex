@@ -41,6 +41,7 @@ stiknex-analytics-*.json
 credentials.csv
 
 # Temporary local seed caches (uploaded to MongoDB storage pool)
+.cache/
 fonts-data/
 api/_utils/icons/data/
 scripts/*/package-lock.json

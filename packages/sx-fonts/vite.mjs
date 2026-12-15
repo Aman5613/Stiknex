@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const EXT = /\.(jsx?|tsx?|vue|svelte|astro|html?|php|blade\.php|erb|ejs|hbs|twig|mdx?|cshtml|jsp|py|java|cs|css)$/i;
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.nuxt', '.cache', '.vite']);
-const IMPORT_RE = /@import\s+(?:url\()?\s*["']sx-fonts(?:\/stiknex-fonts\.css)?["']\s*\)?\s*;?/;
+const IMPORT_RE = /@import\s+(?:url\()?\s*["'](?:stiknex-fonts|sx-fonts)(?:\/stiknex-fonts\.css)?["']\s*\)?\s*;?/;
 export const CLASS_RE = /(?<![\w-])(sx-[a-z0-9]+(?:-[a-z0-9]+)*-[1-9]00(?:-italic)?)(?![\w-])/g;
 
 function walk(dir, out, depth = 0) {

@@ -9,6 +9,7 @@
  *        --dim=2d|3d  --author  --author-url  --license-url  --slug  --max-kb=80
  * The licence must be in INGEST_LICENSES (permissive / attribution by default). Anything else is refused.
  */
+import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { db, initMongo } from '../../api/_utils/icons/src/db/mongo.js';

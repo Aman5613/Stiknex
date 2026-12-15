@@ -139,14 +139,22 @@ export default function Explorer() {
       <Section title="Dimension">
         <div className="flex gap-1.5 p-1 rounded-full bg-[#FAF7F2] dark:bg-slate-900">
           <button type="button" onClick={() => patch({ dim: '' })} className={`flex-1 py-1.5 rounded-full text-[11px] font-bold ${!F.dim ? 'bg-[#134E5E] text-white' : 'text-slate-600 dark:text-slate-300'}`}>All</button>
-          {fc('dims').map((d) => (
-            <button key={d.id} type="button" onClick={() => toggle('dim', d.id)} className={`flex-1 py-1.5 rounded-full text-[11px] font-bold ${F.dim === d.id ? 'bg-[#134E5E] text-white' : 'text-slate-600 dark:text-slate-300'}`}>{DIMS[d.id]} <span className="opacity-60 font-medium">{fmt(d.count)}</span></button>
-          ))}
+          {['2d', '3d'].map((id) => {
+            const count = fc('dims').find((d) => d.id === id)?.count;
+            return (
+              <button key={id} type="button" onClick={() => toggle('dim', id)} className={`flex-1 py-1.5 rounded-full text-[11px] font-bold ${F.dim === id ? 'bg-[#134E5E] text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+                {DIMS[id]}{count ? <span className="ml-1 opacity-60 font-medium">{fmt(count)}</span> : null}
+              </button>
+            );
+          })}
         </div>
       </Section>
 
       <Section title="Motion">
-        {fc('motions').map((m) => <Check key={m.id} checked={F.motion === m.id} onChange={() => toggle('motion', m.id)} label={MOTIONS[m.id]} count={m.count} />)}
+        {['static', 'animated', 'lottie'].map((id) => {
+          const count = fc('motions').find((m) => m.id === id)?.count;
+          return <Check key={id} checked={F.motion === id} onChange={() => toggle('motion', id)} label={MOTIONS[id]} count={count} />;
+        })}
       </Section>
 
       <Section title="Type">
@@ -225,6 +233,12 @@ export default function Explorer() {
         <p className="mt-4 mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-2">
           {loading && !items.length ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Searching…</> : <>{fmt(total)} icons{F.q && <> for “{F.q}”</>}</>}
         </p>
+
+        {(F.motion === 'lottie' || items.some((x) => x.mo === 2)) && (
+          <div className="mb-4 rounded-2xl border border-amber-300/70 bg-amber-50/80 dark:border-amber-700/60 dark:bg-amber-950/30 px-4 py-2.5 text-xs text-amber-950 dark:text-amber-200">
+            <b>Lottie JSON icons:</b> Ye <code className="font-mono">stiknex-icon</code> npm/CSS class (<code className="font-mono">&lt;i class="sx ..."&gt;</code>) se use nahi hote. Kisi bhi Lottie icon par click karke <code className="font-mono">lottie-web</code> + JSON URL / download snippet copy karein.
+          </div>
+        )}
 
         {error && <p className="rounded-2xl p-4 text-sm bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
 

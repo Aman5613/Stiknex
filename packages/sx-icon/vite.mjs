@@ -9,7 +9,7 @@ import path from 'node:path';
 const RESERVED = /^(sm|lg|xl|2x|3x|spin|flip-h|flip-v)$|^(anim|rotate|flip|bg|ring)-/;
 const EXT = /\.(jsx?|tsx?|vue|svelte|astro|html?|php|blade\.php|erb|ejs|hbs|twig|mdx?|cshtml|jsp|py|java|cs)$/i;
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.nuxt', '.cache', '.vite']);
-const IMPORT_RE = /@import\s+(?:url\()?\s*["']sx-icon(?:\/stiknex\.css)?["']\s*\)?\s*;?/;
+const IMPORT_RE = /@import\s+(?:url\()?\s*["'](?:stiknex-icon|sx-icon)(?:\/stiknex\.css)?["']\s*\)?\s*;?/;
 
 function walk(dir, out, depth = 0) {
   if (depth > 12) return;

@@ -118,21 +118,63 @@ function prefixTokens(p, limit = 60) {
   for (let i = lowerBound(C.tokens, p); i < C.tokens.length && out.length < limit; i++) { if (!C.tokens[i].startsWith(p)) break; out.push(C.tokens[i]); }
   return out;
 }
-function within1(a, b) {
-  if (a === b) return true;
+function withinDist(a, b, maxD = 1) {
+  if (a === b) return 0;
   const la = a.length; const lb = b.length;
-  if (Math.abs(la - lb) > 1) return false;
-  let i = 0; while (i < la && i < lb && a[i] === b[i]) i++;
-  if (la === lb) { if (a.slice(i + 1) === b.slice(i + 1)) return true; return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); }
-  return la > lb ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+  if (Math.abs(la - lb) > maxD) return maxD + 1;
+  let prev = Array.from({ length: lb + 1 }, (_, j) => j);
+  for (let i = 1; i <= la; i++) {
+    const curr = [i]; let min = i;
+    for (let j = 1; j <= lb; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      const v = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + c);
+      curr.push(v); if (v < min) min = v;
+    }
+    if (min > maxD) return maxD + 1;
+    prev = curr;
+  }
+  return prev[lb];
 }
-function fuzzyTokens(t, limit = 12) {
+
+const CONTEXT_SYNONYMS = {
+  chat: ['message', 'bubble', 'comment', 'whatsapp', 'mail'],
+  money: ['wallet', 'dollar', 'rupee', 'coin', 'bank', 'cash', 'currency'],
+  pay: ['payment', 'card', 'credit', 'wallet', 'checkout'],
+  profile: ['user', 'person', 'account', 'avatar'],
+  delete: ['trash', 'bin', 'remove', 'garbage'],
+  settings: ['gear', 'cog', 'sliders', 'preferences', 'config'],
+  time: ['clock', 'timer', 'watch', 'schedule', 'calendar'],
+  food: ['restaurant', 'pizza', 'burger', 'coffee', 'dining'],
+  music: ['audio', 'song', 'note', 'headphones', 'speaker'],
+  code: ['terminal', 'brackets', 'developer', 'git', 'bug'],
+  security: ['lock', 'shield', 'key', 'password', 'privacy'],
+  location: ['map', 'pin', 'marker', 'gps', 'navigation'],
+  social: ['share', 'heart', 'like', 'follow', 'network'],
+  error: ['alert', 'warning', 'danger', 'bug', 'close'],
+  success: ['check', 'verified', 'done', 'tick'],
+  download: ['save', 'export', 'arrow', 'cloud'],
+  upload: ['import', 'share', 'cloud'],
+  dark: ['moon', 'night', 'theme'],
+  light: ['sun', 'day', 'brightness'],
+  login: ['user', 'lock', 'key', 'door', 'enter'],
+  home: ['house', 'dashboard', 'main'],
+};
+
+function fuzzyTokens(t, limit = 16) {
   const out = [];
   if (t.length < 3) return out;
+  const maxD = t.length >= 6 ? 2 : 1;
   for (let i = lowerBound(C.tokens, t[0]); i < C.tokens.length && out.length < limit; i++) {
     const x = C.tokens[i];
     if (x[0] !== t[0]) break;
-    if (within1(t, x)) out.push(x);
+    if (withinDist(t, x, maxD) <= maxD) out.push(x);
+  }
+  // If first character itself had a typo (e.g. "hwatapp", "ehart"), scan tokens of similar length
+  if (!out.length) {
+    for (let i = 0; i < C.tokens.length && out.length < limit; i++) {
+      const x = C.tokens[i];
+      if (Math.abs(x.length - t.length) <= 1 && withinDist(t, x, 1) <= 1) out.push(x);
+    }
   }
   return out;
 }
@@ -143,6 +185,8 @@ function expand(t, last) {
   const add = (x, w) => { if (!seen.has(x)) { seen.add(x); list.push([x, w]); } };
   if (C.nameI.has(t) || C.tagI.has(t)) add(t, 1);
   if (last || t.length >= 3) for (const x of prefixTokens(t, last ? 60 : 12)) add(x, x === t ? 1 : 0.55);
+  const syns = CONTEXT_SYNONYMS[t];
+  if (syns) for (const s of syns) if (C.nameI.has(s) || C.tagI.has(s)) add(s, 0.45);
   if (!list.length) for (const x of fuzzyTokens(t)) add(x, 0.4);
   return list;
 }

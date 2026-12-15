@@ -85,10 +85,32 @@ export async function seedOnce() {
     }
 
     if (await hasMongo('icons') && await isJobDone('seed:icons') && !(await isJobDone('seed:icons3d')) && !state.failed.has('icons3d')) {
-      log('icons 3D: downloading the Fluent 3D pack and importing it...');
-      await markJob('seed:icons3d', 'running', 'Seeding 3D icons');
-      const ok = await run('npm', ['run', 'icons:3d']);
-      if (ok) await markJob('seed:icons3d', 'done', 'Fluent 3D icons seeded');
+      log('icons 3D & animated: downloading Fluent 3D + 3dicons (CC0) + Noto Animated Lottie...');
+      await markJob('seed:icons3d', 'running', 'Seeding 3D & animated icons');
+      const ok = await run(process.execPath, ['scripts/icons/fetch-3d.mjs', '--pack=fluent'])
+        && await run(process.execPath, [
+          'scripts/icons/ingest-folder.js',
+          '--dir=.cache/3d-fluent', '--name=Fluent 3D', '--slug=fluent-3d', '--license=MIT',
+          '--author=Microsoft', '--author-url=https://github.com/microsoft/fluentui-emoji',
+          '--license-url=https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE',
+          '--style=3d', '--dim=3d', '--max-kb=160',
+        ])
+        && await run(process.execPath, ['scripts/icons/fetch-3d.mjs', '--pack=3dicons'])
+        && await run(process.execPath, [
+          'scripts/icons/ingest-folder.js',
+          '--dir=.cache/3d-icons', '--name=3D Icons', '--slug=3dicons', '--license=CC0-1.0',
+          '--author=Vijay Verma', '--author-url=https://github.com/realvjy/3dicons',
+          '--style=3d', '--dim=3d', '--max-kb=240',
+        ])
+        && await run(process.execPath, ['scripts/icons/fetch-lottie.mjs'])
+        && await run(process.execPath, [
+          'scripts/icons/ingest-folder.js',
+          '--dir=.cache/noto-lottie', '--type=lottie', '--name=Noto Animated', '--slug=noto-animated',
+          '--license=Apache-2.0', '--author=Google', '--author-url=https://github.com/googlefonts/noto-emoji-animation',
+          '--style=animated', '--dim=2d', '--max-kb=400',
+        ])
+        && await run(process.execPath, ['scripts/icons/build-catalog.js']);
+      if (ok) await markJob('seed:icons3d', 'done', 'Fluent 3D, 3dicons & Noto Animated seeded');
       else {
         state.failed.add('icons3d');
         await markJob('seed:icons3d', 'paused', 'Stopped (storage full or error); will auto-resume when new DB/space is added');

@@ -4,6 +4,25 @@ import { Search, X, Copy, Check } from 'lucide-react';
 import DocsShell from '../DevDocs/DocsShell.jsx';
 import { Page, H2, H3, P, C, UL, Code, Callout, Table, Tiles } from '../DevDocs/ui.jsx';
 import { cached } from '../DevDocs/idb.js';
+import { fuzzyMatchScore } from '../../utils/smartSearch.js';
+
+const FONT_CONTEXT = {
+  coding: ['monospace', 'jetbrains', 'fira', 'source code', 'ibm plex mono'],
+  code: ['monospace', 'jetbrains', 'fira', 'source code', 'mono'],
+  terminal: ['monospace', 'mono', 'courier'],
+  hindi: ['devanagari', 'hind', 'poppins', 'noto sans devanagari', 'kalam', 'mukta'],
+  devanagari: ['devanagari', 'hind', 'poppins', 'mukta', 'kalam'],
+  wedding: ['serif', 'playfair', 'cormorant', 'great vibes', 'dancing'],
+  elegant: ['serif', 'playfair', 'cormorant', 'lora', 'merriweather'],
+  editorial: ['serif', 'merriweather', 'lora', 'libre baskerville'],
+  modern: ['sans-serif', 'inter', 'dm sans', 'plus jakarta', 'outfit'],
+  clean: ['sans-serif', 'inter', 'roboto', 'open sans'],
+  poster: ['display', 'bebas', 'oswald', 'anton', 'syne'],
+  logo: ['display', 'syne', 'space grotesk', 'outfit', 'montserrat'],
+  cursive: ['handwriting', 'dancing', 'pacifico', 'caveat'],
+  signature: ['handwriting', 'great vibes', 'sacramento', 'caveat'],
+  handwritten: ['handwriting', 'caveat', 'kalam', 'patrick hand'],
+};
 
 const API = '/font-api';
 const CDN = (typeof window !== 'undefined' ? window.location.origin : 'https://stiknex.site') + API;
@@ -510,7 +529,18 @@ function Browse() {
   };
 
   useEffect(() => { cached('fonts:all', () => fetch(`${API}/families?all=1`).then((r) => r.json()), (d) => { setAll(d.items || []); setErr(false); }).catch(() => setErr(true)); }, []);
-  const list = useMemo(() => all.filter((f) => (cat === 'all' || f.category === cat) && (!q || f.name.toLowerCase().includes(q.toLowerCase()))), [all, q, cat]);
+  const list = useMemo(() => {
+    const byCat = all.filter((f) => cat === 'all' || f.category === cat);
+    if (!q.trim()) return byCat;
+    return byCat
+      .map((f) => {
+        const hay = `${f.name} ${f.slug} ${f.category || ''} ${(f.subsets || []).join(' ')}`;
+        return [f, fuzzyMatchScore(q, hay, FONT_CONTEXT)];
+      })
+      .filter(([, s]) => s > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([f]) => f);
+  }, [all, q, cat]);
   const shown = list.slice(0, limit);
 
   useEffect(() => {

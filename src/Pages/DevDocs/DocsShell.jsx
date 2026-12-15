@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext.jsx';
+import { fuzzyMatchScore } from '../../utils/smartSearch.js';
 
 export const PRODUCTS = [
   { id: 'icon', label: 'Icons', base: '/icon', pkg: 'stiknex-icon' },
@@ -58,7 +59,7 @@ export default function DocsShell({ product, nav, status, wide = false, children
   const prev = idx > 0 ? flat[idx - 1] : null;
   const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
   const filtered = q.trim()
-    ? nav.map((g) => ({ ...g, items: g.items.filter((i) => (i.label + ' ' + (i.keywords || '')).toLowerCase().includes(q.toLowerCase())) })).filter((g) => g.items.length)
+    ? nav.map((g) => ({ ...g, items: g.items.filter((i) => fuzzyMatchScore(q, `${g.title} ${i.label} ${i.keywords || ''}`) > 0) })).filter((g) => g.items.length)
     : nav;
 
   const sidebar = (
@@ -137,7 +138,7 @@ export default function DocsShell({ product, nav, status, wide = false, children
       )}
 
       <div className="max-w-[90rem] mx-auto flex">
-        {!wide && <aside className="hidden lg:block w-72 shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto py-8 pl-6 pr-4" aria-label="Documentation">{sidebar}</aside>}
+        {!wide && <aside className="hidden lg:block w-72 shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto py-7 px-5 bg-white/65 dark:bg-[#0F1520]/85 border-r border-[#EADFD5] dark:border-[#1E293B]" aria-label="Documentation">{sidebar}</aside>}
         <main className={`flex-1 min-w-0 px-4 sm:px-6 ${wide ? 'lg:px-6 py-4' : 'xl:px-12 py-8 lg:py-10'}`}>
           {status && (
             <div className="mb-6 rounded-2xl border border-[#FFA07A]/50 bg-[#FFA07A]/10 px-4 py-3 text-[13px] text-[#9a3412] dark:text-[#FFA07A]">{status}</div>

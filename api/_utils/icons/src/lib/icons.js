@@ -24,7 +24,9 @@ export async function getIcon(set, name) {
   if (m && m.aliases) return m; // list docs are partial (no aliases)
   const hit = await cache.get(key);
   if (hit) { remember(hit); return hit; }
-  const doc = await db.Icon.findById(id).lean();
+  const doc = set === '_'
+    ? await db.Icon.findOne({ name }).sort({ rank: 1 }).lean()
+    : await db.Icon.findById(id).lean();
   if (!doc) return null;
   remember(doc);
   cache.set(key, doc, 86400);

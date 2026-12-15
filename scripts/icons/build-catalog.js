@@ -1,4 +1,5 @@
 /** MongoDB -> data/catalog.json.gz (the in-memory search index).  npm run build:catalog   (run after every ingest / takedown) */
+import 'dotenv/config';
 import { initMongo } from '../../api/_utils/icons/src/db/mongo.js';
 import { buildSnapshotFromMongo } from '../../api/_utils/icons/src/lib/catalog-build.js';
 

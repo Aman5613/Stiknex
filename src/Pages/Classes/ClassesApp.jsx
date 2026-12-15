@@ -3,6 +3,15 @@ import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import DocsShell from '../DevDocs/DocsShell.jsx';
 import { Page, H2, H3, P, C, UL, Code, Callout, Table, Tiles } from '../DevDocs/ui.jsx';
 import { UTILITY_GROUPS, UTILITIES } from './spec.js';
+import { fuzzyMatchScore } from '../../utils/smartSearch.js';
+
+const REF_CONTEXT = {
+  center: ['items-center', 'justify-center', 'text-center', 'mx-auto'],
+  round: ['rounded'],
+  circle: ['rounded-full'],
+  hide: ['hidden', 'invisible', 'opacity-0'],
+  space: ['p-', 'm-', 'gap-'],
+};
 
 // The real engine runs in the docs page (lazy chunk), so every example and table below is generated, not hand-written.
 let enginePromise = null;
@@ -422,21 +431,81 @@ npm rm stiknex-classes           # remove, then delete the plugin line and the @
 
 
 function UtilityFirst() {
+  const E = useEngine();
+  const cardHtml = `<div class="mx-auto flex max-w-sm items-center gap-4 rounded-xl bg-white p-6 shadow-lg border border-slate-200">\n  <div class="w-12 h-12 shrink-0 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold">SX</div>\n  <div>\n    <div class="text-lg font-bold text-slate-900">Stiknex Notify</div>\n    <p class="text-sm text-slate-500">You have a new utility class!</p>\n  </div>\n</div>`;
+  const cardCss = useMemo(() => (E ? E.generateFromText(cardHtml) : ''), [E]);
   return (
-    <Page eyebrow="Getting started" title="Utility-first" lead="Build designs by combining single-purpose classes directly in your markup.">
-      <Code lang="html" code={`<button class="px-5 py-2 rounded-full bg-teal-500 text-white font-700">\n  Save\n</button>`} />
-      <P>Why: no naming, no growing stylesheet, changes stay local to the element.</P>
-      <H2>Arbitrary values</H2>
-      <Code lang="html" code={`<div class="w-[320px] bg-[#134E5E] p-[18px]"></div>`} />
+    <Page eyebrow="Core concepts" title="Styling with utility classes" lead="Building complex components from a constrained set of single-purpose primitive utilities directly in your markup.">
+      <H2>Overview</H2>
+      <P>Instead of inventing custom CSS class names and switching between HTML and CSS files, combine small single-purpose classes directly on each element:</P>
+      {cardCss && (
+        <div className="rounded-2xl border border-[#EADFD5] dark:border-[#1E293B] bg-slate-100/70 dark:bg-slate-900/50 p-6">
+          <style>{cardCss}</style>
+          <div dangerouslySetInnerHTML={{ __html: cardHtml }} />
+        </div>
+      )}
+      <Code lang="html" code={cardHtml} />
+      <UL>
+        <li><b>Layout &amp; spacing:</b> <C>flex</C>, <C>shrink-0</C>, and <C>p-6</C> control alignment and inner padding.</li>
+        <li><b>Size &amp; centering:</b> <C>max-w-sm</C> and <C>mx-auto</C> constrain width and center horizontally.</li>
+        <li><b>Surface &amp; depth:</b> <C>bg-white</C>, <C>rounded-xl</C>, and <C>shadow-lg</C> style the card container.</li>
+        <li><b>Typography:</b> <C>text-lg</C>, <C>font-bold</C>, and <C>text-slate-500</C> set hierarchy.</li>
+      </UL>
+
+      <H2>Why not just use inline styles?</H2>
+      <UL>
+        <li><b>Design constraints:</b> Utilities pick from a consistent spacing, colour, and type scale instead of arbitrary magic numbers.</li>
+        <li><b>Hover, focus, and states:</b> Inline styles cannot target <C>:hover</C> or <C>:focus</C>; state variants like <C>hover:bg-teal-700</C> work right in HTML.</li>
+        <li><b>Media queries &amp; dark mode:</b> Responsive prefixes (<C>sm:</C>, <C>md:</C>, <C>lg:</C>) and <C>dark:</C> work without writing CSS blocks.</li>
+      </UL>
+      <Code lang="html" code={`<div class="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">\n  <button class="px-4 py-2 rounded-full bg-teal-600 text-white hover:bg-teal-700 focus:ring-2">\n    Save changes\n  </button>\n</div>`} />
+
+      <H2>Responsive &amp; dark mode</H2>
+      <Code lang="html" code={`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-white dark:bg-slate-900 p-6 rounded-xl">\n  <h3 class="text-slate-900 dark:text-white font-bold">Adapts everywhere</h3>\n</div>`} />
+
+      <H2>Using arbitrary values</H2>
+      <P>Need a one-off value outside the scale? Wrap any CSS value in square brackets:</P>
+      <Code lang="html" code={`<button class="bg-[#134E5E] text-white px-[18px] py-[9px] rounded-[14px]">Custom</button>\n<div class="grid grid-cols-[240px_1fr] w-[min(100%,960px)]">…</div>`} />
+
+      <H2>Managing duplication &amp; conflicts</H2>
+      <UL>
+        <li><b>Loops &amp; components:</b> Render repeated cards in a loop or extract a React/Vue component so class lists live in one place.</li>
+        <li><b>Important modifier:</b> Add <C>!</C> (<C>!bg-red-500</C>) when you need to override higher-specificity third-party CSS.</li>
+      </UL>
     </Page>
   );
 }
 
-function Variants() {
+function LiveExampleCard({ E, html, title }) {
+  const css = useMemo(() => (E ? E.generateFromText(html) : ''), [E, html]);
   return (
-    <Page eyebrow="Getting started" title="Hover, focus & responsive" lead="Put a variant before the class, separated by a colon.">
-      <Code lang="html" code={`<button class="bg-teal-500 hover:bg-teal-700 focus:ring-2">Hover me</button>\n<div class="flex-col md:flex-row dark:bg-slate-900">…</div>`} />
-      <Table head={['Variant', 'Applies when']} rows={[['hover:', 'pointer over the element'], ['focus:', 'element focused'], ['active:', 'pressed'], ['sm: md: lg: xl: 2xl:', 'viewport ≥ 640 / 768 / 1024 / 1280 / 1536 px'], ['dark:', 'dark mode (.dark class or system)'], ['group-hover:', 'parent with group is hovered']]} />
+    <div className="rounded-2xl border border-[#EADFD5] dark:border-[#1E293B] overflow-hidden bg-white/80 dark:bg-[#0F1520]">
+      {title && <div className="px-4 py-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-[#EADFD5] dark:border-[#1E293B] bg-[#FAF7F2]/80 dark:bg-slate-900/60">{title}</div>}
+      <div className="p-6 flex items-center justify-center bg-[#FAF7F2]/50 dark:bg-[#0B0F17]/70 border-b border-[#EADFD5] dark:border-[#1E293B]">
+        {css && <style>{css}</style>}
+        <div className="w-full" dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
+      <div className="p-4 space-y-3">
+        <div>
+          <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">HTML</p>
+          <Code lang="html" code={html} />
+        </div>
+        <div>
+          <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Generated CSS</p>
+          <Code lang="css" code={css || '/* loading engine… */'} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Variants() {
+  const E = useEngine();
+  const btnHtml = `<div class="flex flex-wrap items-center justify-center gap-3">\n  <button class="rounded-full bg-teal-600 px-5 py-2 font-semibold text-white shadow-md hover:bg-teal-700 focus:ring-2 active:scale-95 transition-all">Save changes</button>\n  <button class="rounded-full border border-teal-600 px-5 py-2 font-semibold text-teal-700 hover:bg-teal-600 hover:text-white transition-colors">Secondary</button>\n</div>`;
+  return (
+    <Page eyebrow="Core concepts" title="Hover, focus, and other states" lead="Put a variant before any class, separated by a colon, to style hover, focus, active, disabled, and group states.">
+      <LiveExampleCard E={E} title="Interactive state preview" html={btnHtml} />
+      <Table head={['Variant', 'Applies when']} rows={[['hover:', 'pointer over the element'], ['focus:', 'element focused'], ['active:', 'pressed'], ['disabled:', 'element is disabled'], ['sm: md: lg: xl: 2xl:', 'viewport ≥ 640 / 768 / 1024 / 1280 / 1536 px'], ['dark:', 'dark mode (.dark class or system)'], ['group-hover:', 'parent with group is hovered']]} />
     </Page>
   );
 }
@@ -498,18 +567,22 @@ function Playground() {
 }
 
 function Responsive() {
+  const E = useEngine();
+  const gridHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">\n  <div class="rounded-xl bg-teal-600 p-4 text-center font-bold text-white">01</div>\n  <div class="rounded-xl bg-teal-600 p-4 text-center font-bold text-white">02</div>\n  <div class="rounded-xl bg-teal-600 p-4 text-center font-bold text-white">03</div>\n  <div class="rounded-xl bg-teal-600 p-4 text-center font-bold text-white">04</div>\n</div>`;
   return (
     <Page eyebrow="Core concepts" title="Responsive design" lead="Prefix any utility with a breakpoint name to apply it at that screen width and above.">
-      <Code lang="html" code={`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">\n  <div class="p-4 md:p-6">Card</div>\n</div>`} />
+      <LiveExampleCard E={E} title="Responsive grid preview" html={gridHtml} />
       <Table head={['Prefix', 'Minimum width', 'CSS']} rows={[['sm:', '640px', '@media (min-width: 640px)'], ['md:', '768px', '@media (min-width: 768px)'], ['lg:', '1024px', '@media (min-width: 1024px)'], ['xl:', '1280px', '@media (min-width: 1280px)'], ['2xl:', '1536px', '@media (min-width: 1536px)']]} />
     </Page>
   );
 }
 
 function DarkMode() {
+  const E = useEngine();
+  const darkHtml = `<div class="rounded-xl bg-white dark:bg-slate-800 p-6 shadow-lg border border-slate-200 dark:border-slate-700">\n  <h3 class="text-base font-bold text-slate-900 dark:text-white">Writes upside-down</h3>\n  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Adapts automatically when dark mode is active.</p>\n</div>`;
   return (
     <Page eyebrow="Core concepts" title="Dark mode" lead="Style your site in dark mode using the dark: variant.">
-      <Code lang="html" code={`<div class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white p-6 rounded-xl">\n  Adapts to dark mode automatically.\n</div>`} />
+      <LiveExampleCard E={E} title="Dark mode card preview" html={darkHtml} />
     </Page>
   );
 }
@@ -517,15 +590,32 @@ function DarkMode() {
 function Colors() {
   const E = useEngine();
   const st = E ? E.stats() : { colors: 247 };
+  const colorHtml = `<div class="flex flex-wrap items-center gap-3">\n  <button class="rounded-full bg-teal-600 hover:bg-teal-700 px-4 py-2 text-sm font-bold text-white">Teal</button>\n  <button class="rounded-full bg-violet-600 hover:bg-violet-700 px-4 py-2 text-sm font-bold text-white">Violet</button>\n  <button class="rounded-full bg-rose-500 hover:bg-rose-600 px-4 py-2 text-sm font-bold text-white">Rose</button>\n  <button class="rounded-full bg-amber-500 hover:bg-amber-600 px-4 py-2 text-sm font-bold text-white">Amber</button>\n</div>`;
   return (
     <Page eyebrow="Core concepts" title="Colors" lead={`${st.colors} built-in palette colours with shades 50–950 and opacity modifiers like bg-teal-500/50.`}>
-      <Code lang="html" code={`<button class="bg-teal-600 hover:bg-teal-700 text-white border border-teal-400/50 px-4 py-2 rounded-lg">\n  Save\n</button>`} />
+      <LiveExampleCard E={E} title="Palette buttons preview" html={colorHtml} />
       <P>Works across <C>bg-*</C>, <C>text-*</C>, <C>border-*</C>, <C>ring-*</C>, <C>fill-*</C>, <C>stroke-*</C>, <C>accent-*</C>, <C>caret-*</C>, and <C>outline-*</C>.</P>
     </Page>
   );
 }
 
 const LEGACY_REF = { layout: 'display', flex: 'flex-direction', spacing: 'padding', sizing: 'width', typography: 'font-size', backgrounds: 'background-color', effects: 'box-shadow' };
+
+function buildUtilityDemo(sec, examples) {
+  const c1 = examples[0]?.[0] || sec.prefixes[0] || sec.slug;
+  const c2 = examples[1]?.[0] || c1;
+  const c3 = examples[2]?.[0] || c1;
+  if (sec.group === 'Typography') {
+    return `<div class="space-y-2 rounded-xl bg-white p-5 border border-slate-200">\n  <p class="${c1}">Stiknex Typography (${c1})</p>\n  <p class="${c2} text-slate-600">Previewing ${sec.label} utility (${c2})</p>\n</div>`;
+  }
+  if (sec.group === 'Flexbox & Grid' || sec.group === 'Layout') {
+    return `<div class="${c1} flex gap-3 rounded-xl bg-slate-100 p-4">\n  <div class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-bold text-white">01</div>\n  <div class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-bold text-white">02</div>\n  <div class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-bold text-white">03</div>\n</div>`;
+  }
+  if (sec.group === 'Effects' || sec.group === 'Borders' || sec.group === 'Backgrounds' || sec.group === 'Filters') {
+    return `<div class="flex flex-wrap items-center justify-center gap-4">\n  <div class="${c1} rounded-xl bg-teal-600 px-5 py-3 text-sm font-bold text-white">${c1}</div>\n  <div class="${c2} rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white">${c2}</div>\n  <div class="${c3} rounded-xl bg-slate-800 px-5 py-3 text-sm font-bold text-white">${c3}</div>\n</div>`;
+  }
+  return `<div class="flex flex-wrap items-center justify-center gap-3">\n  <div class="${c1} rounded-xl bg-teal-600 px-4 py-2 text-sm font-bold text-white">${c1}</div>\n  <div class="${c2} rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800">${c2}</div>\n</div>`;
+}
 
 function Reference() {
   const E = useEngine();
@@ -550,20 +640,71 @@ function Reference() {
   }, [sec, E]);
 
   const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    return term ? allRows.filter(([c, css]) => c.toLowerCase().includes(term) || css.toLowerCase().includes(term)) : allRows;
+    const term = q.trim();
+    if (!term) return allRows;
+    return allRows
+      .map(([c, css]) => [[c, css], fuzzyMatchScore(term, `${c} ${css}`, REF_CONTEXT)])
+      .filter(([, s]) => s > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([row]) => row);
   }, [allRows, q]);
+
+  const examples = useMemo(() => {
+    if (!allRows.length) return [];
+    const n = Math.min(5, allRows.length);
+    if (allRows.length <= 5) return allRows;
+    const step = Math.floor((allRows.length - 1) / (n - 1));
+    return Array.from({ length: n }, (_, i) => allRows[Math.min(i * step, allRows.length - 1)]);
+  }, [allRows]);
+
+  const previewCss = useMemo(() => {
+    if (!E || !examples.length) return '';
+    return E.generateFromText(examples.map(([c]) => c).join(' '));
+  }, [E, examples]);
 
   if (!sec) return <Intro />;
   const shown = filtered.slice(0, limit);
+  const st = E ? E.stats() : { base: 158172, total: 13128276 };
+  const demoHtml = buildUtilityDemo(sec, examples);
   return (
-    <Page eyebrow={sec.group} title={sec.label} lead={sec.lead}>
+    <Page eyebrow={sec.group} title={sec.label} lead={`${sec.lead} (${st.base.toLocaleString()} base classes · ${st.total.toLocaleString()} with variants across the engine)`}>
       <div className="flex flex-wrap items-center gap-3">
         <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(100); }} placeholder={`Filter ${sec.label} classes…`} aria-label="Filter classes" className="w-full max-w-sm px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:outline-none focus-visible:outline-none focus:border-[#1D6A7D]" />
-        {E && <span className="text-xs font-semibold text-slate-500">{filtered.length.toLocaleString()} classes</span>}
+        {E && <span className="text-xs font-semibold text-slate-500">{filtered.length.toLocaleString()} classes in {sec.label}</span>}
       </div>
+
+      {E && examples.length > 0 && (
+        <div className="space-y-5">
+          <LiveExampleCard E={E} title={`${sec.label} live preview`} html={demoHtml} />
+          <H2>Examples &amp; usage ({examples.length})</H2>
+          <style>{previewCss}</style>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {examples.map(([cls, css], idx) => (
+              <div key={cls} className="rounded-2xl border border-[#EADFD5] dark:border-[#1E293B] bg-white/75 dark:bg-white/[0.03] p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Example {idx + 1}</span>
+                  <code className="text-xs font-mono font-bold text-[#134E5E] dark:text-teal-300 truncate">{cls}</code>
+                </div>
+                <div className="rounded-xl border border-dashed border-[#EADFD5] dark:border-slate-700 p-3 min-h-[56px] flex items-center justify-center overflow-hidden bg-[#FAF7F2]/70 dark:bg-slate-900/60">
+                  <div className={`${cls} px-2.5 py-1 rounded text-xs font-semibold border border-[#134E5E]/20`}>
+                    <span className="inline-block px-1.5 py-0.5 rounded bg-[#134E5E]/10 mr-1">01</span>
+                    <span className="inline-block px-1.5 py-0.5 rounded bg-[#134E5E]/10">02</span>
+                  </div>
+                </div>
+                <p className="text-[11px] font-mono text-slate-500 truncate" title={css}>{css}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {!E && <P>Loading engine classes…</P>}
-      {E && shown.length > 0 && <Table head={['Class', 'CSS']} rows={shown} />}
+      {E && shown.length > 0 && (
+        <>
+          <H2>Class reference</H2>
+          <Table head={['Class', 'CSS']} rows={shown} />
+        </>
+      )}
       {E && filtered.length > shown.length && (
         <button type="button" onClick={() => setLimit((n) => n + 200)} className="px-5 py-2 rounded-full text-xs font-bold text-white bg-[#134E5E] hover:opacity-90 transition-opacity">
           Show more ({(filtered.length - shown.length).toLocaleString()} remaining)

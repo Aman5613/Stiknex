@@ -13,11 +13,17 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const REPO = 'microsoft/fluentui-emoji';
-const BRANCH = 'main';
+const PACKS = {
+  fluent: { repo: 'microsoft/fluentui-emoji', branch: 'main', out: '.cache/3d-fluent', match: (p) => /^assets\/.+\/3D\/[^/]+\.png$/i.test(p) },
+  '3dicons': { repo: 'realvjy/3dicons', branch: 'main', out: '.cache/3d-icons', match: (p) => /\.png$/i.test(p) && !/preview|banner|thumb/i.test(p) },
+};
 const arg = (k, d = '') => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) || d;
-const OUT = path.resolve(arg('out', '.cache/3d-fluent'));
+const PACK = PACKS[arg('pack', 'fluent')] || PACKS.fluent;
+const REPO = PACK.repo;
+const BRANCH = PACK.branch;
+const OUT = path.resolve(arg('out', PACK.out));
 const LIMIT = Number(arg('limit', 0)) || Infinity;
 const CONCURRENCY = Number(arg('jobs', 8)) || 8;
 
@@ -44,7 +50,7 @@ export function iconNameFromPath(p) {
   const n = file.toLowerCase().replace(/_3d(?=_|$)/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return n || null;
 }
-export const is3dPng = (p) => /^assets\/.+\/3D\/[^/]+\.png$/i.test(p);
+export const is3dPng = (p) => PACK.match(p);
 
 export function wrapPng(buf, mime = 'image/png', size = 256) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><image width="${size}" height="${size}" href="data:${mime};base64,${buf.toString('base64')}"/></svg>`;
@@ -92,4 +98,4 @@ async function main() {
   console.log(`done: ${done} new, ${skipped} already there, ${failed} failed -> ${OUT}`);
   if (failed && !done && !skipped) process.exit(1);
 }
-if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e.message); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e.message); process.exit(1); });

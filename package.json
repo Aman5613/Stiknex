@@ -12,7 +12,6 @@
     "validate:seo": "node scripts/validate-seo.js",
     "icons:ingest": "node scripts/icons/ingest.js",
     "icons:ingest:folder": "node scripts/icons/ingest-folder.js",
-    "icons:3d": "node scripts/icons/fetch-3d.mjs && node scripts/icons/ingest-folder.js --dir=.cache/3d-fluent --name=\"Fluent 3D\" --slug=fluent-3d --license=MIT --author=\"Microsoft\" --author-url=https://github.com/microsoft/fluentui-emoji --license-url=https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE --style=3d --dim=3d --max-kb=160 && node scripts/icons/build-catalog.js",
     "icons:catalog": "node scripts/icons/build-catalog.js",
     "icons:index-vector": "node scripts/icons/index-vector.js",
     "icons:sync": "node scripts/icons/sync-cdn.js",

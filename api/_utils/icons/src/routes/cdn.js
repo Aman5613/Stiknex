@@ -16,8 +16,9 @@ const NAME_RE = /^[a-z0-9][a-z0-9._-]*$/i;
 function parse(req) {
   const { set, file } = req.params;
   const name = file.replace(/\.(svg|png)$/i, '');
-  if (!SET_RE.test(set) || !NAME_RE.test(name)) return null;
+  if (!NAME_RE.test(name)) return null;
   if (set === '_') { const r = resolveName(name); return r || { set: '_', name }; } // /svg/_/apple.svg -> best set that has "apple"
+  if (!SET_RE.test(set)) return null;
   return { set, name };
 }
 

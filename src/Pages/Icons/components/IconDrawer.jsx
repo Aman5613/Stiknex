@@ -198,6 +198,13 @@ export default function IconDrawer({ item, setInfo, onClose }) {
                     </div>
                   </div>
 
+                  {isLottie && (
+                    <div className="rounded-2xl border border-amber-300/70 bg-amber-50/80 dark:border-amber-700/60 dark:bg-amber-950/30 p-4 text-xs leading-relaxed text-amber-950 dark:text-amber-200 space-y-1">
+                      <p className="font-extrabold">Lottie JSON Animation (not available via <code className="font-mono">stiknex-icon</code> CSS/npm class)</p>
+                      <p>Lottie icons are JSON motion files, so <code className="font-mono">&lt;i class="sx ..."&gt;</code> cannot render them. Install <code className="font-mono">npm i lottie-web</code> and pass the JSON URL below (or download the <code className="font-mono">.json</code> file).</p>
+                    </div>
+                  )}
+
                   <div className="space-y-2.5">
                     {(isLottie ? [{ title: 'Lottie', tabs: [['lottie', 'Lottie / JS'], ['data', 'Icon data']] }] : GROUPS).map((g) => (
                       <div key={g.title} className="flex flex-wrap items-center gap-2">

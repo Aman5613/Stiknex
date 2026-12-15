@@ -55,13 +55,51 @@ async function catalogue() {
   return cat;
 }
 
+const CLASS_CONTEXT = {
+  center: ['items-center', 'justify-center', 'text-center', 'mx-auto', 'place-items-center'],
+  spacing: ['p-', 'm-', 'gap-', 'space-'],
+  padding: ['p-', 'px-', 'py-', 'pt-', 'pr-', 'pb-', 'pl-'],
+  margin: ['m-', 'mx-', 'my-', 'mt-', 'mr-', 'mb-', 'ml-'],
+  round: ['rounded-'],
+  circle: ['rounded-full'],
+  shadow: ['shadow-'],
+  hide: ['hidden', 'invisible', 'opacity-0'],
+  border: ['border-', 'ring-', 'outline-'],
+  color: ['bg-', 'text-', 'border-'],
+  background: ['bg-'],
+  font: ['font-', 'text-'],
+  bold: ['font-bold', 'font-700', 'font-extrabold'],
+  animation: ['animate-', 'transition-'],
+  responsive: ['sm:', 'md:', 'lg:', 'xl:'],
+};
+
+function editDist1(a, b) {
+  const la = a.length; const lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+  let i = 0; while (i < la && i < lb && a[i] === b[i]) i++;
+  if (la === lb) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  return la > lb ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+}
+
 export function search(names, { q = '', limit = 60, page = 1 } = {}) {
   const t = String(q).toLowerCase().trim().slice(0, 60);
   const lim = Math.min(200, Math.max(1, Number(limit) || 60)); const pg = Math.max(1, Number(page) || 1);
   let hits;
   if (!t) hits = names; else {
+    const terms = [t, ...(CLASS_CONTEXT[t] || [])];
     const pre = []; const inc = [];
-    for (const n of names) { if (n.startsWith(t)) pre.push(n); else if (n.includes(t)) inc.push(n); if (pre.length + inc.length > 20000) break; }
+    for (const n of names) {
+      if (terms.some((x) => n.startsWith(x))) pre.push(n);
+      else if (terms.some((x) => n.includes(x))) inc.push(n);
+      if (pre.length + inc.length > 20000) break;
+    }
+    if (!pre.length && !inc.length && t.length >= 3) {
+      for (const n of names) {
+        const seg = n.split('-')[0];
+        if (editDist1(t, n) || (seg.length >= 3 && editDist1(t.split('-')[0], seg))) inc.push(n);
+        if (inc.length > 2000) break;
+      }
+    }
     pre.sort((a, b) => a.length - b.length || (a < b ? -1 : 1)); hits = pre.concat(inc);
   }
   return { total: hits.length, page: pg, limit: lim, items: hits.slice((pg - 1) * lim, pg * lim).map((n) => ({ class: n, css: E.resolve(n) })) };

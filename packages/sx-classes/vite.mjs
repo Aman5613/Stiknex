@@ -8,7 +8,7 @@ import { generate, extractCandidates, parse } from './engine.mjs';
 
 const EXT = /\.(jsx?|tsx?|vue|svelte|astro|html?|php|blade\.php|erb|ejs|hbs|twig|mdx?|cshtml|jsp|py|java|cs|rb|go|dart)$/i;
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.nuxt', '.cache', '.vite', 'vendor']);
-const IMPORT_RE = /@import\s+(?:url\()?\s*["']sx-classes(?:\/sx-classes\.css)?["']\s*\)?\s*;?/;
+const IMPORT_RE = /@import\s+(?:url\()?\s*["'](?:stiknex-classes|sx-classes)(?:\/sx-classes\.css)?["']\s*\)?\s*;?/;
 
 function walk(dir, out, depth = 0) {
   if (depth > 12) return;
