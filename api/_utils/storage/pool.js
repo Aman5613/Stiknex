@@ -15,7 +15,7 @@ import crypto from 'node:crypto';
 import { hint, seal, unseal } from './crypto.js';
 import { memoryMeta, mongoMeta } from './meta.js';
 
-export const PURPOSES = ['classes', 'icons', 'fonts'];
+export const PURPOSES = ['classes', 'icons', 'fonts', 'realtime'];
 export const KINDS = ['mongo', 'vector', 'redis'];
 const SAFETY = 0.92; // never plan to use more than 92% of the limit the admin typed
 const NODE_TTL = 20_000; const ROUTE_TTL = 300_000; const USAGE_TTL = 60_000;

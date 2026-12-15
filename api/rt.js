@@ -21,10 +21,26 @@ const STREAM_MS = 270_000; // end stream just before maxDuration; client reconne
 const MAX_B64 = 1_500_000;
 const COMPACT_AT = 120;
 
-const redis =
+let redis =
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
     ? new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN })
     : null;
+
+async function getRedis() {
+  if (redis) return redis;
+  try {
+    const pool = await import('./_utils/storage/pool.js');
+    for (const purpose of ['realtime', 'icons', 'fonts']) {
+      const nodes = await pool.nodesFor(purpose, 'redis');
+      const active = nodes.find((n) => n.status === 'active');
+      if (active) {
+        const h = await pool.handle(active);
+        if (h?.redis) return (redis = h.redis);
+      }
+    }
+  } catch { /* ignore */ }
+  return null;
+}
 
 // Ably = low-latency fan-out. Optional: without ABLY_API_KEY everything falls back to Redis + SSE.
 const ablyRest = process.env.ABLY_API_KEY ? new Ably.Rest({ key: process.env.ABLY_API_KEY }) : null;
@@ -97,7 +113,7 @@ export const config = { maxDuration: 300 };
 export default async function handler(req, res) {
   if (applyCors(req, res)) return;
   res.setHeader('Cache-Control', 'no-store');
-  if (!redis) return res.status(503).json({ success: false, error: 'redis_not_configured' });
+  if (!(await getRedis())) return res.status(503).json({ success: false, error: 'redis_not_configured' });
   const action = req.query.action;
   const body = typeof req.body === 'string' ? safeJson(req.body) : req.body || {};
 
