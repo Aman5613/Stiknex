@@ -485,7 +485,7 @@ function Playground() {
       <H2>Generated CSS ({css.length.toLocaleString()} bytes)</H2>
       <Code lang="css" code={css || '/* nothing yet */'} />
       <H2>Find a class</H2>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 158,000+ classes, e.g. teal, grid-cols, rounded" aria-label="Search classes" className="w-full max-w-md px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-white/10" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 158,000+ classes, e.g. teal, grid-cols, rounded" aria-label="Search classes" className="w-full max-w-md px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-white/10 outline-none focus:outline-none focus-visible:outline-none focus:border-[#1D6A7D]" />
       {hits && <><P>{hits.total.toLocaleString()} match(es){hits.items.length ? ', first ' + hits.items.length : ''}.</P><Table head={['Class', 'CSS']} rows={hits.items.map((i) => [i.class, i.css])} /></>}
     </Page>
   );
@@ -500,7 +500,7 @@ function Reference() {
   if (!sec) return <Intro />;
   return (
     <Page eyebrow="Class reference" title={sec.title} lead={sec.lead}>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter classes…" aria-label="Filter classes" className="w-full max-w-sm px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:border-[#1D6A7D]" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter classes…" aria-label="Filter classes" className="w-full max-w-sm px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:outline-none focus-visible:outline-none focus:border-[#1D6A7D]" />
       {groups.map(([t, rows]) => (
         <div key={t}><H2>{t}</H2><Table head={['Class', 'CSS']} rows={rows.map(([c, css]) => [c, (E && E.resolve(c)) || css])} /></div>
       ))}

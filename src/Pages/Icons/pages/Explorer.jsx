@@ -86,6 +86,7 @@ export default function Explorer() {
     if (p === 1) {
       const c = api.peekSearch(params(1)); // instant paint from the last visit
       if (c?.items?.length) { setItems(c.items); setTotal(c.total); if (c.facets) setFacets(c.facets); }
+      else setItems([]);
     }
     try {
       const r = await api.search(params(p));
@@ -193,7 +194,7 @@ export default function Explorer() {
         <div className="flex items-center gap-3">
           <div className="flex-1 flex items-center gap-3 rounded-full border px-5 py-3.5 bg-white border-[#EADFD5] dark:bg-[#131A26] dark:border-[#1E293B] focus-within:shadow-lg focus-within:shadow-[#134E5E]/15 transition-shadow">
             <Search className="w-5 h-5 text-[#1D6A7D]" />
-            <input autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder="Search icons, logos, brands…" className="flex-1 bg-transparent outline-none text-[15px] font-medium text-[#0F3944] dark:text-white placeholder:text-slate-400" aria-label="Search icons" />
+            <input autoFocus value={input} onChange={(e) => { setInput(e.target.value); if (e.target.value !== F.q) { setLoading(true); setItems([]); } }} placeholder="Search icons, logos, brands…" className="flex-1 bg-transparent outline-none focus:outline-none focus-visible:outline-none text-[15px] font-medium text-[#0F3944] dark:text-white placeholder:text-slate-400" aria-label="Search icons" />
             {input && <button onClick={() => { setInput(''); patch({ q: '' }); }} aria-label="Clear"><X className="w-4 h-4 text-slate-400" /></button>}
           </div>
           <button type="button" onClick={() => setPanel(true)} className="lg:hidden inline-flex items-center gap-2 px-4 py-3.5 rounded-full text-xs font-bold border bg-white border-[#EADFD5] text-[#0F3944] dark:bg-[#131A26] dark:border-[#1E293B] dark:text-white">

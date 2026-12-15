@@ -2,7 +2,8 @@
 .sxi-root .font-mono, .sxi-root code, .sxi-root pre { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 .sxi-root ::selection { background-color: rgba(248,168,140,.35); color: #0F3944; }
 .dark .sxi-root ::selection { background-color: #2563eb; color: #fff; }
-.sxi-root button:focus-visible, .sxi-root a:focus-visible, .sxi-root input:focus-visible { outline: 2px solid #1D6A7D; outline-offset: 2px; }
+.sxi-root button:focus-visible, .sxi-root a:focus-visible { outline: 2px solid #1D6A7D; outline-offset: 2px; }
+.sxi-root input:focus, .sxi-root input:focus-visible { outline: none; }
 
 /* ===== Stiknex motion concept (GPU composited) ===== */
 @keyframes orbFloatLeft { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(30px,45px,0) scale(1.06); } }

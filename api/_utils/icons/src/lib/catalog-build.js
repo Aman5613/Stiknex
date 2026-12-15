@@ -35,14 +35,24 @@ export async function saveSnapshotToPool(snap) {
   const gz = zlib.gzipSync(Buffer.from(JSON.stringify(snap)), { level: 6 });
   if (gz.length > 15 * 1024 * 1024) return false; // BSON document limit - disk copy still works
   const nodes = await iconNodes(); if (!nodes.length) return false;
-  const c = nodes[0].Icon.db.collection('snapshots');
-  await c.replaceOne({ _id: SNAP_ID }, { _id: SNAP_ID, at: new Date(), gz }, { upsert: true });
-  return true;
+  for (const n of nodes) {
+    try {
+      const c = n.Icon.db.collection('snapshots');
+      await c.replaceOne({ _id: SNAP_ID }, { _id: SNAP_ID, at: new Date(), gz }, { upsert: true });
+      return true;
+    } catch (e) {
+      console.warn('[snapshot] save skipped on node:', e.message);
+    }
+  }
+  return false;
 }
 export async function loadSnapshotFromPool() {
+  let latest = null;
   for (const n of await iconNodes()) {
-    const d = await n.Icon.db.collection('snapshots').findOne({ _id: SNAP_ID });
-    if (d?.gz) return JSON.parse(zlib.gunzipSync(Buffer.from(d.gz.buffer || d.gz)).toString('utf8'));
+    try {
+      const d = await n.Icon.db.collection('snapshots').findOne({ _id: SNAP_ID });
+      if (d?.gz && (!latest || new Date(d.at || 0) > new Date(latest.at || 0))) latest = d;
+    } catch { /* ignore */ }
   }
-  return null;
+  return latest?.gz ? JSON.parse(zlib.gunzipSync(Buffer.from(latest.gz.buffer || latest.gz)).toString('utf8')) : null;
 }

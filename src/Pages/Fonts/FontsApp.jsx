@@ -457,9 +457,9 @@ function Browse() {
       <div className="mt-5 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(36); }} placeholder="Search fonts…" aria-label="Search fonts" className="w-full pl-9 pr-3 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:border-[#1D6A7D]" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(36); }} placeholder="Search fonts…" aria-label="Search fonts" className="w-full pl-9 pr-3 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:outline-none focus-visible:outline-none focus:border-[#1D6A7D]" />
         </div>
-        <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Preview text" className="flex-[2] min-w-[200px] px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:border-[#1D6A7D]" />
+        <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Preview text" className="flex-[2] min-w-[200px] px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:outline-none focus-visible:outline-none focus:border-[#1D6A7D]" />
         <label className="flex items-center gap-2 text-xs text-slate-500">Size<input type="range" min="14" max="72" value={size} onChange={(e) => setSize(+e.target.value)} /></label>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
