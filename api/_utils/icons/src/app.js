@@ -24,13 +24,15 @@ app.use(cors({ origin: config.corsOrigin === '*' ? '*' : config.corsOrigin.split
 app.use(compression());
 
 let booted = null;
+let catalogErr = null;
+export const getCatalogErr = () => catalogErr;
 export const ready = () => (booted ||= initMongo().then(async () => {
   // in-memory search index: load the snapshot (fast); if it does not exist yet, build it from MongoDB once
   if (!initCatalogFromDisk()) {
-    const fromPool = await loadSnapshotFromPool().catch(() => null);
-    if (fromPool) { buildCatalog(fromPool); return; }
+    const fromPool = await loadSnapshotFromPool().catch((e) => { catalogErr = `pool: ${e.message}`; return null; });
+    if (fromPool) { catalogErr = null; buildCatalog(fromPool); return; }
     console.log('No data/catalog.json.gz yet - building from MongoDB (run "npm run build:catalog" once to skip this)...');
-    await buildSnapshotFromMongo().catch((e) => console.warn('catalog build failed, using fallback search:', e.message));
+    await buildSnapshotFromMongo().catch((e) => { catalogErr = `${catalogErr ? catalogErr + ' | ' : ''}build: ${e.message}`; console.warn('catalog build failed, using fallback search:', e.message); });
   }
 }));
 app.use(async (_req, _res, next) => {
@@ -53,5 +55,5 @@ if (fs.existsSync(webDist)) {
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
   console.error(err);
-  res.status(500).json({ error: 'Internal error' });
+  res.status(500).json({ error: 'Internal error', detail: String(err?.message || err) });
 });
