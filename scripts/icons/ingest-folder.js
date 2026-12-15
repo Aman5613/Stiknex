@@ -40,12 +40,16 @@ const blockedSet = td.some((t) => t.type === 'set' && t.target === slug);
 if (blockedSet) { console.error(`set ${slug} was taken down - not re-adding`); process.exit(1); }
 const blocked = new Set(td.filter((t) => t.type === 'icon').map((t) => t.target));
 
-const seen = new Set(); let docs = []; let skipped = 0; let animated = 0;
+const seen = new Set(); let docs = []; let docsBytes = 0; let skipped = 0; let animated = 0; let uploaded = 0;
 const flush = async () => {
   if (!docs.length) return;
-  await db.Icon.reserve(slug, Math.ceil(JSON.stringify(docs).length * 1.35)).catch((e) => { console.error(e.message); process.exit(1); });
-  await db.Icon.bulkWrite(docs.map((d) => ({ replaceOne: { filter: { _id: d._id }, replacement: d, upsert: true } })), { ordered: false });
-  docs = [];
+  const batch = docs;
+  const bytes = Math.ceil(docsBytes * 1.35);
+  docs = []; docsBytes = 0;
+  await db.Icon.reserve(slug, bytes).catch((e) => { console.error('[ingest-folder] reserve failed:', e.message); process.exit(1); });
+  await db.Icon.bulkWrite(batch.map((d) => ({ replaceOne: { filter: { _id: d._id }, replacement: d, upsert: true } })), { ordered: false });
+  uploaded += batch.length;
+  console.log(`  [${slug}] uploaded ${uploaded}/${files.length}...`);
 };
 for (const f of files) {
   try {
@@ -62,7 +66,8 @@ for (const f of files) {
     if (type === 'lottie') {
       const j = JSON.parse(raw);
       if (!j.layers || !j.w || !j.h) { skipped++; continue; }
-      docs.push({ ...common, body: '', viewBox: `0 0 ${j.w} ${j.h}`, w: j.w, h: j.h, style: 'color', mo: 2, lottie: JSON.stringify(j) });
+      const d = { ...common, body: '', viewBox: `0 0 ${j.w} ${j.h}`, w: j.w, h: j.h, style: 'color', mo: 2, lottie: JSON.stringify(j) };
+      docs.push(d); docsBytes += d.lottie.length + 256;
       animated++;
     } else {
       const m = /<svg\b([^>]*)>([\s\S]*)<\/svg>/i.exec(raw);
@@ -73,9 +78,10 @@ for (const f of files) {
       const [, , w, h] = vb.split(/[\s,]+/).map(Number);
       const mo = /<animate|<animateTransform|<set\s|@keyframes/i.test(body) ? 1 : 0;
       if (mo) animated++;
-      docs.push({ ...common, body, viewBox: vb.replace(/,/g, ' '), w: w || 24, h: h || 24, style: /<image\b/i.test(body) ? 'color' : detectStyle(body), mo }); // embedded bitmaps (3D icons) are full-colour, never masks
+      const d = { ...common, body, viewBox: vb.replace(/,/g, ' '), w: w || 24, h: h || 24, style: /<image\b/i.test(body) ? 'color' : detectStyle(body), mo }; // embedded bitmaps (3D icons) are full-colour, never masks
+      docs.push(d); docsBytes += body.length + 256;
     }
-    if (docs.length >= 1000) await flush();
+    if (docs.length >= 150 || docsBytes >= 3 * 1024 * 1024) await flush();
   } catch { skipped++; }
 }
 await flush();

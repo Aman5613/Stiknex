@@ -642,9 +642,10 @@ function Browse() {
             </div>
             <H3>Use it</H3>
             <Code tabs={[
-              { label: 'Class', lang: 'html', code: `<p class="sx-${sel.slug}-${sel.weights.includes(400) ? 400 : sel.weights[0]}">Hello</p>` },
+              { label: 'React / JSX', lang: 'jsx', code: `<p className="sx-${sel.slug}-${sel.weights.includes(400) ? 400 : sel.weights[0]}">Hello</p>` },
+              { label: 'HTML', lang: 'html', code: `<p class="sx-${sel.slug}-${sel.weights.includes(400) ? 400 : sel.weights[0]}">Hello</p>` },
               { label: 'CDN', lang: 'html', code: `<link rel="stylesheet" href="${CDN}/css?c=${sel.weights.map((w) => `sx-${sel.slug}-${w}`).join(',')}">` },
-              { label: 'npm', lang: 'bash', code: `npm i stiknex-fonts\n# index.css\n@import "stiknex-fonts";\n# html\n<p class="sx-${sel.slug}-400">Hello</p>` },
+              { label: 'npm', lang: 'bash', code: `npm i stiknex-fonts\n# index.css\n@import "stiknex-fonts";\n# JSX (React)\n<p className="sx-${sel.slug}-${sel.weights.includes(400) ? 400 : sel.weights[0]}">Hello</p>` },
             ]} />
             <p className="text-xs text-slate-500">Licence: <a className="underline" href={`${API}/licenses`}>{sel.license}</a>. Credit stays with the original author.</p>
           </div>

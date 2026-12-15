@@ -11,7 +11,8 @@ export async function connect(secret) {
     async ping() { await conn.db.admin().command({ ping: 1 }); return true; },
     async usage() {
       const s = await conn.db.stats();
-      return { usedBytes: Math.round((s.storageSize || s.dataSize || 0) + (s.indexSize || 0)), items: s.objects || 0, exact: true };
+      // Atlas M0 counts uncompressed logical dataSize + indexSize toward the 512 MB quota (not compressed storageSize).
+      return { usedBytes: Math.round(Math.max(s.dataSize || 0, s.storageSize || 0) + (s.indexSize || 0)), items: s.objects || 0, exact: true };
     },
     async isEmpty() { return (await conn.db.listCollections({}, { nameOnly: true }).toArray()).filter((c) => !c.name.startsWith('system.')).length === 0; },
     async close() { await conn.close().catch(() => {}); },

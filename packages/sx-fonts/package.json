@@ -1,6 +1,6 @@
 {
   "name": "stiknex-fonts",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Stiknex Fonts - open-licence fonts as simple classes. @import \"stiknex-fonts\" then <p class=\"sx-inter-700\">, or CDN, any language.",
   "keywords": [
     "fonts",

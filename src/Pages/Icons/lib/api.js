@@ -13,7 +13,7 @@ const build = (path, params = {}) => {
   return `${BASE}${path}${qs ? `?${qs}` : ''}`;
 };
 const ttlFor = (path) => (path.startsWith('/api/icon/') || path.startsWith('/api/lottie/') ? 7 * 864e5 : path === '/api/sets' || path === '/api/licenses' ? 864e5 : 10 * 6e4);
-const persistable = (path, params) => path === '/api/sets' || (path === '/api/search' && Number(params.page || 1) === 1 && !params.q && !params.cat);
+const persistable = (path, params) => path === '/api/sets' || ((path === '/api/search' || path === '/api/packs') && Number(params.page || 1) === 1 && !params.q && !params.cat);
 const lsGet = (k) => { try { const r = localStorage.getItem(LS + k); return r ? JSON.parse(r) : null; } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch { /* quota */ } };
 
@@ -62,12 +62,14 @@ const peek = (path, params) => lsGet(build(path, params));
 
 export const api = {
   search: (p) => get('/api/search', p),
+  packs: (p) => get('/api/packs', p),
   sets: () => get('/api/sets'),
   stats: () => get('/api/stats'),
   licenses: () => get('/api/licenses'),
   lottie: (set, name) => get(`/api/lottie/${set}/${name}`),
   icon: (set, name) => get(`/api/icon/${set}/${name}`),
   peekSearch: (p) => peek('/api/search', p),
+  peekPacks: (p) => peek('/api/packs', p),
   peekSets: () => peek('/api/sets'),
 };
 export const fmt = (n) => (n == null ? '–' : new Intl.NumberFormat('en').format(n));

@@ -57,6 +57,7 @@ async function searchIconsRaw(params) {
   const dim = pick(params.dim, ['2d', '3d']);
   const lic = pick(params.lic, ['permissive', 'attribution', 'sharealike']);
   const motion = pick(params.motion, ['static', 'animated', 'lottie']);
+  const sort = pick(params.sort, ['recent', 'trending']);
   const page = clampInt(params.page, 1, 500, 1);
   const limit = clampInt(params.limit, 1, 160, 60);
   const mode = pick(params.mode, ['keyword', 'semantic', 'hybrid']) || 'keyword';
@@ -65,7 +66,7 @@ async function searchIconsRaw(params) {
   let ids; let total; let facets = null; let engine = 'catalog';
 
   if (catalogReady() && mode === 'keyword') {
-    const r = catalogSearch({ q, set, cat, style, type, dim, lic, motion, from, size: limit });
+    const r = catalogSearch({ q, set, cat, style, type, dim, lic, motion, sort, from, size: limit });
     ids = r.ids; total = r.total; facets = r.facets;
     // nothing found (odd typo / a concept rather than a word): let the vector index suggest, if configured
     if (!total && q && vec.on && page === 1) {

@@ -13,17 +13,31 @@ export async function buildSnapshotFromMongo({ save = true } = {}) {
   const setIdx = new Map(sets.map((s, i) => [s.id, i]));
   const names = []; const set = []; const catIdx = []; const col = []; const tags = []; const mo = [];
   const cats = []; const catMap = new Map();
-  const cursor = db.Icon.find({}, { set: 1, name: 1, cat: 1, style: 1, mo: 1, tags: 1, aliases: 1 }).lean().cursor();
-  for await (const d of cursor) {
-    const si = setIdx.get(d.set);
-    if (si == null) continue;
-    const c = d.cat || 'Other';
-    if (!catMap.has(c)) { catMap.set(c, cats.length); cats.push(c); }
-    names.push(d.name); set.push(si); catIdx.push(catMap.get(c)); col.push(d.style === 'color' ? 1 : 0); mo.push(d.mo || 0);
-    tags.push([...new Set([...(d.tags || []), ...(d.aliases || [])])].join(' '));
+  const proj = { set: 1, name: 1, cat: 1, style: 1, mo: 1, tags: 1, aliases: 1 };
+  const fetchSet = async (id, tries = 3) => {
+    for (let t = 1; t <= tries; t++) {
+      try { return await db.Icon.find({ set: id }, proj).lean(); }
+      catch (e) { if (t === tries) throw e; await new Promise((r) => setTimeout(r, 1000 * t)); }
+    }
+    return [];
+  };
+  const CONC = 2;
+  for (let off = 0; off < sets.length; off += CONC) {
+    const chunk = sets.slice(off, off + CONC);
+    const docsList = await Promise.all(chunk.map((s) => fetchSet(s.id)));
+    for (const docs of docsList) {
+      for (const d of docs) {
+        const si = setIdx.get(d.set);
+        if (si == null) continue;
+        const c = d.cat || 'Other';
+        if (!catMap.has(c)) { catMap.set(c, cats.length); cats.push(c); }
+        names.push(d.name); set.push(si); catIdx.push(catMap.get(c)); col.push(d.style === 'color' ? 1 : 0); mo.push(d.mo || 0);
+        tags.push([...new Set([...(d.tags || []), ...(d.aliases || [])])].join(' '));
+      }
+    }
   }
   const snap = { v: 1, builtAt: Date.now(), sets, cats, names, set, catIdx, col, mo, tags };
-  if (save) { try { writeSnapshot(snap); } catch { /* read-only disk on serverless */ } saveSnapshotToPool(snap).catch(() => {}); }
+  if (save) { try { writeSnapshot(snap); } catch { /* read-only disk on serverless */ } await saveSnapshotToPool(snap).catch(() => {}); }
   buildCatalog(snap);
   return snap;
 }

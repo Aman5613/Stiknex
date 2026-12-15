@@ -67,6 +67,7 @@ export function buildCatalog(snap) {
     const nt = tok(names[i]);
     for (const t of nt) push(nameP, t, i);
     for (const t of tok(snap.tags[i])) if (!nt.includes(t)) push(tagP, t, i);
+    for (const t of tok(catNames[cat[i]])) if (!nt.includes(t)) push(tagP, t, i);
   }
   const nameI = toInt32(nameP);
   const tagI = toInt32(tagP);
@@ -200,7 +201,8 @@ const FACETS = ['set', 'cat', 'style', 'type', 'dim', 'lic', 'motion'];
  */
 export function catalogSearch(p) {
   if (!C) return null;
-  const key = JSON.stringify([p.q, p.set, p.cat, p.style, p.type, p.dim, p.lic, p.motion, p.from, p.size]);
+  const sort = p.sort === 'recent' || p.sort === 'trending' ? p.sort : '';
+  const key = JSON.stringify([p.q, p.set, p.cat, p.style, p.type, p.dim, p.lic, p.motion, sort, p.from, p.size]);
   const hit = C.cache.get(key);
   if (hit) { C.cache.delete(key); C.cache.set(key, hit); return hit; }
 
@@ -238,7 +240,22 @@ export function catalogSearch(p) {
   };
 
   if (!qt.length) {
-    for (let k = 0; k < C.n; k++) { const i = C.order[k]; if (visit(i) && picked.length < want) picked.push(i); }
+    if (sort === 'recent') {
+      for (let k = C.n - 1; k >= 0; k--) { const i = C.order[k]; if (visit(i) && picked.length < want) picked.push(i); }
+    } else if (sort === 'trending') {
+      const hi = []; const lo = [];
+      for (let k = 0; k < C.n; k++) {
+        const i = C.order[k];
+        if (!visit(i)) continue;
+        const s = C.set[i];
+        if (C.mo[i] > 0 || C.sDim[s] || C.sRank[s] <= 10) { if (hi.length < want) hi.push(i); }
+        else if (hi.length + lo.length < want) lo.push(i);
+      }
+      picked.push(...hi, ...lo);
+      if (picked.length > want) picked.length = want;
+    } else {
+      for (let k = 0; k < C.n; k++) { const i = C.order[k]; if (visit(i) && picked.length < want) picked.push(i); }
+    }
   } else {
     const gen = ++C.gen * 16;
     const touched = [];
@@ -264,6 +281,8 @@ export function catalogSearch(p) {
       if (visit(i)) {
         const nm = C.names[i];
         let sc = C.acc[i] - nm.length * 0.05 - C.sRank[C.set[i]] * 0.02;
+        if (sort === 'recent') sc += (i / C.n) * 20;
+        else if (sort === 'trending') sc += (C.mo[i] ? 18 : 0) + (C.sDim[C.set[i]] ? 12 : 0);
         if (nm === qn) sc += 100; else if (nm.startsWith(qn)) sc += 25; else if (nm.includes(qn)) sc += 8;
         cand.push([sc, i]);
       }

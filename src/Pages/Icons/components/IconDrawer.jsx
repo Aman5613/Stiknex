@@ -103,7 +103,7 @@ export default function IconDrawer({ item, setInfo, onClose }) {
     }
   }, [tab, item, custom, svgCode, unit, size, color, mono, strokeable, stroke, animCls, id, pngPx, pngBg]);
 
-  const names = item ? { class: item.class, id, tag: `<i class="sx ${item.class}"></i>`, url: `${CDN}/svg/${item.set}/${item.name}.svg` } : {};
+  const names = item ? { class: item.class, id, jsx: `<i className="sx ${item.class}" />`, tag: `<i class="sx ${item.class}"></i>`, url: `${CDN}/svg/${item.set}/${item.name}.svg` } : {};
 
   const isLottie = item?.mo === 2;
   const dlSvg = () => isLottie ? save(new Blob([lottieJson], { type: 'application/json' }), `${item.name}.json`) : save(new Blob([svgOut(custom, { unit: 'px', px: size, pretty: true })], { type: 'image/svg+xml' }), `${item.name}.svg`);

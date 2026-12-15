@@ -4,9 +4,9 @@ import { cache } from '../db/redis.js';
 import { vec } from '../db/vector.js';
 import { config, SET_RE } from '../config.js';
 import { searchIcons } from '../lib/search.js';
-import { getIcon } from '../lib/icons.js';
-import { buildSvg, iconClass, iconClassFull } from '../lib/svg.js';
-import { catalogReady, catalogTotal, setsMeta } from '../lib/catalog.js';
+import { getIcon, getMany, toItem } from '../lib/icons.js';
+import { buildSvg, iconClass, iconClassFull, clampInt } from '../lib/svg.js';
+import { catalogReady, catalogSearch, catalogTotal, setsMeta } from '../lib/catalog.js';
 import { CATEGORIES } from '../lib/categories.js';
 import { STYLE_LABEL } from '../lib/sets.js';
 import { rateLimit } from '../lib/ratelimit.js';
@@ -74,6 +74,61 @@ r.get('/sets', wrap(async (_req, res) => {
   }
   res.set('Cache-Control', 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400');
   res.json({ sets, categories: CATEGORIES, styles: STYLE_LABEL });
+}));
+
+r.get('/packs', wrap(async (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase().slice(0, 80);
+  const cat = String(req.query.cat || '').slice(0, 40);
+  const style = /^[a-z0-9-]{1,20}$/.test(req.query.style || '') ? req.query.style : '';
+  const type = ['mono', 'color', 'brand'].includes(req.query.type) ? req.query.type : '';
+  const dim = ['2d', '3d'].includes(req.query.dim) ? req.query.dim : '';
+  const lic = ['permissive', 'attribution', 'sharealike'].includes(req.query.lic) ? req.query.lic : '';
+  const motion = ['static', 'animated', 'lottie'].includes(req.query.motion) ? req.query.motion : '';
+  const sort = ['recent', 'trending'].includes(req.query.sort) ? req.query.sort : '';
+  const page = clampInt(req.query.page, 1, 200, 1);
+  const limit = clampInt(req.query.limit, 1, 48, 24);
+  const from = (page - 1) * limit;
+
+  if (catalogReady()) {
+    const allSets = setsMeta();
+    const byId = new Map(allSets.map((s, idx) => [s.id, { ...s, _idx: idx }]));
+    const base = catalogSearch({ q, cat, style, type, dim, lic, motion, sort, from: 0, size: 1 });
+    const countMap = new Map((base?.facets?.sets || []).map((x) => [x.id, x.count]));
+    const qNameMatches = q ? catalogSearch({ q: '', cat, style, type, dim, lic, motion, sort, from: 0, size: 1 }) : null;
+    const baseCountMap = qNameMatches ? new Map((qNameMatches.facets?.sets || []).map((x) => [x.id, x.count])) : countMap;
+
+    let matched = allSets.filter((s) => {
+      if (countMap.has(s.id)) return true;
+      if (q && (s.name?.toLowerCase().includes(q) || s.id.toLowerCase().includes(q))) return baseCountMap.has(s.id);
+      return false;
+    });
+
+    if (sort === 'recent') matched = [...matched].sort((a, b) => (byId.get(b.id)?._idx || 0) - (byId.get(a.id)?._idx || 0));
+    else if (sort === 'trending') matched = [...matched].sort((a, b) => ((b.animCount || 0) + (b.dim === '3d' ? 500 : 0) + (b.total || 0) * 0.01) - ((a.animCount || 0) + (a.dim === '3d' ? 500 : 0) + (a.total || 0) * 0.01));
+    else matched = [...matched].sort((a, b) => (a.rank ?? 100) - (b.rank ?? 100) || (b.total || 0) - (a.total || 0));
+
+    const slice = matched.slice(from, from + limit);
+    const previewPlans = slice.map((s) => {
+      const nameHit = q && (s.name?.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+      const r = catalogSearch({ q: nameHit ? '' : q, set: s.id, cat, style, type, dim, lic, motion, sort, from: 0, size: 6 });
+      return { s, ids: r?.ids || [], matchTotal: r?.total || countMap.get(s.id) || s.total };
+    });
+    const docs = await getMany([...new Set(previewPlans.flatMap((p) => p.ids))]);
+    const docMap = new Map(docs.map((d) => [d._id, toItem(d)]));
+    const packs = previewPlans.map(({ s, ids, matchTotal }) => ({
+      ...shapeSet(s),
+      matchTotal,
+      previews: ids.map((id) => docMap.get(id)).filter(Boolean),
+    }));
+    res.set('Cache-Control', 'public, max-age=120, s-maxage=600, stale-while-revalidate=1200');
+    return res.json({ total: matched.length, page, limit, packs });
+  }
+
+  const all = (await db.IconSet.find({}).sort({ rank: 1, total: -1 }).lean()).map((s) => shapeSet({ id: s._id, ...s, sample: s.sampleSvg }));
+  const filtered = all.filter((s) => (!q || s.name?.toLowerCase().includes(q)) && (!style || s.style === style) && (!dim || (s.dim || '2d') === dim) && (!lic || s.licenseClass === lic));
+  const packs = filtered.slice(from, from + limit).map((s) => ({ ...s, matchTotal: s.total, previews: [] }));
+  res.set('Cache-Control', 'public, max-age=120, s-maxage=600');
+  res.json({ total: filtered.length, page, limit, packs });
 }));
 
 r.get('/licenses', wrap(async (_req, res) => {

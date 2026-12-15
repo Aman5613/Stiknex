@@ -6,13 +6,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const REPO = 'googlefonts/noto-emoji-animation';
-const BRANCH = 'main';
+const API_URL = 'https://googlefonts.github.io/noto-emoji-animation/data/api.json';
 const arg = (k, d = '') => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) || d;
 const OUT = path.resolve(arg('out', '.cache/noto-lottie'));
 const LIMIT = Number(arg('limit', 0)) || Infinity;
-const CONCURRENCY = Number(arg('jobs', 8)) || 8;
-const headers = { 'User-Agent': 'stiknex-icons-ingest', Accept: 'application/vnd.github+json', ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) };
+const CONCURRENCY = Number(arg('jobs', 12)) || 12;
+const headers = { 'User-Agent': 'stiknex-icons-ingest' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url, tries = 4) {
@@ -30,18 +29,22 @@ async function get(url, tries = 4) {
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  const top = await (await get(`https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`)).json();
-  const paths = top.tree.filter((t) => t.type === 'blob' && /\.json$/i.test(t.path) && /lottie/i.test(t.path)).map((t) => t.path).slice(0, LIMIT);
-  console.log(`${paths.length} Noto animated Lottie files found`);
+  const data = await (await get(API_URL)).json();
+  const icons = (data.icons || []).slice(0, LIMIT);
+  console.log(`${icons.length} Noto animated Lottie files found`);
+  const seen = new Set();
   let done = 0, skipped = 0, failed = 0, next = 0;
   await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
-    while (next < paths.length) {
-      const p = paths[next++];
-      const name = path.basename(p, '.json').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const file = path.join(OUT, `${name || 'emoji-' + next}.json`);
+    while (next < icons.length) {
+      const it = icons[next++];
+      const rawTag = (it.tags?.[0] || it.name || it.codepoint).replace(/[:_]+/g, '-');
+      let name = rawTag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `emoji-${it.codepoint}`;
+      if (seen.has(name)) name = `${name}-${it.codepoint}`;
+      seen.add(name);
+      const file = path.join(OUT, `${name}.json`);
       if (fs.existsSync(file)) { skipped++; continue; }
       try {
-        const url = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${p.split('/').map(encodeURIComponent).join('/')}`;
+        const url = `https://fonts.gstatic.com/s/e/notoemoji/latest/${it.codepoint}/lottie.json`;
         const txt = await (await get(url)).text();
         fs.writeFileSync(file, txt); done++;
       } catch { failed++; }

@@ -495,8 +495,11 @@ function LiveExampleCard({ E, html, title }) {
       </div>
       <div className="p-4 space-y-3">
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">HTML</p>
-          <Code lang="html" code={html} />
+          <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">JSX / HTML</p>
+          <Code tabs={[
+            { label: 'React / JSX', lang: 'jsx', code: html.replace(/\bclass="/g, 'className="') },
+            { label: 'HTML', lang: 'html', code: html },
+          ]} />
         </div>
         <div>
           <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Generated CSS</p>
