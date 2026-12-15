@@ -5,8 +5,8 @@ export const CDN = (import.meta.env.VITE_CDN_URL || (typeof window !== 'undefine
 export const MAIN_SITE = 'https://stiknex.site';
 
 const mem = new Map(); // url -> Promise (dedupes parallel requests)
-const LS = 'sx2:';
-const DB = 'sx-icon-cache', STORE = 'kv', VERSION = 1;
+const LS = 'sx3:';
+const DB = 'sx-icon-cache', STORE = 'kv', VERSION = 2;
 
 const build = (path, params = {}) => {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v != null)).toString();
@@ -21,7 +21,11 @@ let dbp = null;
 const openDb = () => (dbp ||= new Promise((res) => {
   if (typeof indexedDB === 'undefined') return res(null);
   const r = indexedDB.open(DB, VERSION);
-  r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+  r.onupgradeneeded = (e) => {
+    const db = r.result;
+    if (db.objectStoreNames.contains(STORE)) db.deleteObjectStore(STORE);
+    db.createObjectStore(STORE);
+  };
   r.onsuccess = () => res(r.result);
   r.onerror = () => res(null);
 }));
@@ -44,7 +48,11 @@ function fetchJson(url, ms = 15000) {
 function get(path, params = {}) {
   const url = build(path, params);
   if (mem.has(url)) return mem.get(url);
-  const net = () => fetchJson(url).then((j) => { idbSet(url, { v: j, t: Date.now() }); if (persistable(path, params)) lsSet(url, j); return j; });
+  const net = () => fetchJson(url).then((j) => {
+    const empty = (path === '/api/search' && !j?.items?.length) || (path === '/api/packs' && !j?.packs?.length);
+    if (!empty) { idbSet(url, { v: j, t: Date.now() }); if (persistable(path, params)) lsSet(url, j); }
+    return j;
+  });
   const p = idbGet(url).then((hit) => {
     if (hit && hit.v) {
       if (Date.now() - hit.t > ttlFor(path)) net().catch(() => {}); // stale: refresh quietly for the next visit
