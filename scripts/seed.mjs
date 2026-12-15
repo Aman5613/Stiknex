@@ -74,7 +74,7 @@ export async function seedOnce() {
       log('icons: installing ingest tools (if needed) and importing sets...');
       await markJob('seed:icons', 'running', 'Seeding icons');
       const ok = (fs.existsSync(path.join(root, 'scripts/icons/node_modules')) || await run('npm', ['i', '--no-audit', '--no-fund'], path.join(root, 'scripts/icons')))
-        && await run(process.execPath, ['scripts/icons/ingest.js'])
+        && await run(process.execPath, ['scripts/icons/ingest.js', '--all'])
         && await run(process.execPath, ['scripts/icons/build-catalog.js']);
       if (ok) await markJob('seed:icons', 'done', 'All icon sets seeded');
       else {
