@@ -89,8 +89,8 @@ async function ingestSet(prefix) {
     const body = sanitizeBody(built.body);
     const viewBox = built.attributes.viewBox || `${icon.left || 0} ${icon.top || 0} ${icon.width} ${icon.height}`;
     const [, , w, h] = viewBox.split(/\s+/).map(Number);
-    const aliases = aliasOf[name] || [];
-    const setCategory = catOf[name] || null;
+    const aliases = Object.hasOwn(aliasOf, name) && Array.isArray(aliasOf[name]) ? aliasOf[name] : [];
+    const setCategory = Object.hasOwn(catOf, name) && typeof catOf[name] === 'string' ? catOf[name] : null;
     const baseTags = [...new Set([...tokens(name), ...aliases.flatMap(tokens), ...(setCategory ? tokens(setCategory) : [])])];
     const cat = categorize({ name, tags: baseTags, setCategory: setCategory || info0.category || '', brand, emoji: pub.style === 'emoji', flags: /flag/i.test(prefix) });
     const hex = emojiMap[name] || (hexName.test(name) ? name.toUpperCase() : null);

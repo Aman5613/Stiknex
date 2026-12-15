@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { Search, X, Copy, Check } from 'lucide-react';
 import DocsShell from '../DevDocs/DocsShell.jsx';
 import { Page, H2, H3, P, C, UL, Code, Callout, Table, Tiles } from '../DevDocs/ui.jsx';
 import { cached } from '../DevDocs/idb.js';
@@ -427,7 +427,14 @@ function Browse() {
   const [size, setSize] = useState(32);
   const [sel, setSel] = useState(null);
   const [limit, setLimit] = useState(36);
+  const [copied, setCopied] = useState(null);
   const loaded = useRef(new Set());
+  const copyClass = (e, cls) => {
+    e.stopPropagation();
+    navigator.clipboard?.writeText(cls).catch(() => {});
+    setCopied(cls);
+    setTimeout(() => setCopied((c) => (c === cls ? null : c)), 1400);
+  };
 
   useEffect(() => { cached('fonts:all', () => fetch(`${API}/families?all=1`).then((r) => r.json()), (d) => { setAll(d.items || []); setErr(false); }).catch(() => setErr(true)); }, []);
   const list = useMemo(() => all.filter((f) => (cat === 'all' || f.category === cat) && (!q || f.name.toLowerCase().includes(q.toLowerCase()))), [all, q, cat]);
@@ -462,13 +469,35 @@ function Browse() {
       {err && !all.length && <Callout kind="warn">Font catalogue could not be loaded. It works offline after the first successful visit.</Callout>}
       {!err && all.length === 0 && <P>Loading…</P>}
       <div className="mt-6 grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {shown.map((f) => (
-          <button key={f.slug} type="button" onClick={() => setSel(f)} className="text-left rounded-2xl p-5 border border-[#EADFD5] dark:border-[#1E293B] bg-white/60 dark:bg-white/[0.03] hover:border-[#FFA07A] hover:-translate-y-0.5 hover:shadow-lg transition-all">
-            <div className="flex items-center justify-between text-xs text-slate-500"><span className="font-bold text-[#0F3944] dark:text-white">{f.name}</span><span>{f.license}</span></div>
-            <p className="mt-3 truncate text-[#134E5E] dark:text-teal-200" style={{ fontFamily: `"${f.name}", ${f.category}`, fontSize: size }}>{text}</p>
-            <p className="mt-2 font-mono text-[11px] text-slate-500">sx-{f.slug}-400 · {f.weights.length} weights</p>
-          </button>
-        ))}
+        {shown.map((f) => {
+          const cls = `sx-${f.slug}-${f.weights.includes(400) ? 400 : f.weights[0]}`;
+          const isCopied = copied === cls;
+          return (
+            <div
+              key={f.slug}
+              role="button"
+              tabIndex={0}
+              onClick={() => setSel(f)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(f); } }}
+              className="group relative cursor-pointer text-left rounded-2xl p-5 border border-[#EADFD5] dark:border-[#1E293B] bg-white/60 dark:bg-white/[0.03] hover:border-[#FFA07A] hover:-translate-y-0.5 hover:shadow-lg transition-all"
+            >
+              <div className="flex items-center justify-between text-xs text-slate-500"><span className="font-bold text-[#0F3944] dark:text-white">{f.name}</span><span>{f.license}</span></div>
+              <p className="mt-3 truncate text-[#134E5E] dark:text-teal-200" style={{ fontFamily: `"${f.name}", ${f.category}`, fontSize: size }}>{text}</p>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <p className="font-mono text-[11px] text-slate-500 truncate">{cls} · {f.weights.length} weights</p>
+                <button
+                  type="button"
+                  onClick={(e) => copyClass(e, cls)}
+                  title={`Copy ${cls}`}
+                  aria-label={`Copy ${cls}`}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all shrink-0 ${isCopied ? 'opacity-100 bg-[#134E5E] text-white border-[#134E5E]' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 bg-white dark:bg-slate-800 text-[#134E5E] dark:text-teal-200 border-[#EADFD5] dark:border-slate-700 hover:border-[#134E5E]'}`}
+                >
+                  {isCopied ? <><Check className="w-3 h-3" />Copied</> : <><Copy className="w-3 h-3" />Copy</>}
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
       {list.length > limit && <div className="text-center mt-6"><button type="button" onClick={() => setLimit((l) => l + 36)} className="px-6 py-2.5 rounded-full text-xs font-bold uppercase text-white bg-gradient-to-r from-[#134E5E] to-[#1D6A7D]">Load more</button></div>}
       {!!all.length && list.length === 0 && <P>No font matches.</P>}
