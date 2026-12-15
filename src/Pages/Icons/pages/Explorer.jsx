@@ -307,8 +307,8 @@ export default function Explorer() {
         </p>
 
         {view === 'icons' && (F.motion === 'lottie' || items.some((x) => x.mo === 2)) && (
-          <div className="mb-4 rounded-2xl border border-amber-300/70 bg-amber-50/80 dark:border-amber-700/60 dark:bg-amber-950/30 px-4 py-2.5 text-xs text-amber-950 dark:text-amber-200">
-            <b>Lottie JSON icons:</b> Ye <code className="font-mono">stiknex-icon</code> npm/CSS class (<code className="font-mono">&lt;i class="sx ..."&gt;</code>) se use nahi hote. Kisi bhi Lottie icon par click karke <code className="font-mono">lottie-web</code> + JSON URL / download snippet copy karein.
+          <div className="mb-4 rounded-2xl border border-emerald-300/70 bg-emerald-50/80 dark:border-emerald-700/60 dark:bg-emerald-950/30 px-4 py-2.5 text-xs text-emerald-950 dark:text-emerald-200">
+            <b>Lottie JSON icons:</b> <code className="font-mono">stiknex-icon</code> me built-in hai! React me <code className="font-mono">&lt;Icon name="noto-animated:..." /&gt;</code> (<code className="font-mono">stiknex-icon/react</code>) ya JS me <code className="font-mono">loadLottie()</code> (<code className="font-mono">stiknex-icon</code>) use karein — koi alag package install karne ki zaroorat nahi.
           </div>
         )}
 

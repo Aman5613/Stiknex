@@ -14,8 +14,10 @@ export interface IconProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color'
   size?: number | string;
   color?: string;
   strokeWidth?: number | string;
+  lottie?: boolean;
   title?: string;
 }
 
+export function LottieIcon(props: Omit<IconProps, 'color' | 'strokeWidth' | 'lottie'> & { loop?: boolean; autoplay?: boolean }): ReactElement;
 export function Icon(props: IconProps): ReactElement;
 export default Icon;

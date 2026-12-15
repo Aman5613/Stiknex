@@ -79,7 +79,7 @@ export default function IconDrawer({ item, setInfo, onClose }) {
     const comps = components(svgOut(custom, { unit, size: 1, px: size, pretty: false }), item.name);
     const inl = [size !== 32 || color ? `font-size:${size}px` : '', mono && color ? `color:${color}` : ''].filter(Boolean).join(';');
     switch (tab) {
-      case 'lottie': return `npm i lottie-web\n\nimport lottie from 'lottie-web';\n\nconst data = await (await fetch('${CDN}/api/lottie/${item.set}/${item.name}')).json();\nlottie.loadAnimation({ container: document.getElementById('box'), renderer: 'svg', loop: true, autoplay: true, animationData: data });\n\n<!-- JSON file -->\n${CDN}/api/lottie/${item.set}/${item.name}`;
+      case 'lottie': return `// Only 1 package needed — Lottie is built into stiknex-icon!\n// npm i stiknex-icon\n\n// React / JSX:\nimport { Icon } from 'stiknex-icon/react';\n\nexport default function App() {\n  return <Icon name="${id}" size={${size}} />;\n}\n\n// Plain JS / HTML:\nimport { loadLottie } from 'stiknex-icon';\nloadLottie(document.getElementById('box'), '${id}');\n\n// Direct JSON URL:\n${CDN}/api/lottie/${item.set}/${item.name}`;
       case 'svg': return svgCode;
       case 'svgcss':
         return `<link rel="stylesheet" href="${CDN}/stiknex.css">\n<script src="${CDN}/stiknex.js" defer></script>\n\n<i class="sx ${item.class}${animCls ? ` ${animCls}` : ''}"${inl ? ` style="${inl}"` : ''}></i>\n\n<!-- zero-JS: load only this icon as CSS -->\n<link rel="stylesheet" href="${CDN}/css/bundle.css?icons=${id}">\n\n<!-- if "${item.class}" exists in two collections, use the long form: ${item.classFull} -->`;
@@ -199,9 +199,9 @@ export default function IconDrawer({ item, setInfo, onClose }) {
                   </div>
 
                   {isLottie && (
-                    <div className="rounded-2xl border border-amber-300/70 bg-amber-50/80 dark:border-amber-700/60 dark:bg-amber-950/30 p-4 text-xs leading-relaxed text-amber-950 dark:text-amber-200 space-y-1">
-                      <p className="font-extrabold">Lottie JSON Animation (not available via <code className="font-mono">stiknex-icon</code> CSS/npm class)</p>
-                      <p>Lottie icons are JSON motion files, so <code className="font-mono">&lt;i class="sx ..."&gt;</code> cannot render them. Install <code className="font-mono">npm i lottie-web</code> and pass the JSON URL below (or download the <code className="font-mono">.json</code> file).</p>
+                    <div className="rounded-2xl border border-emerald-300/70 bg-emerald-50/80 dark:border-emerald-700/60 dark:bg-emerald-950/30 p-4 text-xs leading-relaxed text-emerald-950 dark:text-emerald-200 space-y-1">
+                      <p className="font-extrabold">Built into <code className="font-mono">stiknex-icon</code> — no extra install needed!</p>
+                      <p>Use <code className="font-mono">&lt;Icon name="{id}" /&gt;</code> from <code className="font-mono">stiknex-icon/react</code> or <code className="font-mono">loadLottie()</code> from <code className="font-mono">stiknex-icon</code> (Lottie player is bundled automatically).</p>
                     </div>
                   )}
 
