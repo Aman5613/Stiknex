@@ -22,7 +22,6 @@ const NAV = [
   { title: 'Explore', items: [{ to: 'browse', label: 'Browse fonts', keywords: 'search preview' }] },
   { title: 'Reference', items: [{ to: 'licenses', label: 'Licences & legal' }] },
 ];
-const STATUS = 'Beta: the font catalogue is still being filled (OFL / Apache / MIT / CC0 families only). The npm package sx-fonts is ready to publish.';
 const OL = ({ children }) => <ol className="list-decimal pl-6 space-y-1.5 text-[15px] leading-7 text-slate-600 dark:text-slate-400">{children}</ol>;
 
 function Intro() {
@@ -509,8 +508,23 @@ function Browse() {
             <button type="button" onClick={() => setSel(null)} aria-label="Close" className="absolute right-4 top-4 p-2 rounded-full text-slate-500 hover:bg-black/5"><X className="w-5 h-5" /></button>
             <h2 className="text-2xl font-extrabold text-[#0F3944] dark:text-white">{sel.name}</h2>
             <p className="text-xs text-slate-500 mt-1">{sel.category} · {sel.license}{sel.author ? ` · ${sel.author}` : ''}</p>
-            <div className="mt-5 space-y-2">
-              {sel.weights.map((w) => <p key={w} className="truncate text-[#134E5E] dark:text-teal-200" style={{ fontFamily: `"${sel.name}"`, fontWeight: w, fontSize: 26 }}>{text} <span className="text-xs font-sans font-normal text-slate-500">{w}</span></p>)}
+            <div className="mt-5 space-y-2.5">
+              {sel.weights.map((w) => {
+                const wCls = `sx-${sel.slug}-${w}`;
+                return (
+                  <div key={w} className="flex items-center gap-3 min-w-0">
+                    <button
+                      type="button"
+                      onClick={(e) => copyClass(e, wCls)}
+                      title={`Copy ${wCls}`}
+                      className="shrink-0 px-2 py-0.5 rounded-md font-mono text-xs font-semibold border border-[#EADFD5] dark:border-slate-700 bg-white/80 dark:bg-white/5 text-[#0F3944] dark:text-slate-200 hover:border-[#134E5E] transition-colors"
+                    >
+                      {copied === wCls ? 'Copied!' : `${w} · ${wCls}`}
+                    </button>
+                    <p className="truncate min-w-0 flex-1 text-[#134E5E] dark:text-teal-200" style={{ fontFamily: `"${sel.name}"`, fontWeight: w, fontSize: 24 }}>{text}</p>
+                  </div>
+                );
+              })}
             </div>
             <H3>Use it</H3>
             <Code tabs={[
@@ -536,7 +550,7 @@ export default function FontsApp() {
     let c = document.head.querySelector('link[rel="canonical"]'); if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); } c.href = `https://stiknex.site${key}`;
   }, [key]);
   return (
-    <DocsShell product="fonts" nav={NAV} status={STATUS} wide={key === '/fonts/browse'}>
+    <DocsShell product="fonts" nav={NAV} wide={key === '/fonts/browse'}>
       <Routes>
         <Route index element={<Intro />} />
         <Route path="install" element={<Install />} />

@@ -127,7 +127,7 @@ export default function DocsShell({ product, nav, status, wide = false, children
       </header>
 
       {open && (
-        <div className="lg:hidden fixed inset-0 z-[60]">
+        <div className={`${wide ? '' : 'lg:hidden '}fixed inset-0 z-[60]`}>
           <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
           <aside className="absolute left-0 top-0 bottom-0 w-[85%] max-w-xs overflow-y-auto p-5 bg-[#FAF7F2] dark:bg-[#0B0F17] border-r border-[#EADFD5] dark:border-[#1E293B]">
             <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="mb-4 p-2 rounded-full text-slate-600 dark:text-slate-300"><X className="w-5 h-5" /></button>
@@ -138,7 +138,7 @@ export default function DocsShell({ product, nav, status, wide = false, children
 
       <div className="max-w-[90rem] mx-auto flex">
         {!wide && <aside className="hidden lg:block w-72 shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto py-8 pl-6 pr-4" aria-label="Documentation">{sidebar}</aside>}
-        <main className={`flex-1 min-w-0 px-4 sm:px-6 ${wide ? 'lg:px-8 py-6' : 'xl:px-12 py-8 lg:py-10'}`}>
+        <main className={`flex-1 min-w-0 px-4 sm:px-6 ${wide ? 'lg:px-6 py-4' : 'xl:px-12 py-8 lg:py-10'}`}>
           {status && (
             <div className="mb-6 rounded-2xl border border-[#FFA07A]/50 bg-[#FFA07A]/10 px-4 py-3 text-[13px] text-[#9a3412] dark:text-[#FFA07A]">{status}</div>
           )}

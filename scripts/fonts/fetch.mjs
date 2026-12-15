@@ -14,7 +14,7 @@ import { ALLOWED_LICENSES, DATA_DIR, argv, guessCategory, normLicense, parseFont
 
 const REG = 'https://registry.npmjs.org';
 const subsets = String(argv.subsets || 'latin,latin-ext,devanagari').split(',');
-const maxBytes = Number(argv['max-mb'] || 380) * 1024 * 1024;
+const maxBytes = Number(argv['max-mb'] || 900) * 1024 * 1024;
 const only = argv.only ? String(argv.only).split(',').map((s) => s.trim()) : null;
 const blocked = new Set(readJson(path.join(DATA_DIR, 'blocklist.json'), []).map((b) => b.slug)); // takedowns are never re-ingested
 const overrides = readJson(path.join(path.dirname(new URL(import.meta.url).pathname), 'category-overrides.json'), {});

@@ -178,7 +178,7 @@ export default function Explorer() {
 
   const hasStrokeCtl = weight != null;
   return (
-    <div className="max-w-[1500px] mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-[290px_1fr] gap-8">
+    <div className="w-full grid lg:grid-cols-[260px_1fr] gap-5 items-start">
       <aside className="hidden lg:block lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] overflow-y-auto">{sidebar}</aside>
       {panel && (
         <div className="lg:hidden fixed inset-0 z-[65] bg-[#0F3944]/40 backdrop-blur-sm" onClick={() => setPanel(false)}>
