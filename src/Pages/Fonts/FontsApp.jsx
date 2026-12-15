@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { Search, X, Copy, Check } from 'lucide-react';
 import DocsShell from '../DevDocs/DocsShell.jsx';
 import { Page, H2, H3, P, C, UL, Code, Callout, Table, Tiles } from '../DevDocs/ui.jsx';
@@ -14,12 +14,26 @@ const NAV = [
     { to: 'install', label: 'Installation', keywords: 'npm cdn vite import' },
     { to: 'usage', label: 'Using fonts', keywords: 'class weight italic' },
   ] },
+  { title: 'Typography & Usage', items: [
+    { to: 'weights', label: 'Weights & italics', keywords: '100 400 700 900 bold italic' },
+    { to: 'pairing', label: 'Font pairing', keywords: 'heading body code combination' },
+    { to: 'scripts', label: 'Multi-script & Hindi', keywords: 'devanagari hindi arabic cjk subsets' },
+    { to: 'css-tailwind', label: 'CSS & Tailwind', keywords: 'stiknex-classes tailwind font-family' },
+    { to: 'performance', label: 'Performance & preload', keywords: 'swap cache woff2 preload' },
+  ] },
+  { title: 'Categories', items: [
+    { to: 'browse?cat=sans-serif', label: 'Sans-serif', keywords: 'inter roboto poppins' },
+    { to: 'browse?cat=serif', label: 'Serif', keywords: 'playfair merriweather lora' },
+    { to: 'browse?cat=monospace', label: 'Monospace', keywords: 'jetbrains fira code' },
+    { to: 'browse?cat=display', label: 'Display', keywords: 'heading poster' },
+    { to: 'browse?cat=handwriting', label: 'Handwriting', keywords: 'script cursive' },
+  ] },
   { title: 'Guides', items: [
     { to: 'frameworks', label: 'Frameworks', keywords: 'react vue angular svelte next tailwind' },
     { to: 'languages', label: 'Any language', keywords: 'php java jsp python c# ruby go' },
-    { to: 'self-host', label: 'Self-hosting' },
+    { to: 'self-host', label: 'Self-hosting & CLI', keywords: 'cli download woff2' },
   ] },
-  { title: 'Explore', items: [{ to: 'browse', label: 'Browse fonts', keywords: 'search preview' }] },
+  { title: 'Explore', items: [{ to: 'browse', label: 'Browse all fonts', keywords: 'search preview' }] },
   { title: 'Reference', items: [{ to: 'licenses', label: 'Licences & legal' }] },
 ];
 const OL = ({ children }) => <ol className="list-decimal pl-6 space-y-1.5 text-[15px] leading-7 text-slate-600 dark:text-slate-400">{children}</ol>;
@@ -390,6 +404,59 @@ function Languages() {
   );
 }
 
+function WeightsItalics() {
+  return (
+    <Page eyebrow="Typography & Usage" title="Weights & italics" lead="Pick any weight from 100 to 900, and append -italic when needed.">
+      <Code lang="html" code={`<p class="sx-inter-300">Light (300)</p>\n<p class="sx-inter-400">Regular (400)</p>\n<p class="sx-inter-600">Semi-bold (600)</p>\n<p class="sx-inter-800">Extra-bold (800)</p>\n<em class="sx-roboto-400-italic">Regular Italic</em>`} />
+      <Table head={['Weight', 'Name', 'Class suffix']} rows={[['100', 'Thin', '-100'], ['200', 'Extra Light', '-200'], ['300', 'Light', '-300'], ['400', 'Regular', '-400'], ['500', 'Medium', '-500'], ['600', 'Semi Bold', '-600'], ['700', 'Bold', '-700'], ['800', 'Extra Bold', '-800'], ['900', 'Black', '-900']]} />
+      <Callout title="Automatic fallback">If a family only ships 400 and 700, requesting <C>sx-family-600</C> automatically serves the nearest available weight.</Callout>
+    </Page>
+  );
+}
+
+function Pairing() {
+  return (
+    <Page eyebrow="Typography & Usage" title="Font pairing" lead="Combine a display/serif heading font with a clean sans-serif body and monospace code font.">
+      <H2>Editorial (Playfair Display + Inter)</H2>
+      <Code lang="html" code={`<article>\n  <h1 class="sx-playfair-display-700 text-4xl">Editorial Headline</h1>\n  <p class="sx-inter-400 text-base leading-relaxed">Clean, readable body copy.</p>\n</article>`} />
+      <H2>Modern SaaS (Poppins + Open Sans + JetBrains Mono)</H2>
+      <Code lang="html" code={`<section>\n  <h2 class="sx-poppins-700 text-3xl">Ship faster</h2>\n  <p class="sx-open-sans-400">Built for teams and developers.</p>\n  <code class="sx-jetbrains-mono-500">npm i stiknex-fonts</code>\n</section>`} />
+    </Page>
+  );
+}
+
+function Scripts() {
+  return (
+    <Page eyebrow="Typography & Usage" title="Multi-script & Hindi" lead="Use Devanagari, Arabic, Japanese, Korean, Cyrillic and Latin-extended fonts with the same class syntax.">
+      <Code lang="html" code={`<!-- Hindi / Devanagari -->\n<h1 class="sx-poppins-700">नमस्ते दुनिया</h1>\n<p class="sx-hind-400">स्टिक्नेक्स फोंट्स का उपयोग करना बहुत आसान है।</p>\n<p class="sx-noto-sans-devanagari-500">देवनागरी टेक्स्ट</p>`} />
+      <P>To request specific subsets via the CDN API directly, pass <C>?subsets=devanagari,latin</C> on <C>/font-api/css</C>, or filter by script in <Link to="/fonts/browse" className="underline">Browse fonts</Link>.</P>
+    </Page>
+  );
+}
+
+function CssTailwind() {
+  return (
+    <Page eyebrow="Typography & Usage" title="CSS & Tailwind" lead="Mix stiknex-fonts classes directly with stiknex-classes, Tailwind CSS, or custom CSS rules.">
+      <Code lang="html" code={`<h1 class="sx-space-grotesk-700 text-4xl tracking-tight text-slate-900">Hero Title</h1>\n<p class="sx-inter-400 text-base leading-7 text-slate-600">Body paragraph</p>`} />
+      <H2>Using font-family in custom CSS</H2>
+      <Code lang="css" code={`body {\n  font-family: "Inter", system-ui, sans-serif;\n}\ncode, pre {\n  font-family: "JetBrains Mono", monospace;\n}`} />
+    </Page>
+  );
+}
+
+function Performance() {
+  return (
+    <Page eyebrow="Typography & Usage" title="Performance & preload" lead="Zero unused weights, font-display: swap, browser caching and optional preloading.">
+      <UL>
+        <li><b>Only requested weights load:</b> Using <C>sx-inter-400</C> downloads only weight 400 WOFF2, not the entire family.</li>
+        <li><b>1-year immutable cache:</b> Font files are served with long-lived <C>Cache-Control: immutable</C> headers and localStorage CSS caching.</li>
+        <li><b>Reduce FOUT:</b> Self-host via CLI (<C>npx sx-fonts add</C>) or Vite plugin (<C>selfHost: true</C>) and preload your primary WOFF2 file:</li>
+      </UL>
+      <Code lang="html" code={`<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>`} />
+    </Page>
+  );
+}
+
 function SelfHost() {
   return (
     <Page eyebrow="Guides" title="Self-hosting" lead="Prefer your own server? Download the files once and serve them yourself.">
@@ -418,10 +485,17 @@ function Licenses() {
 const CATS = ['all', 'sans-serif', 'serif', 'monospace', 'display', 'handwriting'];
 
 function Browse() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlCat = searchParams.get('cat') || 'all';
   const [all, setAll] = useState([]);
   const [err, setErr] = useState(false);
   const [q, setQ] = useState('');
-  const [cat, setCat] = useState('all');
+  const [cat, setCat] = useState(CATS.includes(urlCat) ? urlCat : 'all');
+  useEffect(() => {
+    const next = CATS.includes(urlCat) ? urlCat : 'all';
+    setCat(next);
+    setLimit(36);
+  }, [urlCat]);
   const [text, setText] = useState('The quick brown fox jumps over the lazy dog');
   const [size, setSize] = useState(32);
   const [sel, setSel] = useState(null);
@@ -463,7 +537,7 @@ function Browse() {
         <label className="flex items-center gap-2 text-xs text-slate-500">Size<input type="range" min="14" max="72" value={size} onChange={(e) => setSize(+e.target.value)} /></label>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        {CATS.map((c) => <button key={c} type="button" onClick={() => { setCat(c); setLimit(36); }} className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${cat === c ? 'bg-[#134E5E] text-white border-[#134E5E]' : 'border-[#EADFD5] dark:border-[#1E293B] text-slate-600 dark:text-slate-300 hover:border-[#FFA07A]'}`}>{c}</button>)}
+        {CATS.map((c) => <button key={c} type="button" onClick={() => { setCat(c); setLimit(36); setSearchParams(c === 'all' ? {} : { cat: c }); }} className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${cat === c ? 'bg-[#134E5E] text-white border-[#134E5E]' : 'border-[#EADFD5] dark:border-[#1E293B] text-slate-600 dark:text-slate-300 hover:border-[#FFA07A]'}`}>{c}</button>)}
       </div>
       {err && !all.length && <Callout kind="warn">Font catalogue could not be loaded. It works offline after the first successful visit.</Callout>}
       {!err && all.length === 0 && <P>Loading…</P>}
@@ -555,6 +629,11 @@ export default function FontsApp() {
         <Route index element={<Intro />} />
         <Route path="install" element={<Install />} />
         <Route path="usage" element={<Usage />} />
+        <Route path="weights" element={<WeightsItalics />} />
+        <Route path="pairing" element={<Pairing />} />
+        <Route path="scripts" element={<Scripts />} />
+        <Route path="css-tailwind" element={<CssTailwind />} />
+        <Route path="performance" element={<Performance />} />
         <Route path="frameworks" element={<Frameworks />} />
         <Route path="languages" element={<Languages />} />
         <Route path="self-host" element={<SelfHost />} />

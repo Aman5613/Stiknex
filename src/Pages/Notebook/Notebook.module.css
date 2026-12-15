@@ -123,7 +123,7 @@
   max-width: var(--nb-writing-width, 1160px);
   margin: 0 auto;
   padding-left: 2.4rem;
-  padding-top: 0.25rem;
+  padding-top: 0;
   padding-bottom: 0;
   min-height: 100%;
   box-sizing: border-box;
@@ -471,12 +471,12 @@
 /* Rich Text & To-do styles */
 .editor p {
   margin: 0;
-  min-height: 1.2em;
+  min-height: var(--nb-line-height, 1.2em);
 }
 
 .editor ul,
 .editor ol {
-  margin: 4px 0;
+  margin: 0;
   padding-left: 1.8em;
   line-height: var(--nb-line-height, 1.85em);
 }
@@ -490,7 +490,7 @@
 }
 
 .editor li {
-  margin: 2px 0;
+  margin: 0;
   line-height: inherit;
 }
 
@@ -666,14 +666,14 @@
 /* 2. Lined / Ruled Notebook Paper - Scrolls with typed text to maintain perfect baseline alignment */
 .paperRuled {
   background-color: #fdfbf3 !important;
-  background-image: linear-gradient(rgba(224, 220, 208, 0.75) 1px, transparent 1px) !important;
+  background-image: linear-gradient(transparent calc(var(--nb-line-height, 34px) - 1px), rgba(224, 220, 208, 0.75) calc(var(--nb-line-height, 34px) - 1px)) !important;
   background-size: 100% var(--nb-line-height, 34px) !important;
   background-position: 0 0 !important;
   background-attachment: local !important;
 }
 .darkPaperArea.paperRuled {
   background-color: #1c1c20 !important;
-  background-image: linear-gradient(rgba(58, 58, 64, 0.85) 1px, transparent 1px) !important;
+  background-image: linear-gradient(transparent calc(var(--nb-line-height, 34px) - 1px), rgba(58, 58, 64, 0.85) calc(var(--nb-line-height, 34px) - 1px)) !important;
   background-size: 100% var(--nb-line-height, 34px) !important;
   background-position: 0 0 !important;
   background-attachment: local !important;

@@ -13,13 +13,27 @@ export const ICON_NAV = [
     { to: 'usage', label: 'Using icons', keywords: 'class size color stroke' },
     { to: 'animation', label: 'Animations', keywords: 'anim spin beat lottie' },
   ] },
+  { title: 'Usage & Customization', items: [
+    { to: 'sizing', label: 'Sizing & colours', keywords: 'sx-lg sx-2x font-size currentColor dark' },
+    { to: 'styling', label: 'Stroke & transforms', keywords: 'stroke-width rotate flip hover' },
+    { to: 'react-jsx', label: 'React & JSX', keywords: 'className i tag Icon component' },
+    { to: 'formats', label: 'SVG, PNG & Lottie', keywords: 'bundle css img json download' },
+  ] },
+  { title: 'Explore by style', items: [
+    { to: 'icons', label: 'Browse all icons', keywords: 'search' },
+    { to: 'collections', label: 'Collections (181+)', keywords: 'sets lucide tabler material' },
+    { to: 'icons?style=stroke', label: 'Line & stroke', keywords: 'outline thin' },
+    { to: 'icons?style=flat', label: 'Solid & flat', keywords: 'filled' },
+    { to: 'icons?style=duotone', label: 'Duotone', keywords: 'two tone' },
+    { to: 'icons?type=brand', label: 'Brand logos', keywords: 'github google react' },
+    { to: 'icons?motion=animated', label: 'Animated SVG', keywords: 'motion' },
+    { to: 'icons?motion=lottie', label: 'Lottie animations', keywords: 'json' },
+    { to: 'icons?dim=3d', label: '3D icons', keywords: '3d render' },
+    { to: 'icons?style=emoji', label: 'Emoji', keywords: 'unicode' },
+  ] },
   { title: 'Guides', items: [
     { to: 'frameworks', label: 'Frameworks', keywords: 'react vue angular svelte next astro tailwind' },
     { to: 'languages', label: 'Any language', keywords: 'php java jsp python c# ruby go solidity node' },
-  ] },
-  { title: 'Explore', items: [
-    { to: 'icons', label: 'Browse icons', keywords: 'search' },
-    { to: 'collections', label: 'Collections' },
   ] },
   { title: 'Reference', items: [
     { to: 'api', label: 'REST API & CLI' },
@@ -461,6 +475,45 @@ export function Languages() {
         ['Solidity — on-chain SVG / dApp front-end', 'solidity', `// dApp front-end is plain HTML + ethers.js — use the CDN lines above.\n// For on-chain SVG, fetch the SVG once and store the string:\n//   ${CDN}/svg/line/home.svg\nstring constant ICON = '<svg xmlns="http://www.w3.org/2000/svg" ...>...</svg>';`],
       ].map(([t, lang, code]) => (<div key={t}><H2>{t}</H2><Code lang={lang} code={code} /></div>))}
       <Callout title="Full guide">Download the per-language DOCX guide from the package: <C>node_modules/stiknex-icon/Stiknex-Icons-Guide.docx</C>.</Callout>
+    </Page>
+  );
+}
+
+export function SizingColors() {
+  return (
+    <Page eyebrow="Usage & Customization" title="Sizing & colours" lead="Every monochrome icon inherits font-size and color from its parent, just like text.">
+      <Code lang="html" code={`<!-- Built-in size classes -->\n<i class="sx sx-home sx-sm"></i>\n<i class="sx sx-home sx-lg"></i>\n<i class="sx sx-home sx-2x"></i>\n\n<!-- Custom size & colour via CSS or Tailwind -->\n<i class="sx sx-heart text-2xl text-rose-500"></i>\n<i class="sx sx-star" style="font-size: 32px; color: #134E5E"></i>`} />
+      <Table head={['Class', 'Size']} rows={[['sx-xs', '0.75em'], ['sx-sm', '0.875em'], ['sx-md', '1em (default)'], ['sx-lg', '1.25em'], ['sx-xl', '1.5em'], ['sx-2x', '2em'], ['sx-3x', '3em']]} />
+      <Callout title="Multicolour & brand logos">Brand and colour sets (like <C>sx-github</C> or <C>sx-react</C>) keep their original palette automatically.</Callout>
+    </Page>
+  );
+}
+
+export function StrokeTransforms() {
+  return (
+    <Page eyebrow="Usage & Customization" title="Stroke & transforms" lead="Adjust stroke weight, rotation, flips and hover transitions using CSS or the <Icon> component.">
+      <Code lang="jsx" code={`// React component with custom strokeWidth\nimport { Icon } from 'stiknex-icon/react';\n\n<Icon name="line:home" size={28} strokeWidth={1.5} color="#134E5E" />`} />
+      <Code lang="html" code={`<!-- Rotate, flip or animate with CSS / Tailwind -->\n<i class="sx sx-arrow-right rotate-90 transition-transform hover:translate-x-1"></i>\n<i class="sx sx-refresh sx-anim-spin"></i>`} />
+    </Page>
+  );
+}
+
+export function ReactJsxGuide() {
+  return (
+    <Page eyebrow="Usage & Customization" title="React & JSX" lead="Use lightweight <i> tags with className, or the <Icon /> React component from stiknex-icon/react.">
+      <H2>1. With &lt;i&gt; tag in JSX</H2>
+      <Code lang="jsx" code={`// In index.css -> @import "stiknex-icon";\nexport function SaveButton() {\n  return (\n    <button className="inline-flex items-center gap-2">\n      <i className="sx sx-check text-emerald-500" aria-hidden="true" />\n      <span>Save changes</span>\n    </button>\n  );\n}`} />
+      <H2>2. With &lt;Icon /&gt; component</H2>
+      <Code lang="jsx" code={`import { Icon } from 'stiknex-icon/react';\n\n<Icon name="line:home" size={24} color="#134E5E" strokeWidth={1.75} />`} />
+    </Page>
+  );
+}
+
+export function FormatsGuide() {
+  return (
+    <Page eyebrow="Usage & Customization" title="SVG, PNG & Lottie" lead="Serve icons as CSS bundles, direct SVG/PNG URLs, or Lottie JSON animations.">
+      <Code lang="html" code={`<!-- Zero-JS CSS bundle for specific icons -->\n<link rel="stylesheet" href="${CDN}/css/bundle.css?icons=line:home,brand:github">\n\n<!-- Direct SVG or PNG image -->\n<img src="${CDN}/svg/line/home.svg" alt="Home" width="24" height="24">\n<img src="${CDN}/png/line/home.png?size=128&color=%23134E5E" alt="Home" width="64" height="64">`} />
+      <Code lang="js" code={`// Lottie animation JSON\nconst res = await fetch('${CDN}/api/lottie/animated-icons/heart');\nconst animationData = await res.json();`} />
     </Page>
   );
 }

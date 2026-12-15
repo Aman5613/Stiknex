@@ -84,6 +84,18 @@ export async function seedOnce() {
       }
     }
 
+    if (await hasMongo('icons') && await isJobDone('seed:icons') && !(await isJobDone('seed:icons3d')) && !state.failed.has('icons3d')) {
+      log('icons 3D: downloading the Fluent 3D pack and importing it...');
+      await markJob('seed:icons3d', 'running', 'Seeding 3D icons');
+      const ok = await run('npm', ['run', 'icons:3d']);
+      if (ok) await markJob('seed:icons3d', 'done', 'Fluent 3D icons seeded');
+      else {
+        state.failed.add('icons3d');
+        await markJob('seed:icons3d', 'paused', 'Stopped (storage full or error); will auto-resume when new DB/space is added');
+        log('icons 3D: paused (will retry when storage changes or on the next "npm run seed").');
+      }
+    }
+
     if (await hasMongo('fonts') && !(await isJobDone('seed:fonts')) && !state.failed.has('fonts')) {
       const snap = path.join(root, 'api/_utils/fonts/data/fonts.json.gz');
       log('fonts: downloading/uploading open-licence catalogue...');

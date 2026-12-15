@@ -72,7 +72,7 @@ for (const f of files) {
       const [, , w, h] = vb.split(/[\s,]+/).map(Number);
       const mo = /<animate|<animateTransform|<set\s|@keyframes/i.test(body) ? 1 : 0;
       if (mo) animated++;
-      docs.push({ ...common, body, viewBox: vb.replace(/,/g, ' '), w: w || 24, h: h || 24, style: detectStyle(body), mo });
+      docs.push({ ...common, body, viewBox: vb.replace(/,/g, ' '), w: w || 24, h: h || 24, style: /<image\b/i.test(body) ? 'color' : detectStyle(body), mo }); // embedded bitmaps (3D icons) are full-colour, never masks
     }
     if (docs.length >= 1000) await flush();
   } catch { skipped++; }

@@ -1,17 +1,19 @@
 // 40+ extra paper styles for the Notebook. Pure CSS gradients (no images), light + dark variants, generated from small recipes.
 // paperStyleCss(id, dark) -> inline style object for the paper area (or null for the built-in styles).
 const g = (c, s = 24, w = 1) => [`linear-gradient(${c} ${w}px,transparent ${w}px),linear-gradient(90deg,${c} ${w}px,transparent ${w}px)`, `${s}px ${s}px`];
-const lines = (c, s = 34) => [`linear-gradient(${c} 1px,transparent 1px)`, `100% ${s}px`];
+// Ruled lines follow the editor's line height (var --nb-line-height) so typed text always sits on the lines.
+const LH = 'var(--nb-line-height,34px)';
+const lines = (c) => [`linear-gradient(transparent calc(${LH} - 1px),${c} calc(${LH} - 1px))`, `100% ${LH}`];
 const dots = (c, s = 24, r = 1.5) => [`radial-gradient(${c} ${r}px,transparent ${r}px)`, `${s}px ${s}px`];
 const mk = (bg, img, size, extra = {}) => ({ backgroundColor: bg, backgroundImage: img, backgroundSize: size, ...extra });
 
 const RECIPES = [
   ['dotted-fine', 'Fine Dots', (d) => mk(d ? '#1c1c20' : '#fdfbf3', ...dots(d ? '#40404a' : '#c9c6bd', 14, 1))],
   ['dotted-large', 'Large Dots', (d) => mk(d ? '#1c1c20' : '#fdfbf3', ...dots(d ? '#4a4a55' : '#bdb9ad', 32, 2.5))],
-  ['ruled-narrow', 'Narrow Ruled', (d) => mk(d ? '#1c1c20' : '#fdfbf3', ...lines(d ? '#3a3a42' : '#d9d5c6', 26), { backgroundAttachment: 'local' })],
-  ['ruled-wide', 'Wide Ruled', (d) => mk(d ? '#1c1c20' : '#fdfbf3', ...lines(d ? '#3a3a42' : '#d9d5c6', 42), { backgroundAttachment: 'local' })],
-  ['ruled-college', 'College Ruled', (d) => mk(d ? '#1c1c20' : '#ffffff', ...lines(d ? '#3a4a6a' : '#b8cdf0', 30), { backgroundAttachment: 'local' })],
-  ['legal-pad', 'Legal Pad (yellow)', (d) => mk(d ? '#2a2810' : '#fff8b8', ...lines(d ? '#6a6020' : '#9fc3e8', 32), { backgroundAttachment: 'local' })],
+  ['ruled-narrow', 'Narrow Ruled', (d) => mk(d ? '#1c1c20' : '#fdfbf3', ...lines(d ? '#3a3a42' : '#d9d5c6'), { backgroundAttachment: 'local' })],
+  ['ruled-wide', 'Wide Ruled', (d) => mk(d ? '#1c1c20' : '#fdfbf3', ...lines(d ? '#3a3a42' : '#d9d5c6'), { backgroundAttachment: 'local' })],
+  ['ruled-college', 'College Ruled', (d) => mk(d ? '#1c1c20' : '#ffffff', ...lines(d ? '#3a4a6a' : '#b8cdf0'), { backgroundAttachment: 'local' })],
+  ['legal-pad', 'Legal Pad (yellow)', (d) => mk(d ? '#2a2810' : '#fff8b8', ...lines(d ? '#6a6020' : '#9fc3e8'), { backgroundAttachment: 'local' })],
   ['grid-fine', 'Fine Grid', (d) => mk(d ? '#1c1c20' : '#fdfbf3', ...g(d ? '#2a2a32' : '#e8e5dc', 12))],
   ['grid-large', 'Large Grid', (d) => mk(d ? '#1c1c20' : '#fdfbf3', ...g(d ? '#34343c' : '#dcd8cc', 40))],
   ['grid-bold', 'Bold Grid', (d) => mk(d ? '#1c1c20' : '#ffffff', ...g(d ? '#44444e' : '#b4b0a4', 28, 2))],
@@ -43,9 +45,9 @@ const RECIPES = [
   ['diagonal', 'Diagonal Lines', (d) => mk(d ? '#1c1c20' : '#fdfbf3', `repeating-linear-gradient(45deg,${d ? '#2a2a31' : '#e6e2d6'} 0 1px,transparent 1px 14px)`, 'auto')],
   ['crosshatch', 'Crosshatch', (d) => mk(d ? '#1c1c20' : '#fdfbf3', `repeating-linear-gradient(45deg,${d ? '#2a2a31' : '#e6e2d6'} 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,${d ? '#2a2a31' : '#e6e2d6'} 0 1px,transparent 1px 12px)`, 'auto')],
   ['music', 'Music Staff', (d) => mk(d ? '#1c1c20' : '#fffefa', `repeating-linear-gradient(${d ? '#555560' : '#8a8a8a'} 0 1px,transparent 1px 10px)`, '100% 100px', { backgroundRepeat: 'repeat' })],
-  ['cornell', 'Cornell (margin + lines)', (d) => mk(d ? '#1c1c20' : '#fffefa', `linear-gradient(90deg,transparent 168px,${d ? '#7a3040' : '#f4a3ab'} 168px,${d ? '#7a3040' : '#f4a3ab'} 170px,transparent 170px),${lines(d ? '#3a3a42' : '#dcd8cc', 32)[0]}`, '100% 100%,100% 32px', { backgroundAttachment: 'local' })],
-  ['margin-red', 'Red Margin', (d) => mk(d ? '#1c1c20' : '#fffefa', `linear-gradient(90deg,transparent 78px,${d ? '#7a3040' : '#f4a3ab'} 78px,${d ? '#7a3040' : '#f4a3ab'} 80px,transparent 80px),${lines(d ? '#3a3a42' : '#dcd8cc', 34)[0]}`, '100% 100%,100% 34px', { backgroundAttachment: 'local' })],
-  ['todo-checks', 'To-do Rows', (d) => mk(d ? '#1c1c20' : '#fdfbf3', `linear-gradient(${d ? '#3a3a42' : '#e0dccf'} 1px,transparent 1px)`, '100% 40px', { backgroundAttachment: 'local' })],
+  ['cornell', 'Cornell (margin + lines)', (d) => mk(d ? '#1c1c20' : '#fffefa', `linear-gradient(90deg,transparent 168px,${d ? '#7a3040' : '#f4a3ab'} 168px,${d ? '#7a3040' : '#f4a3ab'} 170px,transparent 170px),${lines(d ? '#3a3a42' : '#dcd8cc')[0]}`, `100% 100%,100% ${LH}`, { backgroundAttachment: 'local' })],
+  ['margin-red', 'Red Margin', (d) => mk(d ? '#1c1c20' : '#fffefa', `linear-gradient(90deg,transparent 78px,${d ? '#7a3040' : '#f4a3ab'} 78px,${d ? '#7a3040' : '#f4a3ab'} 80px,transparent 80px),${lines(d ? '#3a3a42' : '#dcd8cc')[0]}`, `100% 100%,100% ${LH}`, { backgroundAttachment: 'local' })],
+  ['todo-checks', 'To-do Rows', (d) => mk(d ? '#1c1c20' : '#fdfbf3', `linear-gradient(transparent calc(${LH} - 1px),${d ? '#3a3a42' : '#e0dccf'} calc(${LH} - 1px))`, `100% ${LH}`, { backgroundAttachment: 'local' })],
   ['calligraphy', 'Calligraphy Guides', (d) => mk(d ? '#1c1c20' : '#fffefa', `linear-gradient(${d ? '#3a3a42' : '#d6d2c4'} 1px,transparent 1px),linear-gradient(${d ? '#2a2a31' : '#ebe7da'} 1px,transparent 1px),linear-gradient(${d ? '#2a2a31' : '#ebe7da'} 1px,transparent 1px)`, '100% 72px,100% 72px,100% 72px', { backgroundPosition: '0 36px,0 18px,0 54px' })],
   ['starry', 'Starry Night', () => mk('#0a0f24', 'radial-gradient(#fff 0.6px,transparent 0.8px),radial-gradient(rgba(255,255,255,.6) 0.5px,transparent 0.7px)', '90px 90px,47px 47px')],
   ['sepia-dots', 'Sepia Dots', (d) => mk(d ? '#241d12' : '#f4ecd8', ...dots(d ? '#4a3d26' : '#cdbd98', 22, 1.5))],

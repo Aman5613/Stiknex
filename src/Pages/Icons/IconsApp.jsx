@@ -4,7 +4,7 @@ import DocsShell from '../DevDocs/DocsShell.jsx';
 import Explorer from './pages/Explorer.jsx';
 import Collections from './pages/Collections.jsx';
 import { Legal, Licenses } from './pages/Legal.jsx';
-import { ICON_NAV, Intro, Install, Usage, Animation, Frameworks, Languages, ApiRef } from './IconsDocs.jsx';
+import { ICON_NAV, Intro, Install, Usage, Animation, SizingColors, StrokeTransforms, ReactJsxGuide, FormatsGuide, Frameworks, Languages, ApiRef } from './IconsDocs.jsx';
 import { api } from './lib/api.js';
 import './icons.css';
 
@@ -42,6 +42,10 @@ export default function IconsApp() {
           <Route path="install" element={<Install />} />
           <Route path="usage" element={<Usage />} />
           <Route path="animation" element={<Animation />} />
+          <Route path="sizing" element={<SizingColors />} />
+          <Route path="styling" element={<StrokeTransforms />} />
+          <Route path="react-jsx" element={<ReactJsxGuide />} />
+          <Route path="formats" element={<FormatsGuide />} />
           <Route path="frameworks" element={<Frameworks />} />
           <Route path="languages" element={<Languages />} />
           <Route path="docs" element={<Install />} />

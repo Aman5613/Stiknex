@@ -559,5 +559,229 @@ Useful for meeting notes, study outlines, daily writing, and quick code snippets
       { path: "/word-counter", label: "Word Counter" },
       { path: "/json-formatter", label: "JSON Formatter" }
     ]
+  },
+  "/image-background-remover": {
+    "answerHeading": "What is the Stiknex AI Image Background Remover?",
+    "answerFirst": "Remove the background from any photo with AI that runs in your browser, then download the cut-out as a transparent PNG, WebP or JPG. It works on people, products, pets, logos and signatures, and nothing is uploaded: the image is processed on your device.\n\nChoose an image, pick a quality level (Fast, Balanced or Best) and the AI finds the subject for you. Use the tighter/looser slider and edge softness to refine the cut, then paint with the Restore and Erase brush to fix small mistakes. You can keep the background transparent, fill it with a colour, or blur the original background. A Colour mode is also included for plain studio backgrounds.\n\nThe AI model downloads once and is cached by your browser, so later images are faster. Use it for product photos, profile pictures, thumbnails, stickers, presentations and design mock-ups.",
+    "faqs": [
+      { "q": "Is the background remover free and does it need a sign-up?", "a": "Yes. It is free and needs no account. There is no watermark added to your result." },
+      { "q": "Is my photo uploaded to a server?", "a": "No. The AI model runs inside your browser on your own device, so your photo is not sent to Stiknex or anyone else. The first use downloads the model files, which your browser then caches." },
+      { "q": "Which formats can I download?", "a": "You can download the result as PNG with a transparent background, WebP, or JPG. JPG has no transparency, so a transparent result is placed on white." },
+      { "q": "What should I do if some background is left or part of the subject is cut off?", "a": "Move the tighter/looser slider, then use the Restore brush to paint back missing parts of the subject or the Erase brush to remove leftover background. For a simple one-colour background you can also switch to Colour mode." }
+    ],
+    "relatedTools": [
+      { "path": "/image-cropper", "label": "Image Cropper" },
+      { "path": "/image-compressor", "label": "Image Compressor" },
+      { "path": "/image-to-png", "label": "Image to PNG" },
+      { "path": "/svg-logo-generator", "label": "SVG Logo Generator" }
+    ]
+  },
+  "/image-compressor": {
+    "answerHeading": "What is the Stiknex Image Compressor?",
+    "answerFirst": "Compress JPG, PNG and WebP images in your browser to cut file size, with a live preview so you can see the quality before you download. Files are processed on your device and are not uploaded.\n\nAdd one or more images, adjust the quality and compare the preview with the original. Smaller images load faster on websites, fit email and upload limits, and save storage and mobile data.\n\nFor the smallest web images, convert to WebP after compressing. If an image is much larger than it needs to be on screen, resize it first with the Image Resizer, then compress.",
+    "faqs": [
+      { "q": "Does compressing reduce image quality?", "a": "Lossy compression trades a small amount of detail for a much smaller file. Use the live preview to pick a quality you are happy with; higher quality keeps more detail and gives a larger file." },
+      { "q": "Are my images uploaded anywhere?", "a": "No. Compression runs in your browser, so your images stay on your device." },
+      { "q": "Which formats are supported?", "a": "JPG, PNG and WebP." },
+      { "q": "How can I make a website image even smaller?", "a": "Resize it to the size it is shown at, compress it, and consider converting it to WebP, which is usually smaller than JPG or PNG at similar quality." }
+    ],
+    "relatedTools": [
+      { "path": "/image-resizer", "label": "Image Resizer" },
+      { "path": "/webp-converter", "label": "WebP Converter" },
+      { "path": "/image-to-png", "label": "Image to PNG" },
+      { "path": "/image-background-remover", "label": "Background Remover" }
+    ]
+  },
+  "/image-resizer": {
+    "answerHeading": "What is the Stiknex Image Resizer?",
+    "answerFirst": "Resize an image to exact pixel dimensions or by percentage, with an aspect ratio lock so the picture is not stretched. It runs in your browser and nothing is uploaded.\n\nEnter a new width or height (the other follows when the lock is on), or scale by percentage, then download the resized image. Use it to match social media sizes, website layouts, document requirements and email limits.\n\nMaking an image smaller in pixels also makes the file smaller. For further savings, run the result through the Image Compressor.",
+    "faqs": [
+      { "q": "Will resizing stretch my image?", "a": "Not when the aspect ratio lock is on. Changing the width or height changes the other value in proportion." },
+      { "q": "Can I resize by percentage?", "a": "Yes. You can scale an image by percentage as well as by exact pixel width and height." },
+      { "q": "Are my files uploaded?", "a": "No. Images are resized in your browser on your device." },
+      { "q": "Can I make a small image bigger without losing quality?", "a": "Enlarging an image cannot add detail that is not there, so it can look soft. For best results start from the largest original you have." }
+    ],
+    "relatedTools": [
+      { "path": "/image-compressor", "label": "Image Compressor" },
+      { "path": "/image-cropper", "label": "Image Cropper" },
+      { "path": "/webp-converter", "label": "WebP Converter" },
+      { "path": "/images-to-pdf", "label": "Images to PDF" }
+    ]
+  },
+  "/image-cropper": {
+    "answerHeading": "What is the Stiknex Image Cropper?",
+    "answerFirst": "Crop a photo to an exact area or to common aspect ratios such as 1:1, 16:9 and 4:3. Everything happens in your browser, so your image is not uploaded.\n\nLoad an image, choose a ratio or draw a free crop, adjust the selection and download the result. Square crops suit profile pictures, 16:9 suits video thumbnails and slides, and 4:3 suits classic photos and presentations.\n\nTo reduce the file size after cropping, use the Image Compressor. To change dimensions rather than the visible area, use the Image Resizer.",
+    "faqs": [
+      { "q": "Which aspect ratios can I crop to?", "a": "Common ratios including 1:1, 16:9 and 4:3, as well as a free crop where you choose the area yourself." },
+      { "q": "Is my image uploaded to a server?", "a": "No. Cropping is done in your browser using a canvas, so the image stays on your device." },
+      { "q": "What is the difference between cropping and resizing?", "a": "Cropping removes parts of the picture to change what is visible. Resizing changes the pixel dimensions of the whole picture." },
+      { "q": "Can I crop out a background?", "a": "Cropping only trims the edges. To remove the background behind a subject, use the Image Background Remover." }
+    ],
+    "relatedTools": [
+      { "path": "/image-resizer", "label": "Image Resizer" },
+      { "path": "/image-compressor", "label": "Image Compressor" },
+      { "path": "/image-background-remover", "label": "Background Remover" },
+      { "path": "/image-to-png", "label": "Image to PNG" }
+    ]
+  },
+  "/image-to-png": {
+    "answerHeading": "What is the Stiknex Image to PNG Converter?",
+    "answerFirst": "Convert JPG, WebP, GIF, BMP, AVIF and SVG images to PNG in bulk, with optional scaling, directly in your browser. Your files are not uploaded.\n\nAdd several images at once, choose a scale if you need a different size, and download the PNG files. PNG is a lossless format that supports transparency, which makes it useful for logos, screenshots and graphics with sharp edges.\n\nPNG files can be large for photos. If size matters, use the Image Compressor or convert photos to WebP.",
+    "faqs": [
+      { "q": "Which formats can I convert to PNG?", "a": "JPG, WebP, GIF, BMP, AVIF and SVG." },
+      { "q": "Can I convert many images at once?", "a": "Yes. The converter works in bulk and can scale images as part of the conversion." },
+      { "q": "Does PNG support transparency?", "a": "Yes. PNG supports transparent backgrounds. Converting from a format without transparency, such as JPG, will not add any." },
+      { "q": "Are my images uploaded?", "a": "No. Conversion runs in your browser on your device." }
+    ],
+    "relatedTools": [
+      { "path": "/webp-converter", "label": "WebP Converter" },
+      { "path": "/image-compressor", "label": "Image Compressor" },
+      { "path": "/image-to-svg", "label": "Image to SVG" },
+      { "path": "/image-background-remover", "label": "Background Remover" }
+    ]
+  },
+  "/webp-converter": {
+    "answerHeading": "What is the Stiknex WebP Converter?",
+    "answerFirst": "Convert images to and from WebP, a modern format that is usually smaller than JPG or PNG at similar quality, so websites load faster. Conversion runs in your browser and nothing is uploaded.\n\nAdd your images, convert them to WebP for the web, or convert WebP files back to a format other tools accept. WebP is supported by all major modern browsers.\n\nFor best results, resize images to the size they are displayed at before converting, and compress them with the Image Compressor if you need an even smaller file.",
+    "faqs": [
+      { "q": "Why use WebP?", "a": "WebP files are typically smaller than JPG or PNG at comparable quality, which helps pages load faster." },
+      { "q": "Can I convert WebP back to JPG or PNG?", "a": "Yes. The tool converts to and from WebP, and the Image to PNG tool also accepts WebP files." },
+      { "q": "Is WebP supported by browsers?", "a": "Yes, all major modern browsers support WebP." },
+      { "q": "Are my images uploaded?", "a": "No. Everything happens in your browser." }
+    ],
+    "relatedTools": [
+      { "path": "/image-compressor", "label": "Image Compressor" },
+      { "path": "/image-to-png", "label": "Image to PNG" },
+      { "path": "/image-resizer", "label": "Image Resizer" },
+      { "path": "/image-to-svg", "label": "Image to SVG" }
+    ]
+  },
+  "/image-to-svg": {
+    "answerHeading": "What is the Stiknex Image to SVG Converter?",
+    "answerFirst": "Turn a PNG or JPG into scalable SVG code, either by tracing the image into vector paths or by embedding it, then copy the code or download the file. It runs in your browser and your image is not uploaded.\n\nTracing works best on logos, icons and simple illustrations with flat colours; choose a preset (logo, detailed, posterized or black and white) and the number of colours. Embedding wraps the original bitmap in an SVG when you need an SVG container but not real vector shapes.\n\nPhotos do not trace well into vectors, so expect the best results from clean artwork. To create a new logo from a name instead, use the SVG Logo Generator.",
+    "faqs": [
+      { "q": "What is the difference between tracing and embedding?", "a": "Tracing converts the picture into vector paths that scale without blur. Embedding keeps the original bitmap inside an SVG file, so it does not become a true vector." },
+      { "q": "What images work best?", "a": "Logos, icons and simple illustrations with clear shapes and flat colours. Detailed photos produce large, messy vectors." },
+      { "q": "Can I copy the SVG code?", "a": "Yes. You can copy the SVG code or download it as a file." },
+      { "q": "Is my image uploaded?", "a": "No. Tracing runs in your browser." }
+    ],
+    "relatedTools": [
+      { "path": "/svg-logo-generator", "label": "SVG Logo Generator" },
+      { "path": "/image-background-remover", "label": "Background Remover" },
+      { "path": "/image-to-png", "label": "Image to PNG" },
+      { "path": "/icon", "label": "Icons & Logos" }
+    ]
+  },
+  "/svg-logo-generator": {
+    "answerHeading": "What is the Stiknex SVG Logo Generator?",
+    "answerFirst": "Generate logo designs from your brand name and download them as SVG or PNG, or copy the SVG code. It offers 500 different logo designs and runs in your browser.\n\nType a name, browse the designs and palettes, and pick one you like. SVG logos stay sharp at any size, so they work for websites, documents, social profiles and print.\n\nIf you already have a bitmap logo, use Image to SVG to trace it. For symbols and brand icons you can use in your design, browse the Stiknex icon library.",
+    "faqs": [
+      { "q": "How many logo designs are there?", "a": "The generator offers 500 unique designs based on your brand name." },
+      { "q": "Which formats can I download?", "a": "SVG and PNG, and you can also copy the SVG code." },
+      { "q": "Why is SVG good for logos?", "a": "SVG is a vector format, so it stays sharp at any size and the files are small." },
+      { "q": "Is the logo generator free?", "a": "Yes. It is free and runs in your browser without a sign-up." }
+    ],
+    "relatedTools": [
+      { "path": "/image-to-svg", "label": "Image to SVG" },
+      { "path": "/icon", "label": "Icons & Logos" },
+      { "path": "/fonts", "label": "Fonts" },
+      { "path": "/color-picker", "label": "Color Picker" }
+    ]
+  },
+  "/merge-pdf": {
+    "answerHeading": "What is the Stiknex Merge PDF tool?",
+    "answerFirst": "Combine multiple PDF files into one document directly in your browser. Your PDFs are processed on your device and are not uploaded.\n\nAdd the PDFs you want, put them in the order you need and download a single merged file. Use it for reports, invoices, applications, scanned pages and study notes.\n\nIf you only need some pages, split the PDF first. If a page is sideways, rotate it before merging.",
+    "faqs": [
+      { "q": "Are my PDFs uploaded to a server?", "a": "No. Merging happens in your browser, so your documents stay on your device." },
+      { "q": "Can I choose the order of the files?", "a": "Yes. Arrange the files in the order you want before you merge." },
+      { "q": "Is there a limit on the number of files?", "a": "The practical limit depends on your device's memory, because the work is done locally." },
+      { "q": "Is it free?", "a": "Yes. It is free and needs no sign-up." }
+    ],
+    "relatedTools": [
+      { "path": "/split-pdf", "label": "Split PDF" },
+      { "path": "/rotate-pdf", "label": "Rotate PDF" },
+      { "path": "/images-to-pdf", "label": "Images to PDF" },
+      { "path": "/extract-pdf-text", "label": "Extract PDF Text" }
+    ]
+  },
+  "/split-pdf": {
+    "answerHeading": "What is the Stiknex Split PDF tool?",
+    "answerFirst": "Extract single pages or custom page ranges from a PDF and save them as a new file, directly in your browser. Your document is not uploaded.\n\nOpen a PDF, pick the pages or ranges you want and download the result. Use it to send only the relevant pages, remove cover sheets, or break a long document into parts.\n\nTo put pages from several files together, use Merge PDF. To turn pages into pictures, use PDF to Images.",
+    "faqs": [
+      { "q": "Can I extract more than one page range?", "a": "Yes. You can pick individual pages and custom ranges." },
+      { "q": "Is my PDF uploaded?", "a": "No. Splitting runs in your browser on your device." },
+      { "q": "Will the pages keep their original quality?", "a": "The selected pages are copied into the new PDF rather than being turned into pictures." },
+      { "q": "How do I combine the extracted pages with another file?", "a": "Use the Merge PDF tool to join them." }
+    ],
+    "relatedTools": [
+      { "path": "/merge-pdf", "label": "Merge PDF" },
+      { "path": "/rotate-pdf", "label": "Rotate PDF" },
+      { "path": "/pdf-to-images", "label": "PDF to Images" },
+      { "path": "/extract-pdf-text", "label": "Extract PDF Text" }
+    ]
+  },
+  "/rotate-pdf": {
+    "answerHeading": "What is the Stiknex Rotate PDF tool?",
+    "answerFirst": "Rotate PDF pages by 90, 180 or 270 degrees and download the updated document. It works in your browser and your PDF is not uploaded.\n\nUse it to fix scanned pages that are sideways or upside down. The rotation is saved in the new file, so it looks right in any PDF viewer.\n\nAfter rotating, you can merge the file with others using Merge PDF or extract pages with Split PDF.",
+    "faqs": [
+      { "q": "Which rotation angles are available?", "a": "90, 180 and 270 degrees." },
+      { "q": "Is the rotation permanent?", "a": "Yes. The rotated orientation is saved in the PDF you download." },
+      { "q": "Is my PDF uploaded?", "a": "No. Everything runs in your browser." },
+      { "q": "Can I rotate only some pages?", "a": "Use Split PDF to extract the pages you need, rotate them, and merge them back with Merge PDF if required." }
+    ],
+    "relatedTools": [
+      { "path": "/merge-pdf", "label": "Merge PDF" },
+      { "path": "/split-pdf", "label": "Split PDF" },
+      { "path": "/pdf-to-images", "label": "PDF to Images" },
+      { "path": "/images-to-pdf", "label": "Images to PDF" }
+    ]
+  },
+  "/images-to-pdf": {
+    "answerHeading": "What is the Stiknex Images to PDF converter?",
+    "answerFirst": "Convert JPG, PNG and WebP images into one clean, printable PDF (JPG to PDF, PNG to PDF), in your browser. Your pictures are not uploaded.\n\nAdd your images, arrange them in order and download a multi-page PDF. It is handy for scanned documents, receipts, photo albums, assignments and forms that must be submitted as a single PDF.\n\nTo reduce the size first, run large photos through the Image Compressor. To combine the result with other PDFs, use Merge PDF.",
+    "faqs": [
+      { "q": "Which image formats can I use?", "a": "JPG, PNG and WebP." },
+      { "q": "Can I put several images into one PDF?", "a": "Yes. Each image becomes a page in a single PDF, in the order you choose." },
+      { "q": "Are my images uploaded?", "a": "No. The PDF is created in your browser." },
+      { "q": "How do I make the PDF smaller?", "a": "Compress or resize the images before converting them." }
+    ],
+    "relatedTools": [
+      { "path": "/merge-pdf", "label": "Merge PDF" },
+      { "path": "/image-compressor", "label": "Image Compressor" },
+      { "path": "/image-resizer", "label": "Image Resizer" },
+      { "path": "/pdf-to-images", "label": "PDF to Images" }
+    ]
+  },
+  "/pdf-to-images": {
+    "answerHeading": "What is the Stiknex PDF to Images converter?",
+    "answerFirst": "Render every page of a PDF as a high-resolution PNG image, directly in your browser. Your PDF is not uploaded.\n\nOpen a PDF and download each page as a picture. Use it to share a single page, add pages to slides or documents, or work with a page in an image editor.\n\nTo go the other way, use Images to PDF. To get the text instead of pictures, use Extract PDF Text.",
+    "faqs": [
+      { "q": "Which image format do I get?", "a": "Each page is rendered as a PNG image." },
+      { "q": "Is my PDF uploaded?", "a": "No. The pages are rendered in your browser." },
+      { "q": "Can I convert only some pages?", "a": "Use Split PDF to extract the pages you want first, then convert that file." },
+      { "q": "How do I turn the images back into a PDF?", "a": "Use the Images to PDF tool." }
+    ],
+    "relatedTools": [
+      { "path": "/images-to-pdf", "label": "Images to PDF" },
+      { "path": "/split-pdf", "label": "Split PDF" },
+      { "path": "/extract-pdf-text", "label": "Extract PDF Text" },
+      { "path": "/image-compressor", "label": "Image Compressor" }
+    ]
+  },
+  "/extract-pdf-text": {
+    "answerHeading": "What is the Stiknex Extract PDF Text tool?",
+    "answerFirst": "Extract the readable text from a PDF so you can copy, search, analyse or edit it. It runs in your browser and your PDF is not uploaded.\n\nOpen a PDF and copy the extracted text. It works with PDFs that contain real text. A scanned PDF that is only a picture of a page has no text layer to extract.\n\nPaste the text into the Word Counter to measure length, or into the Online Notebook to edit and organise it.",
+    "faqs": [
+      { "q": "Does it work on scanned PDFs?", "a": "Only if the PDF contains a text layer. A scan that is just an image of a page has no text to extract." },
+      { "q": "Is my PDF uploaded?", "a": "No. Text extraction runs in your browser." },
+      { "q": "Can I count the words in the extracted text?", "a": "Yes. Paste it into the Word Counter." },
+      { "q": "What if the layout looks different from the PDF?", "a": "Text extraction returns the text content, not the visual layout, so spacing and columns can differ." }
+    ],
+    "relatedTools": [
+      { "path": "/pdf-to-images", "label": "PDF to Images" },
+      { "path": "/merge-pdf", "label": "Merge PDF" },
+      { "path": "/word-counter", "label": "Word Counter" },
+      { "path": "/online-notebook", "label": "Online Notebook" }
+    ]
   }
 };

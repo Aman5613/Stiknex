@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import DocsShell from '../DevDocs/DocsShell.jsx';
 import { Page, H2, H3, P, C, UL, Code, Callout, Table, Tiles } from '../DevDocs/ui.jsx';
-import { SECTIONS, SECTION_KEYS } from './spec.js';
+import { UTILITY_GROUPS, UTILITIES } from './spec.js';
 
 // The real engine runs in the docs page (lazy chunk), so every example and table below is generated, not hand-written.
 let enginePromise = null;
@@ -15,15 +15,21 @@ const NAV = [
   { title: 'Getting started', items: [
     { to: '', label: 'Introduction' },
     { to: 'install', label: 'Installation', keywords: 'npm cdn vite postcss' },
-    { to: 'utility-first', label: 'Utility-first', keywords: 'concepts' },
-    { to: 'variants', label: 'Hover, focus & responsive', keywords: 'hover md dark' },
     { to: 'playground', label: 'Playground', keywords: 'try live editor search' },
-  ] },
-  { title: 'Guides', items: [
-    { to: 'frameworks', label: 'Frameworks' },
+    { to: 'frameworks', label: 'Frameworks', keywords: 'react vue next svelte angular' },
     { to: 'languages', label: 'Any language', keywords: 'php java python c# ruby go' },
   ] },
-  { title: 'Class reference', items: SECTION_KEYS.map((k) => ({ to: `ref/${k}`, label: SECTIONS[k].title })) },
+  { title: 'Core concepts', items: [
+    { to: 'utility-first', label: 'Styling with utility classes', keywords: 'concepts' },
+    { to: 'variants', label: 'Hover, focus, and other states', keywords: 'hover focus active disabled group' },
+    { to: 'responsive', label: 'Responsive design', keywords: 'sm md lg xl 2xl breakpoint' },
+    { to: 'dark-mode', label: 'Dark mode', keywords: 'dark theme' },
+    { to: 'colors', label: 'Colors', keywords: 'palette shades teal slate' },
+  ] },
+  ...UTILITY_GROUPS.map((g) => ({
+    title: g.title,
+    items: g.items.map((i) => ({ to: `ref/${i.slug}`, label: i.label, keywords: `${g.title} ${i.props.join(' ')}` })),
+  })),
   { title: 'Reference', items: [{ to: 'licensing', label: 'Licensing' }] },
 ];
 const STATUS = '';
@@ -491,20 +497,83 @@ function Playground() {
   );
 }
 
+function Responsive() {
+  return (
+    <Page eyebrow="Core concepts" title="Responsive design" lead="Prefix any utility with a breakpoint name to apply it at that screen width and above.">
+      <Code lang="html" code={`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">\n  <div class="p-4 md:p-6">Card</div>\n</div>`} />
+      <Table head={['Prefix', 'Minimum width', 'CSS']} rows={[['sm:', '640px', '@media (min-width: 640px)'], ['md:', '768px', '@media (min-width: 768px)'], ['lg:', '1024px', '@media (min-width: 1024px)'], ['xl:', '1280px', '@media (min-width: 1280px)'], ['2xl:', '1536px', '@media (min-width: 1536px)']]} />
+    </Page>
+  );
+}
+
+function DarkMode() {
+  return (
+    <Page eyebrow="Core concepts" title="Dark mode" lead="Style your site in dark mode using the dark: variant.">
+      <Code lang="html" code={`<div class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white p-6 rounded-xl">\n  Adapts to dark mode automatically.\n</div>`} />
+    </Page>
+  );
+}
+
+function Colors() {
+  const E = useEngine();
+  const st = E ? E.stats() : { colors: 247 };
+  return (
+    <Page eyebrow="Core concepts" title="Colors" lead={`${st.colors} built-in palette colours with shades 50–950 and opacity modifiers like bg-teal-500/50.`}>
+      <Code lang="html" code={`<button class="bg-teal-600 hover:bg-teal-700 text-white border border-teal-400/50 px-4 py-2 rounded-lg">\n  Save\n</button>`} />
+      <P>Works across <C>bg-*</C>, <C>text-*</C>, <C>border-*</C>, <C>ring-*</C>, <C>fill-*</C>, <C>stroke-*</C>, <C>accent-*</C>, <C>caret-*</C>, and <C>outline-*</C>.</P>
+    </Page>
+  );
+}
+
+const LEGACY_REF = { layout: 'display', flex: 'flex-direction', spacing: 'padding', sizing: 'width', typography: 'font-size', backgrounds: 'background-color', effects: 'box-shadow' };
+
 function Reference() {
   const E = useEngine();
   const { key } = useParams();
-  const sec = SECTIONS[key];
+  const sec = UTILITIES[LEGACY_REF[key] || key];
   const [q, setQ] = useState('');
-  const groups = useMemo(() => (sec ? sec.groups.map(([t, rows]) => [t, rows.filter(([c, css]) => !q || (c + css).includes(q.toLowerCase()))]).filter(([, r]) => r.length) : []), [sec, q]);
+  const [limit, setLimit] = useState(100);
+  useEffect(() => { setQ(''); setLimit(100); }, [key]);
+
+  const allRows = useMemo(() => {
+    if (!sec || !E) return [];
+    const propSet = new Set(sec.props);
+    const out = [];
+    for (const c of E.base()) {
+      if (sec.prefixes.length && !sec.prefixes.some((p) => c === p || c.startsWith(p))) continue;
+      const css = E.resolve(c);
+      if (!css) continue;
+      const matchesProp = [...propSet].some((p) => css.includes(`${p}:`));
+      if (matchesProp || (!sec.props.length && sec.prefixes.length)) out.push([c, css]);
+    }
+    return out;
+  }, [sec, E]);
+
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return term ? allRows.filter(([c, css]) => c.toLowerCase().includes(term) || css.toLowerCase().includes(term)) : allRows;
+  }, [allRows, q]);
+
   if (!sec) return <Intro />;
+  const shown = filtered.slice(0, limit);
   return (
-    <Page eyebrow="Class reference" title={sec.title} lead={sec.lead}>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter classes…" aria-label="Filter classes" className="w-full max-w-sm px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:outline-none focus-visible:outline-none focus:border-[#1D6A7D]" />
-      {groups.map(([t, rows]) => (
-        <div key={t}><H2>{t}</H2><Table head={['Class', 'CSS']} rows={rows.map(([c, css]) => [c, (E && E.resolve(c)) || css])} /></div>
-      ))}
-      {!groups.length && <P>No class matches.</P>}
+    <Page eyebrow={sec.group} title={sec.label} lead={sec.lead}>
+      <div className="flex flex-wrap items-center gap-3">
+        <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(100); }} placeholder={`Filter ${sec.label} classes…`} aria-label="Filter classes" className="w-full max-w-sm px-4 py-2.5 rounded-full text-sm bg-white dark:bg-white/5 border border-[#EADFD5] dark:border-[#1E293B] outline-none focus:outline-none focus-visible:outline-none focus:border-[#1D6A7D]" />
+        {E && <span className="text-xs font-semibold text-slate-500">{filtered.length.toLocaleString()} classes</span>}
+      </div>
+      {!E && <P>Loading engine classes…</P>}
+      {E && shown.length > 0 && <Table head={['Class', 'CSS']} rows={shown} />}
+      {E && filtered.length > shown.length && (
+        <button type="button" onClick={() => setLimit((n) => n + 200)} className="px-5 py-2 rounded-full text-xs font-bold text-white bg-[#134E5E] hover:opacity-90 transition-opacity">
+          Show more ({(filtered.length - shown.length).toLocaleString()} remaining)
+        </button>
+      )}
+      {E && !filtered.length && (
+        <Callout title="Arbitrary values supported">
+          No preset scale for <C>{sec.label}</C> in this filter, or use arbitrary CSS syntax like <C>[{sec.props[0] || sec.slug}:value]</C>.
+        </Callout>
+      )}
     </Page>
   );
 }
@@ -525,6 +594,9 @@ export default function ClassesApp() {
         <Route path="install" element={<Install />} />
         <Route path="utility-first" element={<UtilityFirst />} />
         <Route path="variants" element={<Variants />} />
+        <Route path="responsive" element={<Responsive />} />
+        <Route path="dark-mode" element={<DarkMode />} />
+        <Route path="colors" element={<Colors />} />
         <Route path="playground" element={<Playground />} />
         <Route path="frameworks" element={<Frameworks />} />
         <Route path="languages" element={<Languages />} />
