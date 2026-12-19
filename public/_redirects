@@ -1,0 +1,12 @@
+/tools/dataconverter /data-converter 301
+/dataconverter /data-converter 301
+/notes /sticky-notes 301
+/stickynotes /sticky-notes 301
+/notebook /online-notebook 301
+/notepad /online-notebook 301
+/about-us /about 301
+/contact-us /contact 301
+/privacy /privacy-policy 301
+/terms /terms-of-service 301
+/termandservice /terms-of-service 301
+/tools/:tool /:tool 301

@@ -31,7 +31,8 @@
     "classes:sync": "node scripts/classes/sync.mjs",
     "classes:publish": "node scripts/classes/publish.mjs",
     "seed": "node scripts/seed.mjs",
-    "test:storage": "node tests/storagePool.test.mjs && node tests/iconsPool.test.mjs"
+    "test:storage": "node tests/storagePool.test.mjs && node tests/iconsPool.test.mjs",
+    "start:api": "node server-api.mjs"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
