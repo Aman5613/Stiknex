@@ -671,7 +671,7 @@ async function handleConflictResolution(identity, cryptoKey, conflictData) {
 
     // Apply merged state locally
     localStorage.setItem(NOTEBOOKS_KEY, JSON.stringify(notebookMetadata(mergedList)));
-    localStorage.setItem('notes', JSON.stringify(stickyNotes));
+    try { localStorage.setItem('notes', JSON.stringify(stickyNotes)); } catch {}
     localStorage.setItem('stiknex_connections', JSON.stringify(stickyConnections));
     for (const [notebookId, notebookComments] of Object.entries(mergedComments)) {
       if (!(await saveNotebookComments(notebookId, notebookComments))) {
@@ -696,7 +696,7 @@ async function handleConflictResolution(identity, cryptoKey, conflictData) {
         throw new Error(`Could not save synchronized sticky note image ${imageId}.`);
       }
     }
-    localStorage.setItem('notes', JSON.stringify(stickyNotes));
+    try { localStorage.setItem('notes', JSON.stringify(stickyNotes)); } catch {}
     localStorage.setItem('stiknex_connections', JSON.stringify(stickyConnections));
 
     // Push the merged resolution to server with the latest server version

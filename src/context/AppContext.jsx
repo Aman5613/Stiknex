@@ -339,7 +339,9 @@ export const AppProvider = ({ children }) => {
 
   // Sync Notes & Whiteboards fallback to localStorage for backwards compatibility
   useEffect(() => {
-    localStorage.setItem("notes", JSON.stringify(notes));
+    try {
+      localStorage.setItem("notes", JSON.stringify(notes));
+    } catch { /* ignore QuotaExceededError; Dexie holds full notes */ }
   }, [notes]);
 
   useEffect(() => {
