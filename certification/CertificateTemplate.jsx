@@ -1,6 +1,6 @@
 import { useState } from "react";
 import QRCode from "react-qr-code";
-import { Printer, Copy, Check, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Printer, Copy, Check, ShieldAlert } from "lucide-react";
 
 function formatDisplayDate(dateInput) {
   if (!dateInput) return "—";
@@ -104,20 +104,12 @@ const CertificateTemplate = ({ certificate, showActions = true }) => {
                 </div>
               </div>
 
-              <div
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                  isRevoked
-                    ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200"
-                    : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
-                }`}
-              >
-                {isRevoked ? (
+              {isRevoked && (
+                <div className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200">
                   <ShieldAlert className="h-3 w-3" />
-                ) : (
-                  <ShieldCheck className="h-3 w-3" />
-                )}
-                {isRevoked ? "Revoked" : "Verified Authentic"}
-              </div>
+                  Revoked
+                </div>
+              )}
             </div>
           </div>
 
@@ -127,11 +119,6 @@ const CertificateTemplate = ({ certificate, showActions = true }) => {
               To Whomsoever It May Concern
             </h1>
             <div className="mx-auto mt-2 h-0.5 w-20 rounded-full bg-indigo-600/70" />
-          </div>
-
-          {/* Issue Date */}
-          <div className="text-sm font-semibold text-indigo-700">
-            Date: {formatDisplayDate(certificate.issuedAt)}
           </div>
 
           {/* Formal Internship Body */}

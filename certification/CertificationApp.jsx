@@ -1,15 +1,12 @@
 import { Suspense, lazy } from "react";
-import { Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
-import { ShieldCheck, Award, ArrowLeft } from "lucide-react";
+import { Routes, Route, Navigate, Link } from "react-router-dom";
+import { ShieldCheck, ArrowLeft } from "lucide-react";
 import "./certification.css";
 
 const VerifyCertificate = lazy(() => import("./VerifyCertificate.jsx"));
 const AdminCertificates = lazy(() => import("./AdminCertificates.jsx"));
 
 const CertificationHeader = () => {
-  const location = useLocation();
-  const isAdminView = location.pathname.startsWith("/certificates/admin");
-
   return (
     <header className="cert-no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
@@ -22,9 +19,11 @@ const CertificationHeader = () => {
             Stiknex
           </Link>
           <Link to="/certificates" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Award className="h-4 w-4" />
-            </span>
+            <img
+              src="/Stiknex.png"
+              alt="Stiknex"
+              className="h-8 w-8 rounded-lg object-contain"
+            />
             <span>Stiknex Certificates</span>
           </Link>
         </div>
@@ -32,25 +31,10 @@ const CertificationHeader = () => {
         <nav className="flex items-center gap-2">
           <Link
             to="/certificates"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-              !isAdminView
-                ? "bg-indigo-600 text-white"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            }`}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-700"
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             Verify
-          </Link>
-          <Link
-            to="/certificates/admin"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-              isAdminView
-                ? "bg-indigo-600 text-white"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            }`}
-          >
-            <Award className="h-3.5 w-3.5" />
-            Admin Issue
           </Link>
         </nav>
       </div>
