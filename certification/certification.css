@@ -1,0 +1,65 @@
+/* Scoped styles for Stiknex Certification module */
+
+.cert-shell {
+  min-height: 100vh;
+  background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.06), transparent 45%),
+    #f8fafc;
+  color: #0f172a;
+}
+
+.dark .cert-shell {
+  background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.14), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.1), transparent 45%),
+    #020617;
+  color: #f8fafc;
+}
+
+.cert-paper {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.16);
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .cert-no-print {
+    display: none !important;
+  }
+
+  .cert-print-area,
+  .cert-print-area * {
+    visibility: visible !important;
+  }
+
+  .cert-print-area {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 18mm 16mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}
